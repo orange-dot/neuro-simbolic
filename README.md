@@ -6,6 +6,16 @@ This README is a living summary. The primary concept document is:
 - `docs/init/mathematical-machine-intelligence-framework.md`
 Additional docs:
 - `docs/architecture-brief.md`
+- `docs/implementation/README.md`
+- `docs/glossary.md`
+- `docs/implementation/mvp.md`
+- `docs/implementation/validation-runner.md`
+
+## Language and terminology
+
+- Documentation is maintained in English.
+- Preferred term: **neuro-symbolic** (hyphenated).
+- Use "Godel" (ASCII) instead of "Gödel" for consistency.
 
 ## Vision (short)
 
@@ -18,7 +28,7 @@ Build an AI framework grounded in formal mathematics and proof theory that can:
 ## Core ideas
 
 - Mathematical, not biological: no neuron/synapse metaphors required.
-- Proof-driven self-improvement (Goedel/Darwin machine reinterpretation).
+- Proof-driven self-improvement (Godel/Darwin machine reinterpretation).
 - Synthetic data as formal test cases / theorems.
 - Compositionality via category theory and algebraic structures.
 - Guarantees over probabilistic behavior where possible.
@@ -45,7 +55,11 @@ The intended direction is non-commercial, open research aligned with the GNU Aff
 
 - `docs/init/` - early conceptual documents and working notes
 - `docs/architecture-brief.md` - architectural framing and system boundaries
+- `docs/implementation/` - implementation documentation structure
 - `CONTRIBUTING.md` - contribution guidelines
+- `validation/` - Lean 4 `lake` project for the validation prototype
+- `scripts/validate.ps1` - tiny validation + artifact bundling script
+- `scripts/translate-ir.ps1` - IR → Lean translation stub
 
 ## Roadmap (draft)
 

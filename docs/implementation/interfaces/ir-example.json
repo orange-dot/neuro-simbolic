@@ -1,0 +1,18 @@
+{
+  "spec": {
+    "name": "Arithmetic",
+    "state": "Nat",
+    "inv": { "true": true },
+    "goal": { "eq": [ { "var": "s" }, { "nat": 0 } ] },
+    "step": { "eq": [ { "var": "s'" }, { "pred": { "var": "s" } } ] },
+    "metric": { "var": "s" }
+  },
+  "candidate": {
+    "name": "StepTowardGoal",
+    "transform": { "pred": { "var": "s" } }
+  },
+  "proof": {
+    "name": "StepTowardGoal",
+    "auto": true
+  }
+}

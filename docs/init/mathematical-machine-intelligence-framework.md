@@ -1,184 +1,184 @@
-# Matematička Mašinska Inteligencija: Teorijski Framework
+# Mathematical Machine Intelligence: Theoretical Framework
 
-## Radni dokument za razvoj ideja
-**Autor**: Bojan Janjatović  
-**Status**: Draft za elaboraciju  
-**Datum**: Januar 2026
-
----
-
-## 1. OSNOVNA TEZA
-
-### Filozofska pozicija
-
-Trenutni AI pristupi (neuronske mreže, deep learning, LLM-ovi) su fundamentalno zasnovani na **biološkim metaforama**:
-- "Neuroni" i "sinapse"
-- "Učenje" kroz gradijent descent (analognija biološkoj adaptaciji)
-- Evolutivni algoritmi koji imitiraju prirodnu selekciju
-
-**Naša pozicija**: Mašinska inteligencija treba da bude zasnovana na **čistoj matematici i formalnim apstrakcijama**, bez oslanjanja na biološke principe.
-
-### Zašto je ovo važno?
-
-| Biološki pristup | Matematički pristup |
-|------------------|---------------------|
-| Black-box odluke | Formalno verifikovane odluke |
-| Probabilističke garancije | Determinističke garancije |
-| Hallucinations mogući | Provably correct outputs |
-| Teško za regulated domains | Idealno za compliance |
-| Self-improvement kroz mutation | Self-improvement kroz mathematical proof |
+## Working document for idea development
+**Author**: Bojan Janjatovic  
+**Status**: Draft for elaboration  
+**Date**: January 2026
 
 ---
 
-## 2. DVA KLJUČNA INPUTA
+## 1. CORE THESIS
+
+### Philosophical position
+
+Current AI approaches (neural networks, deep learning, LLMs) are fundamentally based on **biological metaphors**:
+- "Neurons" and "synapses"
+- "Learning" via gradient descent (analogy to biological adaptation)
+- Evolutionary algorithms that imitate natural selection
+
+**Our position**: Machine intelligence should be based on **pure mathematics and formal abstractions**, without relying on biological principles.
+
+### Why is this important?
+
+| Biological approach | Mathematical approach |
+|---------------------|-----------------------|
+| Black-box decisions | Formally verified decisions |
+| Probabilistic guarantees | Deterministic guarantees |
+| Hallucinations possible | Provably correct outputs |
+| Hard for regulated domains | Ideal for compliance |
+| Self-improvement through mutation | Self-improvement through mathematical proof |
+
+---
+
+## 2. TWO KEY INPUTS
 
 ### 2.1 Synthetic Data Generation
 
-**Konvencionalna upotreba**: Generisanje training podataka za ML modele
+**Conventional use**: Generating training data for ML models
 
-**Naša reinterpretacija**: Synthetic data kao **formalno generisani test cases** za matematičke sisteme
+**Our reinterpretation**: Synthetic data as **formally generated test cases** for mathematical systems
 
-Ključne ideje za razvoj:
-- [ ] Synthetic data kao **teoreme** koje sistem treba da dokaže
-- [ ] Generisanje edge cases kroz formalne metode, ne random sampling
-- [ ] Data kao **specifikacija ponašanja**, ne samo training material
-- [ ] Veza sa property-based testing i formal verification
+Key ideas to develop:
+- [ ] Synthetic data as **theorems** the system must prove
+- [ ] Generating edge cases through formal methods, not random sampling
+- [ ] Data as a **behavior specification**, not just training material
+- [ ] Connection to property-based testing and formal verification
 
-**Otvorena pitanja**:
-1. Kako definisati "synthetic data" u čisto matematičkom kontekstu?
-2. Može li generisanje podataka biti theorem proving process?
-3. Kako ovo povezati sa program synthesis?
-
----
-
-### 2.2 Darwin-Gödel Mašine
-
-**Originalni koncept (Schmidhuber)**: Self-improving system koji može da modifikuje sopstveni kod, ali samo ako može **matematički dokazati** da će modifikacija poboljšati performanse.
-
-**Ključna karakteristika**: Self-improvement through **proof**, not trial-and-error.
-
-**Gödel ograničenje**: Sistem ne može dokazati sve istine o sebi (Gödel incompleteness) — ali može dokazati **neke** korisne stvari.
-
-**Darwin komponenta**: Sakana AI verzija dodaje evolutionary search, ali mi želimo da izbegnemo biološku metaforu.
-
-**Naša reinterpretacija**:
-- [ ] Umesto "evolucije" — **formalna transformacija programa**
-- [ ] Umesto "mutation" — **theorem-guided rewriting**
-- [ ] Umesto "fitness" — **provable improvement metric**
-- [ ] Umesto "selection" — **proof-based acceptance**
+**Open questions**:
+1. How to define "synthetic data" in a purely mathematical context?
+2. Can data generation be a theorem-proving process?
+3. How does this connect to program synthesis?
 
 ---
 
-## 3. MATEMATIČKE OSNOVE
+### 2.2 Darwin-Godel Machines
 
-### 3.1 Teorija izračunljivosti (Computability Theory)
+**Original concept (Schmidhuber)**: A self-improving system that can modify its own code, but only if it can **mathematically prove** that the modification improves performance.
 
-Relevantni koncepti:
-- Turing completeness i granice izračunljivosti
-- Halting problem — šta sistem NE MOŽE da zna o sebi
-- Rice's theorem — ograničenja na automatic property checking
-- Kolmogorov complexity — minimalna reprezentacija
+**Key characteristic**: Self-improvement through **proof**, not trial-and-error.
 
-**Za razvoj**: Kako dizajnirati sistem koji radi UNUTAR ovih ograničenja, umesto da ih ignoriše?
+**Godel limitation**: The system cannot prove all truths about itself (Godel incompleteness) — but it can prove **some** useful things.
 
-### 3.2 Teorija dokaza (Proof Theory)
+**Darwin component**: Sakana AI's version adds evolutionary search, but we want to avoid biological metaphors.
 
-Relevantni koncepti:
+**Our reinterpretation**:
+- [ ] Instead of "evolution" — **formal program transformation**
+- [ ] Instead of "mutation" — **theorem-guided rewriting**
+- [ ] Instead of "fitness" — **provable improvement metric**
+- [ ] Instead of "selection" — **proof-based acceptance**
+
+---
+
+## 3. MATHEMATICAL FOUNDATIONS
+
+### 3.1 Computability Theory
+
+Relevant concepts:
+- Turing completeness and limits of computability
+- Halting problem — what the system CANNOT know about itself
+- Rice's theorem — limits on automatic property checking
+- Kolmogorov complexity — minimal representation
+
+**To develop**: How to design a system that operates WITHIN these limits instead of ignoring them?
+
+### 3.2 Proof Theory
+
+Relevant concepts:
 - Formal verification
 - Automated theorem proving (ATP)
 - Proof assistants (Coq, Lean, Isabelle)
 - Curry-Howard correspondence: proofs = programs
 
-**Za razvoj**: 
-- [ ] Self-improvement kao proof search
-- [ ] Program modification kao proof transformation
-- [ ] Correctness guarantees kroz type systems
+**To develop**: 
+- [ ] Self-improvement as proof search
+- [ ] Program modification as proof transformation
+- [ ] Correctness guarantees via type systems
 
-### 3.3 Teorija kategorija (Category Theory)
+### 3.3 Category Theory
 
-Relevantni koncepti:
-- Kompozicija kao fundamentalna operacija
-- Funktori kao structure-preserving mappings
+Relevant concepts:
+- Composition as the fundamental operation
+- Functors as structure-preserving mappings
 - Natural transformations
-- Monads (već korišćeni u functional programming)
+- Monads (already used in functional programming)
 
-**Za razvoj**:
-- [ ] AI sistem kao kategorija sa objektima (states) i morfizmima (transformations)
-- [ ] Self-improvement kao endofunktor
-- [ ] Compositionality: mali verified komponenti → veliki verified sistem
+**To develop**:
+- [ ] AI system as a category with objects (states) and morphisms (transformations)
+- [ ] Self-improvement as an endofunctor
+- [ ] Compositionality: small verified components → large verified system
 
-### 3.4 Apstraktna algebra
+### 3.4 Abstract Algebra
 
-Relevantni koncepti:
-- Grupe, prsteni, polja
-- Homomorfizmi i izomorfizmi
-- Algebarske strukture za reprezentaciju znanja
+Relevant concepts:
+- Groups, rings, fields
+- Homomorphisms and isomorphisms
+- Algebraic structures for knowledge representation
 
-**Za razvoj**:
-- [ ] Knowledge representation kroz algebarske strukture
-- [ ] Reasoning kao algebraic manipulation
-- [ ] Veza sa graph databases i symbolic AI
+**To develop**:
+- [ ] Knowledge representation via algebraic structures
+- [ ] Reasoning as algebraic manipulation
+- [ ] Connection to graph databases and symbolic AI
 
 ---
 
-## 4. CILJNI DOMENI PRIMENE
+## 4. TARGET APPLICATION DOMAINS
 
 ### 4.1 Robotics Control
 
-**Problem**: Tradicionalni control theory (PID, MPC) je matematički rigorozan, ali ne "uči". Neural approaches uče, ali nemaju garancije.
+**Problem**: Traditional control theory (PID, MPC) is mathematically rigorous, but does not "learn". Neural approaches learn, but lack guarantees.
 
-**Naš pristup**:
-- Formal control synthesis sa provable safety
-- Self-improvement kontrolera samo kroz verified modifications
+**Our approach**:
+- Formal control synthesis with provable safety
+- Self-improving controllers only through verified modifications
 - Hybrid: symbolic planning + verified execution
 
-**Konkretna pitanja**:
-1. Kako kombinovati Lyapunov stability proofs sa learning?
-2. Može li robot "naučiti" novu strategiju i dokazati da je bezbedna?
+**Concrete questions**:
+1. How to combine Lyapunov stability proofs with learning?
+2. Can a robot "learn" a new strategy and prove it is safe?
 
 ### 4.2 Software Development
 
-**Problem**: AI-generated code (Copilot, Cursor) proizvodi "code slop" — radi, ali nije maintainable, nije verified.
+**Problem**: AI-generated code (Copilot, Cursor) produces "code slop" — it works, but is not maintainable and not verified.
 
-**Naš pristup** (direktna veza sa TrueNames):
-- Program synthesis sa correctness proofs
-- Self-improving code generator koji dokazuje da su improvements safe
-- Multi-model verification sa formalnim reasoning layer-om
+**Our approach** (direct connection to TrueNames):
+- Program synthesis with correctness proofs
+- Self-improving code generator that proves improvements are safe
+- Multi-model verification with a formal reasoning layer
 
-**Konkretna pitanja**:
-1. Kako integrisati formal verification u code generation workflow?
-2. Može li sistem generisati i code i proof zajedno?
-3. Kako ovo skalira na realne enterprise sisteme?
+**Concrete questions**:
+1. How to integrate formal verification into a code generation workflow?
+2. Can a system generate both code and proof together?
+3. How does this scale to real enterprise systems?
 
 ### 4.3 General AI / AGI
 
-**Problem**: Current approaches (scaling LLMs) nemaju fundamentalne garancije o ponašanju.
+**Problem**: Current approaches (scaling LLMs) have no fundamental guarantees about behavior.
 
-**Naš pristup**:
-- AI sa **provable properties** (alignment through math, not RLHF)
-- Self-improvement sa **bounded risk** — može se poboljšati samo na dokazivo bezbedan način
-- Neurosymbolic: neural perception + symbolic/formal reasoning
+**Our approach**:
+- AI with **provable properties** (alignment through math, not RLHF)
+- Self-improvement with **bounded risk** — can improve only in provably safe ways
+- Neuro-symbolic: neural perception + symbolic/formal reasoning
 
-**Konkretna pitanja**:
-1. Šta znači "intelligence" u čisto matematičkom smislu?
-2. Kako izbeći Gödel limitations a da sistem ipak bude useful?
-3. Je li ovo put ka "safe AGI" ili fundamentalno različit cilj?
+**Concrete questions**:
+1. What does "intelligence" mean in a purely mathematical sense?
+2. How to avoid Godel limitations while remaining useful?
+3. Is this a path to "safe AGI" or a fundamentally different goal?
 
 ---
 
-## 5. ARHITEKTURNA SKICA
+## 5. ARCHITECTURE SKETCH
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    MATEMATIČKA MAŠINSKA                      │
-│                      INTELIGENCIJA                           │
+│                    MATHEMATICAL MACHINE                      │
+│                       INTELLIGENCE                           │
 ├─────────────────────────────────────────────────────────────┤
 │                                                             │
 │  ┌─────────────────┐      ┌─────────────────┐              │
 │  │   SYNTHETIC     │      │    THEOREM      │              │
-│  │     DATA        │─────▶│    PROVER       │              │
+│  │     DATA        │─────▶│     PROVER      │              │
 │  │   GENERATOR     │      │                 │              │
-│  │                 │      │  (Lean/Coq/     │              │
+│  │                 │      │   (Lean/Coq/    │              │
 │  │ Formal specs    │      │   Custom ATP)   │              │
 │  │ Edge cases      │      │                 │              │
 │  │ Test theorems   │      └────────┬────────┘              │
@@ -188,19 +188,19 @@ Relevantni koncepti:
 │                                    ▼                        │
 │  ┌─────────────────┐      ┌─────────────────┐              │
 │  │   KNOWLEDGE     │      │  SELF-IMPROVING │              │
-│  │     GRAPH       │◀────▶│     CORE        │              │
+│  │     GRAPH       │◀────▶│      CORE       │              │
 │  │                 │      │                 │              │
-│  │ Symbolic rep.   │      │ Gödel-style     │              │
+│  │ Symbolic rep.   │      │ Godel-style     │              │
 │  │ Relationships   │      │ modifications   │              │
 │  │ Formal schemas  │      │ with proofs     │              │
 │  └─────────────────┘      └────────┬────────┘              │
 │                                    │                        │
 │                                    ▼                        │
 │  ┌─────────────────────────────────────────────────────┐   │
-│  │              APPLICATION LAYER                       │   │
-│  │                                                      │   │
-│  │   Robotics    │   Software Dev   │   General AI     │   │
-│  │   Control     │   (TrueNames)    │   Reasoning      │   │
+│  │                APPLICATION LAYER                    │   │
+│  │                                                     │   │
+│  │   Robotics   │   Software Dev   │   General AI      │   │
+│  │   Control    │    (TrueNames)   │   Reasoning       │   │
 │  └─────────────────────────────────────────────────────┘   │
 │                                                             │
 └─────────────────────────────────────────────────────────────┘
@@ -208,79 +208,79 @@ Relevantni koncepti:
 
 ---
 
-## 6. VEZA SA TRUENAMES PLATFORMOM
+## 6. RELATION TO THE TRUENAMES PLATFORM
 
-### Direktne tačke integracije:
+### Direct integration points:
 
-| TrueNames koncept | Matematički framework ekvivalent |
-|-------------------|----------------------------------|
+| TrueNames concept | Mathematical framework equivalent |
+|-------------------|-----------------------------------|
 | Knowledge-Augmented Checkpoints | Proof state + reasoning trace |
 | Multi-model collaboration | Verified composition of reasoners |
 | Code quality verification | Formal verification layer |
-| Neurosymbolic reasoning | Category theory + ATP |
+| Neuro-symbolic reasoning | Category theory + ATP |
 | Graph database backbone | Algebraic knowledge representation |
 
-### Praktična implementacija:
+### Practical implementation:
 
-1. **Faza 1**: TrueNames kao praktična platforma (December 2025 beta)
-2. **Faza 2**: Integracija formalnih metoda za critical paths
-3. **Faza 3**: Self-improving components sa proof requirements
-4. **Faza 4**: Full mathematical machine intelligence architecture
-
----
-
-## 7. OTVORENA PITANJA ZA DALJI RAD
-
-### Fundamentalna:
-
-1. **Definicija**: Šta tačno znači "matematički čista" inteligencija?
-2. **Granice**: Gde su Gödel/Turing granice i kako raditi unutar njih?
-3. **Metrics**: Kako merimo "poboljšanje" u formalnom smislu?
-
-### Tehnička:
-
-4. **Skalabilnost**: Formal verification je spor — kako skalirati?
-5. **Hybrid**: Gde neural methods imaju smisla čak i u ovom frameworku?
-6. **Tooling**: Koji proof assistants/ATP su najpraktičniji?
-
-### Praktična:
-
-7. **MVP**: Koji je najmanji useful sistem koji demonstrira ovaj pristup?
-8. **Adoption**: Kako ubediti developere da koriste formalne metode?
-9. **Business**: Postoji li tržište za "provably correct AI"?
+1. **Phase 1**: TrueNames as a practical platform (December 2025 beta)
+2. **Phase 2**: Integrate formal methods for critical paths
+3. **Phase 3**: Self-improving components with proof requirements
+4. **Phase 4**: Full mathematical machine intelligence architecture
 
 ---
 
-## 8. SLEDEĆI KORACI
+## 7. OPEN QUESTIONS FOR FURTHER WORK
 
-### Kratkoročno (za dalju diskusiju):
+### Fundamental:
 
-- [ ] Definisati precizniju terminologiju
-- [ ] Identifikovati existing work koji je closest to this vision
-- [ ] Odabrati jedan domen (robotics/software/general) za deep dive
-- [ ] Napraviti concrete example koji demonstrira pristup
+1. **Definition**: What exactly does "mathematically pure" intelligence mean?
+2. **Limits**: Where are the Godel/Turing limits and how to work within them?
+3. **Metrics**: How do we measure "improvement" in a formal sense?
 
-### Srednjoročno:
+### Technical:
 
-- [ ] Napisati formalni paper/whitepaper
-- [ ] Povezati sa TrueNames roadmap-om
-- [ ] Identifikovati potential collaborators/researchers
-- [ ] Istražiti funding opcije (grants za formal methods research)
+4. **Scalability**: Formal verification is slow — how to scale?
+5. **Hybrid**: Where do neural methods make sense even in this framework?
+6. **Tooling**: Which proof assistants/ATP are most practical?
 
-### Dugoročno:
+### Practical:
 
-- [ ] Proof-of-concept implementacija
+7. **MVP**: What is the smallest useful system that demonstrates this approach?
+8. **Adoption**: How to convince developers to use formal methods?
+9. **Business**: Is there a market for "provably correct AI"?
+
+---
+
+## 8. NEXT STEPS
+
+### Short-term (for further discussion):
+
+- [ ] Define more precise terminology
+- [ ] Identify existing work closest to this vision
+- [ ] Choose one domain (robotics/software/general) for deep dive
+- [ ] Create a concrete example that demonstrates the approach
+
+### Mid-term:
+
+- [ ] Write a formal paper/whitepaper
+- [ ] Connect with the TrueNames roadmap
+- [ ] Identify potential collaborators/researchers
+- [ ] Explore funding options (formal methods research grants)
+
+### Long-term:
+
+- [ ] Proof-of-concept implementation
 - [ ] Academic publication
-- [ ] Integration u TrueNames production
+- [ ] Integration into TrueNames production
 
 ---
 
-## 9. REFERENCE I RESURSI ZA ISTRAŽIVANJE
+## 9. REFERENCES AND RESOURCES FOR RESEARCH
 
 ### Foundational papers:
 
-- Schmidhuber: Gödel Machines (original)
-- Sakana AI: Darwin-Gödel Machine (2024/2025)
+- Schmidhuber: Godel Machines (original)
+- Sakana AI: Darwin-Godel Machine (2024/2025)
 - AlphaEvolve: Google DeepMind (2025)
 
 ### Formal methods:
@@ -290,7 +290,7 @@ Relevantni koncepti:
 - Isabelle/HOL
 - Z3 SMT solver
 
-### Neurosymbolic:
+### Neuro-symbolic:
 
 - MIT-IBM Watson AI Lab research
 - DeepMind's work on neural theorem proving
@@ -303,12 +303,12 @@ Relevantni koncepti:
 
 ---
 
-## NOTES / BELEŠKE
+## NOTES
 
-*Prostor za dodavanje ideja tokom diskusije:*
+*Space for adding ideas during discussion:*
 
 ```
-[Ovde dodajemo nove ideje, pitanja, uvide...]
+[Add new ideas, questions, insights here...]
 
 
 
@@ -317,6 +317,6 @@ Relevantni koncepti:
 
 ---
 
-**Dokument verzija**: 0.1  
-**Poslednja izmena**: Januar 2026  
-**Sledeći review**: [TBD]
+**Document version**: 0.1  
+**Last update**: January 2026  
+**Next review**: [TBD]
