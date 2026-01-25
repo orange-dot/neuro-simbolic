@@ -47,6 +47,8 @@ Examples:
 ```
 scripts/validate.ps1 -Spec Arithmetic -Candidate StepTowardGoal -Proof StepTowardGoal
 scripts/validate.ps1 -IrPath docs/implementation/interfaces/ir-example.json
+scripts/validate.ps1 -IrPath docs/implementation/interfaces/ir-example-non-auto.json  # expected to fail
+lake build Validation.ValidationRuns.NonAutoDoubleFail  # intentionally failing proof
 ```
 
 ## Minimal script shape (conceptual)

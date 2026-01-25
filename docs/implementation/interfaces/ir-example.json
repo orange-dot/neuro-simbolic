@@ -3,13 +3,13 @@
     "name": "Arithmetic",
     "state": "Nat",
     "inv": { "true": true },
-    "goal": { "eq": [ { "var": "s" }, { "nat": 0 } ] },
-    "step": { "eq": [ { "var": "s'" }, { "pred": { "var": "s" } } ] },
-    "metric": { "var": "s" }
+    "goal": { "if": [ { "le": [ { "var": "s" }, { "nat": 1 } ] }, { "true": true }, { "gt": [ { "var": "s" }, { "nat": 1 } ] } ] },
+    "step": { "eq": [ { "var": "s'" }, { "sub": [ { "var": "s" }, { "nat": 1 } ] } ] },
+    "metric": { "nat": 0 }
   },
   "candidate": {
     "name": "StepTowardGoal",
-    "transform": { "pred": { "var": "s" } }
+    "transform": { "sub": [ { "var": "s" }, { "nat": 1 } ] }
   },
   "proof": {
     "name": "StepTowardGoal",

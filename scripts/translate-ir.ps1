@@ -26,10 +26,36 @@ function Format-Expr {
 
   if ($names -contains 'var') { return $expr.var }
   if ($names -contains 'nat') { return [string]$expr.nat }
+  if ($names -contains 'bool') { return $(if ($expr.bool) { "true" } else { "false" }) }
   if ($names -contains 'add') {
     $a = Format-Expr $expr.add[0]
     $b = Format-Expr $expr.add[1]
     return "($a + $b)"
+  }
+  if ($names -contains 'mul') {
+    $a = Format-Expr $expr.mul[0]
+    $b = Format-Expr $expr.mul[1]
+    return "($a * $b)"
+  }
+  if ($names -contains 'div') {
+    $a = Format-Expr $expr.div[0]
+    $b = Format-Expr $expr.div[1]
+    return "($a / $b)"
+  }
+  if ($names -contains 'mod') {
+    $a = Format-Expr $expr.mod[0]
+    $b = Format-Expr $expr.mod[1]
+    return "($a % $b)"
+  }
+  if ($names -contains 'pow') {
+    $a = Format-Expr $expr.pow[0]
+    $b = Format-Expr $expr.pow[1]
+    return "($a ^ $b)"
+  }
+  if ($names -contains 'sub') {
+    $a = Format-Expr $expr.sub[0]
+    $b = Format-Expr $expr.sub[1]
+    return "($a - $b)"
   }
   if ($names -contains 'pred') {
     $a = Format-Expr $expr.pred
@@ -38,6 +64,12 @@ function Format-Expr {
   if ($names -contains 'succ') {
     $a = Format-Expr $expr.succ
     return "(Nat.succ $a)"
+  }
+  if ($names -contains 'if') {
+    $cond = Format-Pred $expr.'if'[0]
+    $t = Format-Expr $expr.'if'[1]
+    $e = Format-Expr $expr.'if'[2]
+    return "(if $cond then $t else $e)"
   }
 
   throw "Unsupported expression: $($expr | ConvertTo-Json -Compress)"
@@ -52,20 +84,66 @@ function Format-Pred {
   $names = $pred.PSObject.Properties.Name
 
   if ($names -contains 'true') { return "True" }
+  if ($names -contains 'false') { return "False" }
   if ($names -contains 'eq') {
     $a = Format-Expr $pred.eq[0]
     $b = Format-Expr $pred.eq[1]
     return "($a = $b)"
+  }
+  if ($names -contains 'ne') {
+    $a = Format-Expr $pred.ne[0]
+    $b = Format-Expr $pred.ne[1]
+    return "(Not ($a = $b))"
   }
   if ($names -contains 'le') {
     $a = Format-Expr $pred.le[0]
     $b = Format-Expr $pred.le[1]
     return "($a <= $b)"
   }
+  if ($names -contains 'lt') {
+    $a = Format-Expr $pred.lt[0]
+    $b = Format-Expr $pred.lt[1]
+    return "($a < $b)"
+  }
+  if ($names -contains 'ge') {
+    $a = Format-Expr $pred.ge[0]
+    $b = Format-Expr $pred.ge[1]
+    return "($a >= $b)"
+  }
+  if ($names -contains 'gt') {
+    $a = Format-Expr $pred.gt[0]
+    $b = Format-Expr $pred.gt[1]
+    return "($a > $b)"
+  }
   if ($names -contains 'and') {
     $parts = @()
     foreach ($p in $pred.and) { $parts += (Format-Pred $p) }
-    return "(" + ($parts -join " /\\ ") + ")"
+    if ($parts.Count -eq 0) { throw "Predicate 'and' must have at least one operand" }
+    $acc = $parts[0]
+    for ($i = 1; $i -lt $parts.Count; $i++) {
+      $acc = "(And $acc $($parts[$i]))"
+    }
+    return $acc
+  }
+  if ($names -contains 'or') {
+    $parts = @()
+    foreach ($p in $pred.or) { $parts += (Format-Pred $p) }
+    if ($parts.Count -eq 0) { throw "Predicate 'or' must have at least one operand" }
+    $acc = $parts[0]
+    for ($i = 1; $i -lt $parts.Count; $i++) {
+      $acc = "(Or $acc $($parts[$i]))"
+    }
+    return $acc
+  }
+  if ($names -contains 'not') {
+    $p = Format-Pred $pred.not
+    return "(Not $p)"
+  }
+  if ($names -contains 'if') {
+    $cond = Format-Pred $pred.'if'[0]
+    $t = Format-Pred $pred.'if'[1]
+    $e = Format-Pred $pred.'if'[2]
+    return "(if $cond then $t else $e)"
   }
 
   throw "Unsupported predicate: $($pred | ConvertTo-Json -Compress)"
@@ -82,6 +160,12 @@ function Is-PredOfVar {
   param($expr, [string]$name)
   $names = $expr.PSObject.Properties.Name
   return ($names -contains 'pred' -and (Is-Var $expr.pred $name))
+}
+
+function Is-SubOfVar {
+  param($expr, [string]$name)
+  $names = $expr.PSObject.Properties.Name
+  return ($names -contains 'sub' -and (Is-Var $expr.sub[0] $name))
 }
 
 function Ast-Equals {
@@ -182,7 +266,9 @@ if ($ir.spec.step.PSObject.Properties.Name -contains 'eq') {
 
 $metricIsIdentity = Is-Var $ir.spec.metric "s"
 $transformIsPred = Is-PredOfVar $ir.candidate.transform "s"
+$transformIsSub = Is-SubOfVar $ir.candidate.transform "s"
 $metricIsConst = ($ir.spec.metric.PSObject.Properties.Name -contains 'nat')
+$metricIsSub = ($ir.spec.metric.PSObject.Properties.Name -contains 'sub' -and (Is-Var $ir.spec.metric.sub[0] "s"))
 
 if (-not $invIsTrue) {
   throw "Auto-proof requires inv = True"
@@ -225,6 +311,57 @@ theorem metric_nonincreasing : metricNonincreasing $specName $candidateName := b
   simp [$specName, $candidateName]
   exact pred_le s
 "@
+} elseif ($metricIsIdentity -and $transformIsSub) {
+  $proofBody += @"
+
+-- Helper: subtraction never increases the value
+
+theorem sub_le (s k : Nat) : s - k <= s := by
+  exact Nat.sub_le _ _
+
+-- Proof: metric is non-increasing
+
+theorem metric_nonincreasing : metricNonincreasing $specName $candidateName := by
+  intro s hs
+  simp [$specName, $candidateName]
+  exact sub_le s $(Format-Expr $ir.candidate.transform.sub[1])
+"@
+} elseif ($metricIsSub -and $transformIsPred) {
+  $metricK = Format-Expr $ir.spec.metric.sub[1]
+  $proofBody += @"
+
+-- Helper: pred is never greater than original
+
+theorem pred_le (s : Nat) : Nat.pred s <= s := by
+  cases s with
+  | zero => simp
+  | succ n => simp
+
+-- Proof: metric (s - k) is non-increasing
+
+theorem metric_nonincreasing : metricNonincreasing $specName $candidateName := by
+  intro s hs
+  simp [$specName, $candidateName]
+  have h : Nat.pred s <= s := pred_le s
+  exact Nat.sub_le_sub_right h $metricK
+"@
+} elseif ($metricIsSub -and $transformIsSub) {
+  $metricK = Format-Expr $ir.spec.metric.sub[1]
+  $proofBody += @"
+
+-- Helper: subtraction never increases the value
+
+theorem sub_le (s k : Nat) : s - k <= s := by
+  exact Nat.sub_le _ _
+
+-- Proof: metric (s - k) is non-increasing
+
+theorem metric_nonincreasing : metricNonincreasing $specName $candidateName := by
+  intro s hs
+  simp [$specName, $candidateName]
+  have h : (s - $(Format-Expr $ir.candidate.transform.sub[1])) <= s := sub_le s $(Format-Expr $ir.candidate.transform.sub[1])
+  exact Nat.sub_le_sub_right h $metricK
+"@
 } elseif ($metricIsConst) {
   $proofBody += @"
 
@@ -235,7 +372,7 @@ theorem metric_nonincreasing : metricNonincreasing $specName $candidateName := b
   simp [$specName, $candidateName]
 "@
 } else {
-  throw "Auto-proof requires metric = s with pred transform, or constant metric"
+  throw "Auto-proof requires metric = s (with pred or sub transform), metric = s - k (with pred or sub transform), or constant metric"
 }
 
 $runLean = @"

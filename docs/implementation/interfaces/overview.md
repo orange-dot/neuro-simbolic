@@ -11,7 +11,7 @@ Define contracts between components. The goal is a stable format and clear seman
 0.1 **IR schema (stub)**
    - Minimal JSON IR for translation.
    - See `ir-schema.md`.
-   - Example: `ir-example.json`.
+   - Examples: `ir-example.json`, `ir-example-non-auto.json`.
 
 1. **Spec → Internal IR**
    - Input: formal specification

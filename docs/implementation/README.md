@@ -35,6 +35,7 @@ This is a working area for implementation planning, without code. The focus is o
 - `interfaces/lean-dsl.md` - embedded Lean DSL interface
 - `interfaces/ir-schema.md` - IR stub schema
 - `interfaces/ir-example.json` - IR example
+- `interfaces/ir-example-non-auto.json` - IR example (non-auto)
 - `data/overview.md` - core data types and flows
 - `data/proof-artifacts.md` - Lean proof artifact format
 - `experiments/overview.md` - POC plan
@@ -77,6 +78,7 @@ docs/implementation/
     lean-dsl.md
     ir-schema.md
     ir-example.json
+    ir-example-non-auto.json
   data/
     overview.md
     proof-artifacts.md
@@ -106,12 +108,16 @@ validation/
     SpecDSL.lean
     Specs/
       Arithmetic.lean
+      NonAuto.lean
     Candidates/
       StepTowardGoal.lean
+      Double.lean
     Proofs/
       StepTowardGoal.lean
+      DoubleFail.lean
     ValidationRuns/
       ArithmeticStepTowardGoal.lean
+      NonAutoDoubleFail.lean
     Generated/
       .gitkeep
 scripts/

@@ -1,0 +1,7 @@
+import Validation.Generated.Arithmetic
+import Validation.Generated.StepTowardGoal
+import Validation.Generated.StepTowardGoalProof
+
+#check Generated.StepTowardGoal_preserves_inv
+#check Generated.StepTowardGoal_respects_step
+#check Generated.StepTowardGoal_metric_nonincreasing

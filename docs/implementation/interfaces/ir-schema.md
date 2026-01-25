@@ -41,18 +41,33 @@ Required fields:
 
 - `{ "var": "s" }`
 - `{ "nat": 0 }`
+- `{ "bool": true }`
 - `{ "add": [expr, expr] }`
+- `{ "mul": [expr, expr] }`
+- `{ "div": [expr, expr] }`
+- `{ "mod": [expr, expr] }`
+- `{ "pow": [expr, expr] }`
+- `{ "sub": [expr, expr] }`
 - `{ "pred": expr }`
 - `{ "succ": expr }`
+- `{ "if": [pred, expr, expr] }`
 
 ## Predicate AST (supported)
 
 - `{ "true": true }`
+- `{ "false": true }`
 - `{ "eq": [expr, expr] }`
+- `{ "ne": [expr, expr] }`
 - `{ "le": [expr, expr] }`
+- `{ "lt": [expr, expr] }`
+- `{ "ge": [expr, expr] }`
+- `{ "gt": [expr, expr] }`
 - `{ "and": [pred, pred, ...] }`
+- `{ "or": [pred, pred, ...] }`
+- `{ "not": pred }`
+- `{ "if": [pred, pred, pred] }`
 
-## Example
+## Example (auto-proof)
 
 ```
 {
@@ -60,13 +75,13 @@ Required fields:
     "name": "Arithmetic",
     "state": "Nat",
     "inv": { "true": true },
-    "goal": { "eq": [ { "var": "s" }, { "nat": 0 } ] },
-    "step": { "eq": [ { "var": "s'" }, { "pred": { "var": "s" } } ] },
-    "metric": { "var": "s" }
+    "goal": { "if": [ { "le": [ { "var": "s" }, { "nat": 1 } ] }, { "true": true }, { "gt": [ { "var": "s" }, { "nat": 1 } ] } ] },
+    "step": { "eq": [ { "var": "s'" }, { "sub": [ { "var": "s" }, { "nat": 1 } ] } ] },
+    "metric": { "nat": 0 }
   },
   "candidate": {
     "name": "StepTowardGoal",
-    "transform": { "pred": { "var": "s" } }
+    "transform": { "sub": [ { "var": "s" }, { "nat": 1 } ] }
   },
   "proof": {
     "name": "StepTowardGoal",
@@ -81,8 +96,12 @@ The translator generates:
 - `validation/Validation/Generated/<ProofName>.lean`
 - `validation/Validation/Generated/Run.lean`
 
+## Example (non-auto, expected to fail)
+
+See `docs/implementation/interfaces/ir-example-non-auto.json` for an IR sample that violates auto-proof assumptions.
+
 ## Current auto-proof limitations
 
 - `inv` must be `True`
 - `step` must be `s' = <transform>`
-- `metric` must be `s` (with `pred` transform) or a constant `nat`
+- `metric` must be `s` (with `pred` or `sub` transform) or a constant `nat`

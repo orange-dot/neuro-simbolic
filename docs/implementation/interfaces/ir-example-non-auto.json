@@ -1,0 +1,18 @@
+{
+  "spec": {
+    "name": "NonAuto",
+    "state": "Nat",
+    "inv": { "le": [ { "var": "s" }, { "nat": 10 } ] },
+    "goal": { "eq": [ { "bool": true }, { "bool": false } ] },
+    "step": { "eq": [ { "var": "s'" }, { "mod": [ { "var": "s" }, { "nat": 2 } ] } ] },
+    "metric": { "pow": [ { "var": "s" }, { "nat": 2 } ] }
+  },
+  "candidate": {
+    "name": "Double",
+    "transform": { "mul": [ { "var": "s" }, { "nat": 2 } ] }
+  },
+  "proof": {
+    "name": "Double",
+    "auto": true
+  }
+}
