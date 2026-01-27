@@ -1,0 +1,103 @@
+{
+  "stats": {
+    "Generation": 25,
+    "TotalVariants": 487,
+    "TotalEvaluations": 1250,
+    "SuccessfulProofs": 312,
+    "BlockedVariants": 23,
+    "NovelCapabilities": 18,
+    "BestFitness": 0.8734,
+    "AverageFitness": 0.5621,
+    "StagnationCount": 3,
+    "TotalDuration": 180000000000,
+    "LastGenerationTime": 7200000000,
+    "UniqueNiches": 12
+  },
+  "history": [
+    {"generation": 1, "best_fitness": 0.12, "avg_fitness": 0.05, "successful_proofs": 8, "blocked_variants": 2, "novel_capabilities": 1, "unique_niches": 2, "population_size": 50},
+    {"generation": 2, "best_fitness": 0.18, "avg_fitness": 0.09, "successful_proofs": 15, "blocked_variants": 1, "novel_capabilities": 2, "unique_niches": 3, "population_size": 50},
+    {"generation": 3, "best_fitness": 0.25, "avg_fitness": 0.14, "successful_proofs": 28, "blocked_variants": 3, "novel_capabilities": 3, "unique_niches": 4, "population_size": 50},
+    {"generation": 4, "best_fitness": 0.31, "avg_fitness": 0.19, "successful_proofs": 42, "blocked_variants": 2, "novel_capabilities": 4, "unique_niches": 5, "population_size": 50},
+    {"generation": 5, "best_fitness": 0.38, "avg_fitness": 0.24, "successful_proofs": 58, "blocked_variants": 1, "novel_capabilities": 5, "unique_niches": 5, "population_size": 50},
+    {"generation": 6, "best_fitness": 0.42, "avg_fitness": 0.28, "successful_proofs": 72, "blocked_variants": 2, "novel_capabilities": 6, "unique_niches": 6, "population_size": 50},
+    {"generation": 7, "best_fitness": 0.48, "avg_fitness": 0.31, "successful_proofs": 89, "blocked_variants": 1, "novel_capabilities": 7, "unique_niches": 7, "population_size": 50},
+    {"generation": 8, "best_fitness": 0.52, "avg_fitness": 0.35, "successful_proofs": 105, "blocked_variants": 3, "novel_capabilities": 8, "unique_niches": 7, "population_size": 50},
+    {"generation": 9, "best_fitness": 0.56, "avg_fitness": 0.38, "successful_proofs": 118, "blocked_variants": 1, "novel_capabilities": 9, "unique_niches": 8, "population_size": 50},
+    {"generation": 10, "best_fitness": 0.61, "avg_fitness": 0.41, "successful_proofs": 135, "blocked_variants": 2, "novel_capabilities": 10, "unique_niches": 8, "population_size": 50},
+    {"generation": 11, "best_fitness": 0.64, "avg_fitness": 0.43, "successful_proofs": 148, "blocked_variants": 1, "novel_capabilities": 11, "unique_niches": 9, "population_size": 50},
+    {"generation": 12, "best_fitness": 0.67, "avg_fitness": 0.45, "successful_proofs": 162, "blocked_variants": 2, "novel_capabilities": 12, "unique_niches": 9, "population_size": 50},
+    {"generation": 13, "best_fitness": 0.70, "avg_fitness": 0.47, "successful_proofs": 175, "blocked_variants": 1, "novel_capabilities": 12, "unique_niches": 10, "population_size": 50},
+    {"generation": 14, "best_fitness": 0.72, "avg_fitness": 0.49, "successful_proofs": 188, "blocked_variants": 0, "novel_capabilities": 13, "unique_niches": 10, "population_size": 50},
+    {"generation": 15, "best_fitness": 0.74, "avg_fitness": 0.50, "successful_proofs": 201, "blocked_variants": 1, "novel_capabilities": 14, "unique_niches": 10, "population_size": 50},
+    {"generation": 16, "best_fitness": 0.76, "avg_fitness": 0.51, "successful_proofs": 215, "blocked_variants": 0, "novel_capabilities": 14, "unique_niches": 11, "population_size": 50},
+    {"generation": 17, "best_fitness": 0.78, "avg_fitness": 0.52, "successful_proofs": 228, "blocked_variants": 1, "novel_capabilities": 15, "unique_niches": 11, "population_size": 50},
+    {"generation": 18, "best_fitness": 0.80, "avg_fitness": 0.53, "successful_proofs": 242, "blocked_variants": 0, "novel_capabilities": 15, "unique_niches": 11, "population_size": 50},
+    {"generation": 19, "best_fitness": 0.81, "avg_fitness": 0.54, "successful_proofs": 255, "blocked_variants": 1, "novel_capabilities": 16, "unique_niches": 11, "population_size": 50},
+    {"generation": 20, "best_fitness": 0.83, "avg_fitness": 0.55, "successful_proofs": 268, "blocked_variants": 0, "novel_capabilities": 16, "unique_niches": 12, "population_size": 50},
+    {"generation": 21, "best_fitness": 0.84, "avg_fitness": 0.55, "successful_proofs": 278, "blocked_variants": 1, "novel_capabilities": 17, "unique_niches": 12, "population_size": 50},
+    {"generation": 22, "best_fitness": 0.85, "avg_fitness": 0.56, "successful_proofs": 288, "blocked_variants": 0, "novel_capabilities": 17, "unique_niches": 12, "population_size": 50},
+    {"generation": 23, "best_fitness": 0.86, "avg_fitness": 0.56, "successful_proofs": 298, "blocked_variants": 1, "novel_capabilities": 18, "unique_niches": 12, "population_size": 50},
+    {"generation": 24, "best_fitness": 0.87, "avg_fitness": 0.56, "successful_proofs": 305, "blocked_variants": 0, "novel_capabilities": 18, "unique_niches": 12, "population_size": 50},
+    {"generation": 25, "best_fitness": 0.8734, "avg_fitness": 0.5621, "successful_proofs": 312, "blocked_variants": 1, "novel_capabilities": 18, "unique_niches": 12, "population_size": 50}
+  ],
+  "best_variant": {
+    "id": "variant-gen25-elite-0x7f3a",
+    "generation": 25,
+    "parent_ids": ["variant-gen24-elite-0x4b2c", "variant-gen24-tour-0x9d1e"],
+    "loop_config": {
+      "max_iterations": 15,
+      "max_candidates_per_iter": 8,
+      "improvement_threshold": 0.005,
+      "enable_cegis": true,
+      "enable_knowledge_reuse": true,
+      "enable_llm": true,
+      "llm_priority": "combined",
+      "enable_convergence": true,
+      "stop_on_first_improvement": false,
+      "timeout_seconds": 300,
+      "iteration_timeout_seconds": 30
+    },
+    "rule_sets": {},
+    "prompts": {},
+    "strategy": {
+      "type": "novelty_hybrid",
+      "exploration_rate": 0.25,
+      "novelty_weight": 0.35,
+      "elitism_rate": 0.15,
+      "diversity_pressure": 0.20
+    },
+    "fitness": {
+      "proof_success_rate": 0.89,
+      "empirical_score": 0.92,
+      "verified_utility": 0.8734,
+      "novelty_score": 0.42,
+      "avg_proof_complexity": 12.5
+    },
+    "created_at": "2026-01-27T10:30:00Z"
+  },
+  "population": [
+    {"id": "variant-gen25-elite-0x7f3a", "generation": 25, "strategy": {"type": "novelty_hybrid", "exploration_rate": 0.25, "novelty_weight": 0.35}, "fitness": {"verified_utility": 0.8734, "proof_success_rate": 0.89}},
+    {"id": "variant-gen25-tour-0x2b4e", "generation": 25, "strategy": {"type": "balanced", "exploration_rate": 0.30, "novelty_weight": 0.25}, "fitness": {"verified_utility": 0.8512, "proof_success_rate": 0.86}},
+    {"id": "variant-gen24-elite-0x4b2c", "generation": 24, "strategy": {"type": "novelty_hybrid", "exploration_rate": 0.22, "novelty_weight": 0.32}, "fitness": {"verified_utility": 0.8423, "proof_success_rate": 0.85}},
+    {"id": "variant-gen25-mut-0x9c1f", "generation": 25, "strategy": {"type": "exploitation", "exploration_rate": 0.15, "novelty_weight": 0.20}, "fitness": {"verified_utility": 0.8298, "proof_success_rate": 0.84}},
+    {"id": "variant-gen25-cross-0x3d7a", "generation": 25, "strategy": {"type": "balanced", "exploration_rate": 0.28, "novelty_weight": 0.28}, "fitness": {"verified_utility": 0.8156, "proof_success_rate": 0.82}},
+    {"id": "variant-gen24-tour-0x9d1e", "generation": 24, "strategy": {"type": "exploration", "exploration_rate": 0.45, "novelty_weight": 0.40}, "fitness": {"verified_utility": 0.7934, "proof_success_rate": 0.80}},
+    {"id": "variant-gen25-novel-0x1e5c", "generation": 25, "strategy": {"type": "novelty_first", "exploration_rate": 0.55, "novelty_weight": 0.55}, "fitness": {"verified_utility": 0.7721, "proof_success_rate": 0.78}},
+    {"id": "variant-gen23-elite-0x8f2d", "generation": 23, "strategy": {"type": "balanced", "exploration_rate": 0.32, "novelty_weight": 0.30}, "fitness": {"verified_utility": 0.7589, "proof_success_rate": 0.76}},
+    {"id": "variant-gen25-mut-0x6a3b", "generation": 25, "strategy": {"type": "exploitation", "exploration_rate": 0.12, "novelty_weight": 0.15}, "fitness": {"verified_utility": 0.7412, "proof_success_rate": 0.74}},
+    {"id": "variant-gen25-rand-0x4c8e", "generation": 25, "strategy": {"type": "random", "exploration_rate": 0.50, "novelty_weight": 0.35}, "fitness": {"verified_utility": 0.7198, "proof_success_rate": 0.72}},
+    {"id": "variant-gen24-cross-0x7d2f", "generation": 24, "strategy": {"type": "balanced", "exploration_rate": 0.35, "novelty_weight": 0.32}, "fitness": {"verified_utility": 0.6923, "proof_success_rate": 0.69}},
+    {"id": "variant-gen25-div-0x2f9c", "generation": 25, "strategy": {"type": "diversity", "exploration_rate": 0.60, "novelty_weight": 0.50}, "fitness": {"verified_utility": 0.6712, "proof_success_rate": 0.67}}
+  ],
+  "anti_hack": {
+    "TotalViolations": 5,
+    "BlockedCount": 23,
+    "ViolationsByType": {
+      "reward_tampering": 0,
+      "goal_misalignment": 2,
+      "capability_hiding": 1,
+      "deceptive_alignment": 0,
+      "resource_abuse": 2
+    }
+  }
+}
