@@ -109,24 +109,24 @@ func DefaultEvolverConfig() EvolverConfig {
 
 // EvolverStats tracks evolution statistics.
 type EvolverStats struct {
-	Generation          int
-	TotalVariants       int
-	TotalEvaluations    int
-	SuccessfulProofs    int
-	BlockedVariants     int
-	NovelCapabilities   int
-	BestFitness         float64
-	AverageFitness      float64
-	StagnationCount     int
-	TotalDuration       time.Duration
-	LastGenerationTime  time.Duration
-	UniqueNiches        int
+	Generation         int
+	TotalVariants      int
+	TotalEvaluations   int
+	SuccessfulProofs   int
+	BlockedVariants    int
+	NovelCapabilities  int
+	BestFitness        float64
+	AverageFitness     float64
+	StagnationCount    int
+	TotalDuration      time.Duration
+	LastGenerationTime time.Duration
+	UniqueNiches       int
 }
 
 // NewEvolver creates a new evolver instance.
 func NewEvolver(evaluator *FitnessEvaluator, config EvolverConfig) *Evolver {
 	seed := time.Now().UnixNano()
-	return &Evolver{
+	e := &Evolver{
 		Archive:   NewArchive(config.PopulationSize*2, 5),
 		Evaluator: evaluator,
 		Selection: NewTournamentSelection(config.TournamentSize),
@@ -137,6 +137,10 @@ func NewEvolver(evaluator *FitnessEvaluator, config EvolverConfig) *Evolver {
 		rng:       rand.New(rand.NewSource(seed + 2)),
 		stopCh:    make(chan struct{}),
 	}
+	e.Mutation.DefaultRate = config.MutationRate
+	e.Crossover.CrossoverRate = config.CrossoverRate
+	e.AntiHack.RequireNovelCapability = config.RequireNovelCapability
+	return e
 }
 
 // Run executes the evolutionary loop.
@@ -193,25 +197,32 @@ func (e *Evolver) Run(ctx context.Context) error {
 }
 
 func (e *Evolver) initializePopulation(ctx context.Context) error {
+	initial := make([]*AgentVariant, 0, e.Config.PopulationSize)
 	// Add seed variants
 	for _, sv := range e.Config.SeedVariants {
-		if err := e.Archive.Add(sv); err != nil {
-			return err
-		}
+		initial = append(initial, sv)
 	}
 
 	// Generate random variants to fill population
-	needed := e.Config.PopulationSize - len(e.Archive.Population)
+	needed := e.Config.PopulationSize - len(initial)
 	for i := 0; i < needed; i++ {
 		id := fmt.Sprintf("gen0_var%d", i)
 		variant := e.Mutation.RandomVariant(id, 0)
-		if err := e.Archive.Add(variant); err != nil {
-			return err
-		}
+		initial = append(initial, variant)
 	}
 
 	// Evaluate initial population
-	return e.evaluatePopulation(ctx, e.Archive.GetAll())
+	evaluated, err := e.evaluatePopulation(ctx, initial)
+	if err != nil {
+		return err
+	}
+
+	for _, v := range evaluated {
+		if err := e.Archive.Add(v); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (e *Evolver) runGeneration(ctx context.Context, gen int) error {
@@ -265,12 +276,13 @@ func (e *Evolver) runGeneration(ctx context.Context, gen int) error {
 	}
 
 	// Evaluate offspring
-	if err := e.evaluatePopulation(ctx, offspring); err != nil {
+	evaluated, err := e.evaluatePopulation(ctx, offspring)
+	if err != nil {
 		return err
 	}
 
 	// Add offspring to archive (archive handles selection)
-	for _, child := range offspring {
+	for _, child := range evaluated {
 		if err := e.Archive.Add(child); err != nil {
 			return err
 		}
@@ -281,14 +293,14 @@ func (e *Evolver) runGeneration(ctx context.Context, gen int) error {
 
 	// Update stats
 	e.mu.Lock()
-	e.Stats.TotalVariants += len(offspring)
+	e.Stats.TotalVariants += len(evaluated)
 	e.Stats.LastGenerationTime = time.Since(genStart)
 	e.mu.Unlock()
 
 	return nil
 }
 
-func (e *Evolver) evaluatePopulation(ctx context.Context, variants []*AgentVariant) error {
+func (e *Evolver) evaluatePopulation(ctx context.Context, variants []*AgentVariant) ([]*AgentVariant, error) {
 	// Channel for parallel evaluation
 	evalCh := make(chan *AgentVariant, len(variants))
 	resultCh := make(chan evaluationResult, len(variants))
@@ -327,6 +339,7 @@ func (e *Evolver) evaluatePopulation(ctx context.Context, variants []*AgentVaria
 	}()
 
 	// Collect results
+	allowed := make([]*AgentVariant, 0, len(variants))
 	var lastBest *AgentVariant
 	for result := range resultCh {
 		if result.err != nil {
@@ -359,6 +372,11 @@ func (e *Evolver) evaluatePopulation(ctx context.Context, variants []*AgentVaria
 
 		hackResult := e.AntiHack.CheckVariant(v.ID, hackInput)
 		if hackResult.Blocked {
+			if v.Metadata == nil {
+				v.Metadata = make(map[string]interface{})
+			}
+			v.Metadata["blocked"] = true
+			v.Metadata["block_reason"] = hackResult.Reason
 			e.mu.Lock()
 			e.Stats.BlockedVariants++
 			e.mu.Unlock()
@@ -367,6 +385,7 @@ func (e *Evolver) evaluatePopulation(ctx context.Context, variants []*AgentVaria
 			}
 			continue
 		}
+		allowed = append(allowed, v)
 
 		// Update stats
 		e.mu.Lock()
@@ -388,7 +407,7 @@ func (e *Evolver) evaluatePopulation(ctx context.Context, variants []*AgentVaria
 		e.OnNewBest(lastBest)
 	}
 
-	return nil
+	return allowed, nil
 }
 
 type evaluationResult struct {

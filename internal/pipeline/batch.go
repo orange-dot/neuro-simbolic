@@ -93,12 +93,6 @@ type documentJob struct {
 
 // Run validates multiple documents in parallel and returns aggregated results.
 func (b *BatchRunner) Run(ctx context.Context, documents []*ir.Document) *BatchResult {
-	docMap := make(map[string]*ir.Document, len(documents))
-	for i, doc := range documents {
-		// Use index as ID when no explicit ID is provided
-		docMap[string(rune(i))] = doc
-	}
-
 	// Create jobs preserving order
 	jobs := make([]documentJob, len(documents))
 	for i, doc := range documents {

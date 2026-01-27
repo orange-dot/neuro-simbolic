@@ -45,7 +45,6 @@ func (m *MutationOperator) Mutate(v *AgentVariant, rate float64) *AgentVariant {
 
 	// Clone the variant
 	mutant := v.Clone()
-	mutant.Generation = v.Generation + 1
 
 	// Apply component-specific mutations
 	mutant.LoopConfig.Mutate(m.rng, rate)
@@ -74,7 +73,6 @@ func (m *MutationOperator) MutateComponent(v *AgentVariant, component string, ra
 	}
 
 	mutant := v.Clone()
-	mutant.Generation = v.Generation + 1
 
 	switch component {
 	case "loop":
@@ -145,7 +143,6 @@ func (m *MutationOperator) AdaptiveRate(fitness float64, generation int, stagnat
 // StructuralMutation applies larger structural changes.
 func (m *MutationOperator) StructuralMutation(v *AgentVariant) *AgentVariant {
 	mutant := v.Clone()
-	mutant.Generation = v.Generation + 1
 
 	// Pick a random structural mutation
 	mutationType := m.rng.Intn(4)

@@ -85,6 +85,10 @@ func NewOrchestrator(cfg Config) (*Orchestrator, error) {
 			simCache = nil
 		}
 	}
+	if simCache != nil {
+		// Use a single persistent cache instance for both paths.
+		proofCache = simCache.PersistentCache
+	}
 
 	return &Orchestrator{
 		LeanRunner:      runner,
@@ -477,6 +481,13 @@ func (o *Orchestrator) populateKnowledgeGraph(ctx context.Context, doc *ir.Docum
 	if err := graph.AddEdge(provesEdge); err != nil {
 		fmt.Printf("warning: failed to add proves edge to knowledge graph: %v\n", err)
 		// Don't return - edge creation failure is acceptable
+	}
+
+	// Create edge: proof depends on candidate
+	dependsEdge := knowledge.NewEdge(knowledge.EdgeDependsOn, proofNodeID, candidateNodeID)
+	dependsEdge.Weight = 1.0
+	if err := graph.AddEdge(dependsEdge); err != nil {
+		fmt.Printf("warning: failed to add depends-on edge to knowledge graph: %v\n", err)
 	}
 
 	// Save the graph (non-fatal if fails)

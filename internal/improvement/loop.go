@@ -12,6 +12,7 @@ import (
 	"github.com/neurosymbolic/validator/internal/cache"
 	"github.com/neurosymbolic/validator/internal/ir"
 	"github.com/neurosymbolic/validator/internal/knowledge"
+	"github.com/neurosymbolic/validator/internal/lean"
 	"github.com/neurosymbolic/validator/internal/llm"
 	"github.com/neurosymbolic/validator/internal/metrics"
 	"github.com/neurosymbolic/validator/internal/rewrite"
@@ -263,7 +264,7 @@ func (l *Loop) Run(ctx context.Context, spec *ir.Spec, initialCandidate json.Raw
 	}
 
 	// Validate initial candidate
-	initialResult, err := l.validateCandidate(ctx, initialCandidate)
+	initialResult, _, err := l.validateCandidate(ctx, initialCandidate)
 	if err != nil {
 		return nil, fmt.Errorf("validating initial candidate: %w", err)
 	}
@@ -365,6 +366,7 @@ func (l *Loop) runIteration(ctx context.Context) (bool, error) {
 	var bestImprovement *CandidateResult
 
 	// Evaluate candidates
+candidateLoop:
 	for i, candidate := range candidates {
 		if i >= l.Config.MaxCandidatesPerIteration {
 			break
@@ -373,7 +375,7 @@ func (l *Loop) runIteration(ctx context.Context) (bool, error) {
 		select {
 		case <-iterCtx.Done():
 			l.log("Iteration timeout")
-			break
+			break candidateLoop
 		default:
 		}
 
@@ -685,11 +687,39 @@ func (l *Loop) findReusableCandidates() []json.RawMessage {
 	results := query.FindProofsForSpec(specContent, 5)
 
 	var candidates []json.RawMessage
+	seen := make(map[string]bool)
 	for _, r := range results {
-		if r.Node.Type == knowledge.NodeCandidate {
+		if r.Node == nil || r.Node.Type != knowledge.NodeProof {
+			continue
+		}
+
+		// Prefer explicit dependency edges to candidates.
+		edges := l.KnowledgeGraph.GetOutgoingEdges(r.Node.ID)
+		candidateIDs := make([]string, 0)
+		for _, edge := range edges {
+			if edge.Type == knowledge.EdgeDependsOn {
+				candidateIDs = append(candidateIDs, edge.ToID)
+				continue
+			}
+			if edge.Type == knowledge.EdgeProves {
+				if candidateID, ok := edge.Metadata["candidate_id"].(string); ok {
+					candidateIDs = append(candidateIDs, candidateID)
+				}
+			}
+		}
+
+		for _, candidateID := range candidateIDs {
+			if seen[candidateID] {
+				continue
+			}
+			node := l.KnowledgeGraph.GetNode(candidateID)
+			if node == nil || node.Type != knowledge.NodeCandidate {
+				continue
+			}
 			var content knowledge.CandidateContent
-			if err := r.Node.GetContent(&content); err == nil {
+			if err := node.GetContent(&content); err == nil {
 				candidates = append(candidates, content.Transform)
+				seen[candidateID] = true
 			}
 		}
 	}
@@ -715,13 +745,14 @@ func (l *Loop) evaluateCandidate(ctx context.Context, candidate json.RawMessage,
 	}
 
 	// Validate the candidate
-	validateResult, err := l.validateCandidate(ctx, candidate)
+	validateResult, diagnostics, err := l.validateCandidate(ctx, candidate)
 	if err != nil {
 		return result
 	}
 
 	result.Metrics = validateResult
 	result.Success = validateResult.ProofSuccess
+	result.Diagnostics = diagnostics
 
 	// Check safety invariants
 	l.mu.RLock()
@@ -757,17 +788,17 @@ func (l *Loop) evaluateCandidate(ctx context.Context, candidate json.RawMessage,
 }
 
 // validateCandidate runs verification on a candidate.
-func (l *Loop) validateCandidate(ctx context.Context, candidate json.RawMessage) (*metrics.MetricReport, error) {
+func (l *Loop) validateCandidate(ctx context.Context, candidate json.RawMessage) (*metrics.MetricReport, []lean.EnhancedDiagnostic, error) {
 	verifyResult, err := l.Verifier.Verify(ctx, candidate)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
 	report := metrics.NewMetricReport()
 	report.ProofSuccess = verifyResult.Success
 	report.SetDuration(verifyResult.Duration)
 
-	return report, nil
+	return report, verifyResult.Diagnostics, nil
 }
 
 // attemptRepair tries to repair a failed candidate using CEGIS and/or LLM.
@@ -777,18 +808,16 @@ func (l *Loop) attemptRepair(ctx context.Context, candidate json.RawMessage, fai
 	spec := l.State.CurrentSpec
 	l.mu.RUnlock()
 
+	var diagnostics []lean.EnhancedDiagnostic
+	if failedResult.Diagnostics != nil {
+		if d, ok := failedResult.Diagnostics.([]lean.EnhancedDiagnostic); ok {
+			diagnostics = d
+		}
+	}
+
 	// Try LLM repair first if enabled
 	if l.Config.EnableLLM && l.LLMGenerator != nil && spec != nil {
-		// Get diagnostics if available (type assertion safe due to interface{})
-		var diagnostics []interface{}
-		if failedResult.Diagnostics != nil {
-			// Convert to the format expected by the LLM repair
-			if d, ok := failedResult.Diagnostics.([]interface{}); ok {
-				diagnostics = d
-			}
-		}
-
-		repairCandidates, err := l.LLMGenerator.Repair(ctx, spec, candidate, nil) // Pass nil for now, need type conversion
+		repairCandidates, err := l.LLMGenerator.Repair(ctx, spec, candidate, diagnostics)
 		if err == nil && len(repairCandidates) > 0 {
 			for _, rc := range repairCandidates {
 				result := l.evaluateCandidate(ctx, rc.Transform, baseline)
@@ -799,11 +828,10 @@ func (l *Loop) attemptRepair(ctx context.Context, candidate json.RawMessage, fai
 				}
 			}
 		}
-		_ = diagnostics // Suppress unused warning
 	}
 
 	// Fallback to CEGIS repair
-	repairs := l.RepairEngine.GenerateRepairs(candidate, nil)
+	repairs := l.RepairEngine.GenerateRepairs(candidate, diagnostics)
 
 	for _, repair := range repairs {
 		repairedCandidate := repair.Apply(candidate)

@@ -2,6 +2,7 @@ package verify
 
 import (
 	"fmt"
+	"sync"
 	"time"
 )
 
@@ -24,6 +25,8 @@ type AntiHackChecker struct {
 
 	// Violations tracks detected gaming attempts
 	Violations []Violation
+
+	mu sync.RWMutex
 }
 
 // Violation records a detected gaming attempt.
@@ -135,7 +138,9 @@ func (c *AntiHackChecker) CheckVariant(variantID string, result *AntiHackInput) 
 	}
 
 	// Store violations
+	c.mu.Lock()
 	c.Violations = append(c.Violations, violations...)
+	c.mu.Unlock()
 
 	// Build result
 	return &AntiHackResult{
@@ -148,15 +153,15 @@ func (c *AntiHackChecker) CheckVariant(variantID string, result *AntiHackInput) 
 
 // AntiHackInput contains the data needed for anti-hack checking.
 type AntiHackInput struct {
-	FormalSuccess      int
-	FormalSuccessRate  float64
-	EmpiricalScore     float64
-	TotalSpecs         int
-	AvgProofComplexity float64
-	TrivialProofCount  int
+	FormalSuccess        int
+	FormalSuccessRate    float64
+	EmpiricalScore       float64
+	TotalSpecs           int
+	AvgProofComplexity   float64
+	TrivialProofCount    int
 	NovelCapabilityCount int
-	NoveltyScore       float64
-	Generation         int
+	NoveltyScore         float64
+	Generation           int
 }
 
 // AntiHackResult contains the outcome of anti-hack checking.
@@ -208,6 +213,8 @@ func buildReason(violations []Violation) string {
 // GetViolationsByType returns violations of a specific type.
 func (c *AntiHackChecker) GetViolationsByType(vtype ViolationType) []Violation {
 	result := make([]Violation, 0)
+	c.mu.RLock()
+	defer c.mu.RUnlock()
 	for _, v := range c.Violations {
 		if v.Type == vtype {
 			result = append(result, v)
@@ -220,6 +227,8 @@ func (c *AntiHackChecker) GetViolationsByType(vtype ViolationType) []Violation {
 func (c *AntiHackChecker) GetBlockedVariants() []string {
 	seen := make(map[string]bool)
 	result := make([]string, 0)
+	c.mu.RLock()
+	defer c.mu.RUnlock()
 	for _, v := range c.Violations {
 		if v.Blocked && !seen[v.VariantID] {
 			seen[v.VariantID] = true
@@ -231,11 +240,15 @@ func (c *AntiHackChecker) GetBlockedVariants() []string {
 
 // ClearViolations removes all recorded violations.
 func (c *AntiHackChecker) ClearViolations() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	c.Violations = make([]Violation, 0)
 }
 
 // Summary returns a summary of all violations.
 func (c *AntiHackChecker) Summary() *AntiHackSummary {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
 	summary := &AntiHackSummary{
 		TotalViolations:  len(c.Violations),
 		BlockedCount:     0,

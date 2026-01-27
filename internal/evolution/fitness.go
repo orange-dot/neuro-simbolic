@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"sync"
 	"time"
 
 	"github.com/neurosymbolic/validator/internal/ir"
@@ -29,6 +30,8 @@ type FitnessEvaluator struct {
 
 	// ParentCertificates maps parent IDs to their proof certificates
 	ParentCertificates map[string][]*verify.ProofCertificate
+
+	mu sync.RWMutex
 }
 
 // Validator interface for running formal verification.
@@ -91,11 +94,12 @@ func (e *FitnessEvaluator) Evaluate(ctx context.Context, v *AgentVariant) (*Veri
 	parentCerts := e.collectParentCertificates(v.ParentIDs)
 
 	// Evaluate against each spec
+evalLoop:
 	for _, spec := range e.SpecSuite {
 		select {
 		case <-evalCtx.Done():
 			// Timeout - return partial results
-			break
+			break evalLoop
 		default:
 		}
 
@@ -162,6 +166,8 @@ func (e *FitnessEvaluator) buildConfig(v *AgentVariant) *VariantConfig {
 
 func (e *FitnessEvaluator) collectParentCertificates(parentIDs []string) []*verify.ProofCertificate {
 	var certs []*verify.ProofCertificate
+	e.mu.RLock()
+	defer e.mu.RUnlock()
 	for _, pid := range parentIDs {
 		if parentCerts, ok := e.ParentCertificates[pid]; ok {
 			certs = append(certs, parentCerts...)
@@ -234,6 +240,8 @@ func (e *FitnessEvaluator) computeFitness(bundle *verify.CertificateBundle) *Ver
 
 // RegisterParentCertificates stores a variant's certificates for novelty comparison.
 func (e *FitnessEvaluator) RegisterParentCertificates(variantID string, certs []*verify.ProofCertificate) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
 	e.ParentCertificates[variantID] = certs
 }
 

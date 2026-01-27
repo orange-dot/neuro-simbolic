@@ -21,7 +21,6 @@ func (g *LeanGenerator) GenerateSpec() (string, error) {
 	var sb strings.Builder
 
 	sb.WriteString("import Validation.SpecDSL\n\n")
-	sb.WriteString("namespace Generated\n\n")
 
 	// Generate spec
 	sb.WriteString(fmt.Sprintf("def %sSpec : Spec where\n", g.doc.Spec.Name))
@@ -55,8 +54,6 @@ func (g *LeanGenerator) GenerateSpec() (string, error) {
 	}
 	sb.WriteString(fmt.Sprintf("  metric := fun s => %s\n", metricLean))
 
-	sb.WriteString("\nend Generated\n")
-
 	return sb.String(), nil
 }
 
@@ -66,17 +63,15 @@ func (g *LeanGenerator) GenerateCandidate() (string, error) {
 
 	sb.WriteString("import Validation.SpecDSL\n")
 	sb.WriteString(fmt.Sprintf("import Validation.Generated.%s\n\n", g.doc.Spec.Name))
-	sb.WriteString("namespace Generated\n\n")
+	specRef := fmt.Sprintf("Validation.Generated.%s.%sSpec", g.doc.Spec.Name, g.doc.Spec.Name)
 
 	transformLean, err := g.exprToLean(g.doc.Candidate.Transform, "s")
 	if err != nil {
 		return "", fmt.Errorf("generating transform: %w", err)
 	}
 
-	sb.WriteString(fmt.Sprintf("def %s : Candidate %sSpec where\n", g.doc.Candidate.Name, g.doc.Spec.Name))
+	sb.WriteString(fmt.Sprintf("def %s : Candidate %s where\n", g.doc.Candidate.Name, specRef))
 	sb.WriteString(fmt.Sprintf("  transform := fun s => %s\n", transformLean))
-
-	sb.WriteString("\nend Generated\n")
 
 	return sb.String(), nil
 }
@@ -88,10 +83,9 @@ func (g *LeanGenerator) GenerateProof() (string, error) {
 	sb.WriteString("import Validation.SpecDSL\n")
 	sb.WriteString(fmt.Sprintf("import Validation.Generated.%s\n", g.doc.Spec.Name))
 	sb.WriteString(fmt.Sprintf("import Validation.Generated.%s\n\n", g.doc.Candidate.Name))
-	sb.WriteString("namespace Generated\n\n")
 
-	specName := g.doc.Spec.Name + "Spec"
-	candidateName := g.doc.Candidate.Name
+	specName := fmt.Sprintf("Validation.Generated.%s.%sSpec", g.doc.Spec.Name, g.doc.Spec.Name)
+	candidateName := fmt.Sprintf("Validation.Generated.%s.%s", g.doc.Candidate.Name, g.doc.Candidate.Name)
 
 	if g.doc.Proof.Auto {
 		// Generate proofs for preservesInv, respectsStep, and metricNonincreasing
@@ -126,8 +120,6 @@ func (g *LeanGenerator) GenerateProof() (string, error) {
 		sb.WriteString("  sorry\n")
 	}
 
-	sb.WriteString("\nend Generated\n")
-
 	return sb.String(), nil
 }
 
@@ -139,9 +131,9 @@ func (g *LeanGenerator) GenerateRun() string {
 	sb.WriteString(fmt.Sprintf("import Validation.Generated.%s\n", g.doc.Candidate.Name))
 	sb.WriteString(fmt.Sprintf("import Validation.Generated.%sProof\n\n", g.doc.Proof.Name))
 
-	sb.WriteString(fmt.Sprintf("#check Generated.%s_preserves_inv\n", g.doc.Proof.Name))
-	sb.WriteString(fmt.Sprintf("#check Generated.%s_respects_step\n", g.doc.Proof.Name))
-	sb.WriteString(fmt.Sprintf("#check Generated.%s_metric_nonincreasing\n", g.doc.Proof.Name))
+	sb.WriteString(fmt.Sprintf("#check Validation.Generated.%sProof.%s_preserves_inv\n", g.doc.Proof.Name, g.doc.Proof.Name))
+	sb.WriteString(fmt.Sprintf("#check Validation.Generated.%sProof.%s_respects_step\n", g.doc.Proof.Name, g.doc.Proof.Name))
+	sb.WriteString(fmt.Sprintf("#check Validation.Generated.%sProof.%s_metric_nonincreasing\n", g.doc.Proof.Name, g.doc.Proof.Name))
 
 	return sb.String()
 }

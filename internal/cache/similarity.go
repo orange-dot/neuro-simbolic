@@ -3,6 +3,7 @@ package cache
 
 import (
 	"encoding/json"
+	"strings"
 
 	"github.com/neurosymbolic/validator/internal/knowledge"
 )
@@ -146,7 +147,7 @@ func (sc *SimilarityCache) findSimilar(irJSON []byte) *SimilarityHint {
 					Similarity:   result.Score,
 					ProofTactics: pc.Tactics,
 					Success:      true,
-					SpecName:     result.MatchReason,
+					SpecName:     specNameFromMatch(result.MatchReason),
 				}
 			}
 		}
@@ -158,8 +159,16 @@ func (sc *SimilarityCache) findSimilar(irJSON []byte) *SimilarityHint {
 		Similarity:   best.Score,
 		ProofTactics: proofContent.Tactics,
 		Success:      true,
-		SpecName:     best.MatchReason,
+		SpecName:     specNameFromMatch(best.MatchReason),
 	}
+}
+
+func specNameFromMatch(match string) string {
+	const prefix = "proves similar spec: "
+	if strings.HasPrefix(match, prefix) {
+		return strings.TrimPrefix(match, prefix)
+	}
+	return ""
 }
 
 // SetThreshold updates the similarity threshold.

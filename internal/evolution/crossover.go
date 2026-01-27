@@ -97,26 +97,36 @@ func (c *CrossoverOperator) SinglePointCrossover(parent1, parent2 *AgentVariant,
 	// Pick crossover point (which component to switch at)
 	point := c.rng.Intn(4)
 
-	// Before point: take from parent1, after point: take from parent2
-	if point >= 0 {
-		child.LoopConfig = parent1.LoopConfig
-	} else {
-		child.LoopConfig = parent2.LoopConfig
-	}
-	if point >= 1 {
-		child.RuleSets = parent1.RuleSets
-	} else {
-		child.RuleSets = parent2.RuleSets
-	}
-	if point >= 2 {
-		child.Prompts = parent1.Prompts
-	} else {
-		child.Prompts = parent2.Prompts
-	}
-	if point >= 3 {
-		child.Strategy = parent1.Strategy
-	} else {
-		child.Strategy = parent2.Strategy
+	// Before point: take from parent1, at/after point: take from parent2
+	components := []int{0, 1, 2, 3}
+	for _, i := range components {
+		useParent1 := i < point
+		switch i {
+		case 0:
+			if useParent1 {
+				child.LoopConfig = parent1.LoopConfig
+			} else {
+				child.LoopConfig = parent2.LoopConfig
+			}
+		case 1:
+			if useParent1 {
+				child.RuleSets = parent1.RuleSets
+			} else {
+				child.RuleSets = parent2.RuleSets
+			}
+		case 2:
+			if useParent1 {
+				child.Prompts = parent1.Prompts
+			} else {
+				child.Prompts = parent2.Prompts
+			}
+		case 3:
+			if useParent1 {
+				child.Strategy = parent1.Strategy
+			} else {
+				child.Strategy = parent2.Strategy
+			}
+		}
 	}
 
 	child.MutationLog = append(child.MutationLog, Mutation{

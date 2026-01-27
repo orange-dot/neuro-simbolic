@@ -18,6 +18,9 @@ type EGraph struct {
 	// hashcons maps canonical forms to class IDs for deduplication.
 	hashcons map[string]ClassID
 
+	// parents tracks union-find parent pointers for class IDs.
+	parents map[ClassID]ClassID
+
 	// pending contains class pairs waiting to be merged.
 	pending []mergePair
 
@@ -100,6 +103,7 @@ func NewEGraph() *EGraph {
 	return &EGraph{
 		classes:  make(map[ClassID]*EClass),
 		hashcons: make(map[string]ClassID),
+		parents:  make(map[ClassID]ClassID),
 	}
 }
 
@@ -216,6 +220,7 @@ func (eg *EGraph) addNode(node *ENode) ClassID {
 
 	eg.classes[id] = class
 	eg.hashcons[canonical] = id
+	eg.parents[id] = id
 	eg.version++
 	atomic.AddInt64(&eg.Stats.NumClasses, 1)
 	atomic.AddInt64(&eg.Stats.NumNodes, 1)
@@ -252,8 +257,19 @@ func (eg *EGraph) canonicalize(node *ENode) string {
 
 // find returns the canonical representative of a class (union-find).
 func (eg *EGraph) find(id ClassID) ClassID {
-	// For now, simple implementation without path compression
-	// In full implementation, would use union-find with path compression
+	parent, ok := eg.parents[id]
+	if !ok || parent == id {
+		return id
+	}
+
+	// Follow parent pointers without path compression (safe under read locks).
+	for parent != id {
+		id = parent
+		parent, ok = eg.parents[id]
+		if !ok {
+			return id
+		}
+	}
 	return id
 }
 
@@ -302,9 +318,19 @@ func (eg *EGraph) mergeLocked(a, b ClassID) ClassID {
 	// Move parents
 	classA.Parents = append(classA.Parents, classB.Parents...)
 
-	// Schedule parent rebuilds
+	// Union-find parent pointer
+	eg.parents[b] = a
+
+	// Rehash parent nodes to detect new congruences
 	for _, parent := range classB.Parents {
-		eg.pending = append(eg.pending, mergePair{parent.ClassID, parent.ClassID})
+		canonical := eg.canonicalize(parent)
+		if existing, ok := eg.hashcons[canonical]; ok {
+			if existing != parent.ClassID {
+				eg.pending = append(eg.pending, mergePair{existing, parent.ClassID})
+			}
+		} else {
+			eg.hashcons[canonical] = parent.ClassID
+		}
 	}
 
 	// Remove old class
@@ -321,14 +347,19 @@ func (eg *EGraph) Rebuild() {
 	eg.mu.Lock()
 	defer eg.mu.Unlock()
 
-	for len(eg.pending) > 0 {
-		pair := eg.pending[0]
-		eg.pending = eg.pending[1:]
-		eg.mergeLocked(pair.a, pair.b)
-	}
+	for {
+		for len(eg.pending) > 0 {
+			pair := eg.pending[0]
+			eg.pending = eg.pending[1:]
+			eg.mergeLocked(pair.a, pair.b)
+		}
 
-	// Rebuild hashcons
-	eg.rebuildHashcons()
+		// Rebuild hashcons and enqueue any new merges
+		eg.rebuildHashcons()
+		if len(eg.pending) == 0 {
+			break
+		}
+	}
 }
 
 // rebuildHashcons rebuilds the hashcons table.
