@@ -10,6 +10,7 @@ import (
 
 	"github.com/neurosymbolic/validator/internal/cache"
 	"github.com/neurosymbolic/validator/internal/ir"
+	"github.com/neurosymbolic/validator/internal/knowledge"
 	"github.com/neurosymbolic/validator/internal/lean"
 	"github.com/neurosymbolic/validator/internal/metrics"
 	"github.com/neurosymbolic/validator/internal/store"
@@ -17,22 +18,26 @@ import (
 
 // Orchestrator coordinates the proof validation pipeline.
 type Orchestrator struct {
-	LeanRunner  *lean.Runner
-	Store       *store.Store
-	Cache       *cache.PersistentCache
-	Evaluator   *metrics.Evaluator
-	GenDir      string // Relative path for generated files
-	DiagParser  *lean.DiagnosticsParser
-	Complexity  *metrics.ComplexityCalculator
+	LeanRunner      *lean.Runner
+	Store           *store.Store
+	Cache           *cache.PersistentCache
+	SimilarityCache *cache.SimilarityCache
+	Evaluator       *metrics.Evaluator
+	GenDir          string // Relative path for generated files
+	DiagParser      *lean.DiagnosticsParser
+	Complexity      *metrics.ComplexityCalculator
 }
 
 // Config holds configuration for the orchestrator.
 type Config struct {
-	LeanProjectDir string
-	StoreDir       string
-	CacheDir       string
-	CacheCapacity  int
-	Timeout        time.Duration
+	LeanProjectDir      string
+	StoreDir            string
+	CacheDir            string
+	CacheCapacity       int
+	Timeout             time.Duration
+	KnowledgeGraph      *knowledge.GraphStore
+	SimilarityThreshold float64 // Default: 0.85
+	EnableSimilarity    bool    // Enable similarity cache lookup
 }
 
 // NewOrchestrator creates a new orchestrator.
@@ -62,14 +67,34 @@ func NewOrchestrator(cfg Config) (*Orchestrator, error) {
 		proofCache = &cache.PersistentCache{Cache: cache.New(cacheCapacity)}
 	}
 
+	// Initialize similarity cache if enabled
+	var simCache *cache.SimilarityCache
+	if cfg.EnableSimilarity {
+		threshold := cfg.SimilarityThreshold
+		if threshold <= 0 {
+			threshold = 0.85
+		}
+		simCache, err = cache.NewSimilarityCache(cache.SimilarityCacheConfig{
+			Capacity:  cacheCapacity,
+			CachePath: filepath.Join(cacheDir, "proofs.json"),
+			Graph:     cfg.KnowledgeGraph,
+			Threshold: threshold,
+		})
+		if err != nil {
+			// Non-fatal: continue without similarity cache
+			simCache = nil
+		}
+	}
+
 	return &Orchestrator{
-		LeanRunner:  runner,
-		Store:       st,
-		Cache:       proofCache,
-		Evaluator:   metrics.NewEvaluator(),
-		GenDir:      "Validation/Generated",
-		DiagParser:  lean.NewDiagnosticsParser(),
-		Complexity:  metrics.NewComplexityCalculator(),
+		LeanRunner:      runner,
+		Store:           st,
+		Cache:           proofCache,
+		SimilarityCache: simCache,
+		Evaluator:       metrics.NewEvaluator(),
+		GenDir:          "Validation/Generated",
+		DiagParser:      lean.NewDiagnosticsParser(),
+		Complexity:      metrics.NewComplexityCalculator(),
 	}, nil
 }
 
@@ -91,6 +116,9 @@ type ValidationResult struct {
 	// CacheHit indicates if the result was retrieved from cache.
 	CacheHit bool
 
+	// SimilarityHint contains information about similar cached proofs.
+	SimilarityHint *cache.SimilarityHint
+
 	// Decision contains the accept/reject decision when comparing to baseline.
 	Decision *metrics.AcceptDecision
 }
@@ -111,8 +139,28 @@ func (o *Orchestrator) Validate(ctx context.Context, doc *ir.Document) (*Validat
 	// Calculate complexity
 	result.Metrics.Complexity = o.Complexity.CalculateIRComplexity(irJSON)
 
-	// Step 1: Check cache
-	if cached := o.Cache.Get(irHash); cached != nil {
+	// Step 1: Check cache (with similarity if enabled)
+	if o.SimilarityCache != nil {
+		cached, hint := o.SimilarityCache.GetWithSimilarity(irJSON)
+		if cached != nil {
+			result.CacheHit = true
+			result.Success = cached.Success
+			result.ProofChecked = true
+			result.Duration = time.Since(start)
+			result.Metrics.SetDuration(time.Duration(cached.Duration) * time.Millisecond)
+			result.Metrics.ReuseRatio = 1.0
+			result.Metrics.ProofSuccess = cached.Success
+			if !cached.Success {
+				result.Error = fmt.Errorf("cached: proof failed")
+			}
+			return result, nil
+		}
+		// Store similarity hint for potential use during proof generation
+		if hint != nil {
+			result.SimilarityHint = hint
+			result.Metrics.ReuseRatio = hint.Similarity
+		}
+	} else if cached := o.Cache.Get(irHash); cached != nil {
 		result.CacheHit = true
 		result.Success = cached.Success
 		result.ProofChecked = true
