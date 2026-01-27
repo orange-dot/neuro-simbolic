@@ -69,6 +69,29 @@ const (
 	ExprAnd    ExprType = "and"
 	ExprOr     ExprType = "or"
 	ExprNot    ExprType = "not"
+
+	// Temporal operators
+	ExprEventually ExprType = "eventually" // ◇φ - eventually φ holds
+	ExprAlways     ExprType = "always"     // □φ - always φ holds
+	ExprUntil      ExprType = "until"      // φ U ψ - φ until ψ
+
+	// Bounded quantifiers
+	ExprForallBounded ExprType = "forall_bounded" // ∀x ∈ [a,b]. φ(x)
+	ExprExistsBounded ExprType = "exists_bounded" // ∃x ∈ [a,b]. φ(x)
+
+	// List/set operations
+	ExprList    ExprType = "list"    // [e1, e2, ...]
+	ExprIn      ExprType = "in"      // x ∈ S
+	ExprRange   ExprType = "range"   // [a..b]
+	ExprMap     ExprType = "map"     // map f xs
+	ExprFilter  ExprType = "filter"  // filter p xs
+	ExprFold    ExprType = "fold"    // fold f init xs
+	ExprLen     ExprType = "len"     // |xs|
+	ExprIndex   ExprType = "index"   // xs[i]
+	ExprConcat  ExprType = "concat"  // xs ++ ys
+
+	// Hints for proof search
+	ExprHint ExprType = "hint" // proof hint annotation
 )
 
 // UnmarshalJSON implements custom JSON unmarshaling for Expr.

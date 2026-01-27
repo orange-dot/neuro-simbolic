@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 )
@@ -445,7 +446,282 @@ func (g *LeanGenerator) exprToLean(e Expr, stateVar string) (string, error) {
 		}
 		return fmt.Sprintf("(¬%s)", i), nil
 
+	// Temporal operators
+	case ExprEventually:
+		// eventually φ - uses the Eventually predicate from DSL
+		inner, err := e.AsUnary()
+		if err != nil {
+			return "", err
+		}
+		i, err := g.exprToLean(inner, stateVar)
+		if err != nil {
+			return "", err
+		}
+		return fmt.Sprintf("(eventually (fun %s => %s))", stateVar, i), nil
+
+	case ExprAlways:
+		// always φ - uses the Always predicate from DSL
+		inner, err := e.AsUnary()
+		if err != nil {
+			return "", err
+		}
+		i, err := g.exprToLean(inner, stateVar)
+		if err != nil {
+			return "", err
+		}
+		return fmt.Sprintf("(always (fun %s => %s))", stateVar, i), nil
+
+	case ExprUntil:
+		// φ until ψ
+		left, right, err := e.AsBinary()
+		if err != nil {
+			return "", err
+		}
+		l, err := g.exprToLean(left, stateVar)
+		if err != nil {
+			return "", err
+		}
+		r, err := g.exprToLean(right, stateVar)
+		if err != nil {
+			return "", err
+		}
+		return fmt.Sprintf("(until (fun %s => %s) (fun %s => %s))", stateVar, l, stateVar, r), nil
+
+	// Bounded quantifiers
+	case ExprForallBounded:
+		// forall_bounded: {"forall_bounded": {"var": "x", "lower": expr, "upper": expr, "body": expr}}
+		return g.boundedQuantifier(e, "forall", stateVar)
+
+	case ExprExistsBounded:
+		// exists_bounded: {"exists_bounded": {"var": "x", "lower": expr, "upper": expr, "body": expr}}
+		return g.boundedQuantifier(e, "exists", stateVar)
+
+	// List operations
+	case ExprList:
+		exprs, err := e.AsVariadic()
+		if err != nil {
+			return "", err
+		}
+		parts := make([]string, len(exprs))
+		for i, ex := range exprs {
+			p, err := g.exprToLean(ex, stateVar)
+			if err != nil {
+				return "", err
+			}
+			parts[i] = p
+		}
+		return "[" + strings.Join(parts, ", ") + "]", nil
+
+	case ExprRange:
+		left, right, err := e.AsBinary()
+		if err != nil {
+			return "", err
+		}
+		l, err := g.exprToLean(left, stateVar)
+		if err != nil {
+			return "", err
+		}
+		r, err := g.exprToLean(right, stateVar)
+		if err != nil {
+			return "", err
+		}
+		return fmt.Sprintf("(List.range' %s (%s - %s + 1))", l, r, l), nil
+
+	case ExprIn:
+		left, right, err := e.AsBinary()
+		if err != nil {
+			return "", err
+		}
+		l, err := g.exprToLean(left, stateVar)
+		if err != nil {
+			return "", err
+		}
+		r, err := g.exprToLean(right, stateVar)
+		if err != nil {
+			return "", err
+		}
+		return fmt.Sprintf("(%s ∈ %s)", l, r), nil
+
+	case ExprLen:
+		inner, err := e.AsUnary()
+		if err != nil {
+			return "", err
+		}
+		i, err := g.exprToLean(inner, stateVar)
+		if err != nil {
+			return "", err
+		}
+		return fmt.Sprintf("(List.length %s)", i), nil
+
+	case ExprIndex:
+		left, right, err := e.AsBinary()
+		if err != nil {
+			return "", err
+		}
+		l, err := g.exprToLean(left, stateVar)
+		if err != nil {
+			return "", err
+		}
+		r, err := g.exprToLean(right, stateVar)
+		if err != nil {
+			return "", err
+		}
+		return fmt.Sprintf("(%s[%s]!)", l, r), nil
+
+	case ExprConcat:
+		left, right, err := e.AsBinary()
+		if err != nil {
+			return "", err
+		}
+		l, err := g.exprToLean(left, stateVar)
+		if err != nil {
+			return "", err
+		}
+		r, err := g.exprToLean(right, stateVar)
+		if err != nil {
+			return "", err
+		}
+		return fmt.Sprintf("(%s ++ %s)", l, r), nil
+
+	case ExprMap:
+		// map: {"map": {"fn": expr, "list": expr}}
+		return g.higherOrderOp(e, "List.map", stateVar)
+
+	case ExprFilter:
+		// filter: {"filter": {"fn": expr, "list": expr}}
+		return g.higherOrderOp(e, "List.filter", stateVar)
+
+	case ExprFold:
+		// fold: {"fold": {"fn": expr, "init": expr, "list": expr}}
+		return g.foldOp(e, stateVar)
+
+	case ExprHint:
+		// hint annotations are ignored in code generation but preserved in IR
+		inner, err := e.AsUnary()
+		if err != nil {
+			// If hint has no body, return True
+			return "True", nil
+		}
+		return g.exprToLean(inner, stateVar)
+
 	default:
 		return "", fmt.Errorf("unsupported expression type: %s", typ)
 	}
+}
+
+// boundedQuantifier handles forall_bounded and exists_bounded expressions.
+func (g *LeanGenerator) boundedQuantifier(e Expr, quantifier string, stateVar string) (string, error) {
+	// Extract the quantifier structure: {"forall_bounded": {"var": "x", "lower": ..., "upper": ..., "body": ...}}
+	raw := e.Raw()
+	var m map[string]map[string]interface{}
+	if err := json.Unmarshal(raw, &m); err != nil {
+		return "", fmt.Errorf("parsing bounded quantifier: %w", err)
+	}
+
+	var inner map[string]interface{}
+	for _, v := range m {
+		inner = v
+		break
+	}
+
+	varName, _ := inner["var"].(string)
+	if varName == "" {
+		varName = "x"
+	}
+
+	lowerJSON, _ := json.Marshal(inner["lower"])
+	upperJSON, _ := json.Marshal(inner["upper"])
+	bodyJSON, _ := json.Marshal(inner["body"])
+
+	lowerExpr := Expr{raw: lowerJSON}
+	upperExpr := Expr{raw: upperJSON}
+	bodyExpr := Expr{raw: bodyJSON}
+
+	lower, err := g.exprToLean(lowerExpr, stateVar)
+	if err != nil {
+		return "", err
+	}
+	upper, err := g.exprToLean(upperExpr, stateVar)
+	if err != nil {
+		return "", err
+	}
+	body, err := g.exprToLean(bodyExpr, stateVar)
+	if err != nil {
+		return "", err
+	}
+
+	if quantifier == "forall" {
+		return fmt.Sprintf("(∀ %s, %s ≤ %s → %s ≤ %s → %s)", varName, lower, varName, varName, upper, body), nil
+	}
+	return fmt.Sprintf("(∃ %s, %s ≤ %s ∧ %s ≤ %s ∧ %s)", varName, lower, varName, varName, upper, body), nil
+}
+
+// higherOrderOp handles map and filter expressions.
+func (g *LeanGenerator) higherOrderOp(e Expr, op string, stateVar string) (string, error) {
+	raw := e.Raw()
+	var m map[string]map[string]interface{}
+	if err := json.Unmarshal(raw, &m); err != nil {
+		return "", fmt.Errorf("parsing higher-order op: %w", err)
+	}
+
+	var inner map[string]interface{}
+	for _, v := range m {
+		inner = v
+		break
+	}
+
+	fnJSON, _ := json.Marshal(inner["fn"])
+	listJSON, _ := json.Marshal(inner["list"])
+
+	fnExpr := Expr{raw: fnJSON}
+	listExpr := Expr{raw: listJSON}
+
+	fn, err := g.exprToLean(fnExpr, stateVar)
+	if err != nil {
+		return "", err
+	}
+	list, err := g.exprToLean(listExpr, stateVar)
+	if err != nil {
+		return "", err
+	}
+
+	return fmt.Sprintf("(%s %s %s)", op, fn, list), nil
+}
+
+// foldOp handles fold expressions.
+func (g *LeanGenerator) foldOp(e Expr, stateVar string) (string, error) {
+	raw := e.Raw()
+	var m map[string]map[string]interface{}
+	if err := json.Unmarshal(raw, &m); err != nil {
+		return "", fmt.Errorf("parsing fold op: %w", err)
+	}
+
+	var inner map[string]interface{}
+	for _, v := range m {
+		inner = v
+		break
+	}
+
+	fnJSON, _ := json.Marshal(inner["fn"])
+	initJSON, _ := json.Marshal(inner["init"])
+	listJSON, _ := json.Marshal(inner["list"])
+
+	fnExpr := Expr{raw: fnJSON}
+	initExpr := Expr{raw: initJSON}
+	listExpr := Expr{raw: listJSON}
+
+	fn, err := g.exprToLean(fnExpr, stateVar)
+	if err != nil {
+		return "", err
+	}
+	init, err := g.exprToLean(initExpr, stateVar)
+	if err != nil {
+		return "", err
+	}
+	list, err := g.exprToLean(listExpr, stateVar)
+	if err != nil {
+		return "", err
+	}
+
+	return fmt.Sprintf("(List.foldl %s %s %s)", fn, init, list), nil
 }

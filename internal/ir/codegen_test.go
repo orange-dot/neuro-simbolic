@@ -89,13 +89,13 @@ func TestExprToLean(t *testing.T) {
 
 	gen := NewLeanGenerator(doc)
 
-	// Test the transform expression: { "sub": [ { "var": "s" }, { "nat": 1 } ] }
+	// Test the transform expression: { "pred": { "var": "s" } }
 	transformLean, err := gen.exprToLean(doc.Candidate.Transform, "s")
 	if err != nil {
 		t.Fatalf("failed to convert transform: %v", err)
 	}
 
-	expected := "(s - 1)"
+	expected := "(Nat.pred s)"
 	if transformLean != expected {
 		t.Errorf("expected %q, got %q", expected, transformLean)
 	}

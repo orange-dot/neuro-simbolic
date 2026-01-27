@@ -1,0 +1,26 @@
+{
+  "name": "easy_countdown",
+  "description": "Simple countdown from n to 0 using predecessor",
+  "difficulty": "easy",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "basic"],
+  "ir": {
+    "spec": {
+      "name": "Countdown",
+      "state": "Nat",
+      "inv": { "true": true },
+      "goal": { "eq": [ { "var": "s" }, { "nat": 0 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "pred": { "var": "s" } } ] },
+      "metric": { "var": "s" }
+    },
+    "candidate": {
+      "name": "CountdownStep",
+      "transform": { "pred": { "var": "s" } }
+    },
+    "proof": {
+      "name": "CountdownStep",
+      "auto": true
+    }
+  }
+}

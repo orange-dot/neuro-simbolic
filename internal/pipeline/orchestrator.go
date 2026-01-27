@@ -3,26 +3,35 @@ package pipeline
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"path/filepath"
 	"time"
 
+	"github.com/neurosymbolic/validator/internal/cache"
 	"github.com/neurosymbolic/validator/internal/ir"
 	"github.com/neurosymbolic/validator/internal/lean"
+	"github.com/neurosymbolic/validator/internal/metrics"
 	"github.com/neurosymbolic/validator/internal/store"
 )
 
 // Orchestrator coordinates the proof validation pipeline.
 type Orchestrator struct {
-	LeanRunner *lean.Runner
-	Store      *store.Store
-	GenDir     string // Relative path for generated files
+	LeanRunner  *lean.Runner
+	Store       *store.Store
+	Cache       *cache.PersistentCache
+	Evaluator   *metrics.Evaluator
+	GenDir      string // Relative path for generated files
+	DiagParser  *lean.DiagnosticsParser
+	Complexity  *metrics.ComplexityCalculator
 }
 
 // Config holds configuration for the orchestrator.
 type Config struct {
 	LeanProjectDir string
 	StoreDir       string
+	CacheDir       string
+	CacheCapacity  int
 	Timeout        time.Duration
 }
 
@@ -38,10 +47,29 @@ func NewOrchestrator(cfg Config) (*Orchestrator, error) {
 		return nil, fmt.Errorf("creating store: %w", err)
 	}
 
+	// Initialize cache
+	cacheDir := cfg.CacheDir
+	if cacheDir == "" {
+		cacheDir = filepath.Join(cfg.StoreDir, "cache")
+	}
+	cacheCapacity := cfg.CacheCapacity
+	if cacheCapacity <= 0 {
+		cacheCapacity = 100
+	}
+	proofCache, err := cache.NewPersistent(cacheCapacity, filepath.Join(cacheDir, "proofs.json"))
+	if err != nil {
+		// Non-fatal: continue without persistent cache
+		proofCache = &cache.PersistentCache{Cache: cache.New(cacheCapacity)}
+	}
+
 	return &Orchestrator{
-		LeanRunner: runner,
-		Store:      st,
-		GenDir:     "Validation/Generated",
+		LeanRunner:  runner,
+		Store:       st,
+		Cache:       proofCache,
+		Evaluator:   metrics.NewEvaluator(),
+		GenDir:      "Validation/Generated",
+		DiagParser:  lean.NewDiagnosticsParser(),
+		Complexity:  metrics.NewComplexityCalculator(),
 	}, nil
 }
 
@@ -53,28 +81,67 @@ type ValidationResult struct {
 	Error        error
 	ArtifactID   string
 	Duration     time.Duration
+
+	// Metrics contains quantitative measurements.
+	Metrics *metrics.MetricReport
+
+	// Diagnostics contains enhanced error information.
+	Diagnostics []lean.EnhancedDiagnostic
+
+	// CacheHit indicates if the result was retrieved from cache.
+	CacheHit bool
+
+	// Decision contains the accept/reject decision when comparing to baseline.
+	Decision *metrics.AcceptDecision
 }
 
 // Validate runs the full validation pipeline for an IR document.
 func (o *Orchestrator) Validate(ctx context.Context, doc *ir.Document) (*ValidationResult, error) {
 	start := time.Now()
 
-	result := &ValidationResult{}
+	result := &ValidationResult{
+		Metrics: metrics.NewMetricReport(),
+	}
 
-	// Step 1: Validate IR document
-	if err := doc.Validate(); err != nil {
-		result.Error = fmt.Errorf("IR validation failed: %w", err)
+	// Compute IR hash for caching
+	irJSON, _ := json.Marshal(doc)
+	irHash := cache.ComputeKey(irJSON)
+	result.Metrics.IRHash = irHash
+
+	// Calculate complexity
+	result.Metrics.Complexity = o.Complexity.CalculateIRComplexity(irJSON)
+
+	// Step 1: Check cache
+	if cached := o.Cache.Get(irHash); cached != nil {
+		result.CacheHit = true
+		result.Success = cached.Success
+		result.ProofChecked = true
 		result.Duration = time.Since(start)
+		result.Metrics.SetDuration(time.Duration(cached.Duration) * time.Millisecond)
+		result.Metrics.ReuseRatio = 1.0
+		result.Metrics.ProofSuccess = cached.Success
+		if !cached.Success {
+			result.Error = fmt.Errorf("cached: proof failed")
+		}
 		return result, nil
 	}
 
-	// Step 2: Generate Lean code
+	// Step 2: Validate IR document
+	if err := doc.Validate(); err != nil {
+		result.Error = fmt.Errorf("IR validation failed: %w", err)
+		result.Duration = time.Since(start)
+		result.Metrics.SetDuration(result.Duration)
+		return result, nil
+	}
+
+	// Step 3: Generate Lean code
 	gen := ir.NewLeanGenerator(doc)
 
 	specCode, err := gen.GenerateSpec()
 	if err != nil {
 		result.Error = fmt.Errorf("generating spec: %w", err)
 		result.Duration = time.Since(start)
+		result.Metrics.SetDuration(result.Duration)
 		return result, nil
 	}
 
@@ -82,6 +149,7 @@ func (o *Orchestrator) Validate(ctx context.Context, doc *ir.Document) (*Validat
 	if err != nil {
 		result.Error = fmt.Errorf("generating candidate: %w", err)
 		result.Duration = time.Since(start)
+		result.Metrics.SetDuration(result.Duration)
 		return result, nil
 	}
 
@@ -89,53 +157,74 @@ func (o *Orchestrator) Validate(ctx context.Context, doc *ir.Document) (*Validat
 	if err != nil {
 		result.Error = fmt.Errorf("generating proof: %w", err)
 		result.Duration = time.Since(start)
+		result.Metrics.SetDuration(result.Duration)
 		return result, nil
 	}
 
 	runCode := gen.GenerateRun()
 
-	// Step 3: Write generated files
+	// Step 4: Write generated files
 	files := map[string]string{
-		filepath.Join(o.GenDir, doc.Spec.Name+".lean"):           specCode,
-		filepath.Join(o.GenDir, doc.Candidate.Name+".lean"):      candidateCode,
-		filepath.Join(o.GenDir, doc.Proof.Name+"Proof.lean"):     proofCode,
-		filepath.Join(o.GenDir, "Run.lean"):                      runCode,
+		filepath.Join(o.GenDir, doc.Spec.Name+".lean"):       specCode,
+		filepath.Join(o.GenDir, doc.Candidate.Name+".lean"):  candidateCode,
+		filepath.Join(o.GenDir, doc.Proof.Name+"Proof.lean"): proofCode,
+		filepath.Join(o.GenDir, "Run.lean"):                  runCode,
 	}
 
 	for path, content := range files {
 		if err := o.LeanRunner.WriteFile(path, content); err != nil {
 			result.Error = fmt.Errorf("writing %s: %w", path, err)
 			result.Duration = time.Since(start)
+			result.Metrics.SetDuration(result.Duration)
 			return result, nil
 		}
 	}
 
-	// Step 4: Run Lean build
+	// Step 5: Run Lean build
 	buildResult, err := o.LeanRunner.Build(ctx)
 	if err != nil {
 		result.Error = fmt.Errorf("lean build failed: %w", err)
 		result.Duration = time.Since(start)
+		result.Metrics.SetDuration(result.Duration)
 		return result, nil
 	}
 
 	result.BuildResult = buildResult
 	result.ProofChecked = true
 
+	// Parse enhanced diagnostics
+	result.Diagnostics = o.DiagParser.ParseOutput(buildResult.Stderr)
+
+	// Count errors and warnings
+	for _, d := range result.Diagnostics {
+		switch d.Severity {
+		case "error":
+			result.Metrics.ErrorCount++
+		case "warning":
+			result.Metrics.WarningCount++
+		}
+	}
+
 	if buildResult.TimedOut {
 		result.Error = fmt.Errorf("proof checking timed out after %v", o.LeanRunner.Timeout)
 		result.Duration = time.Since(start)
+		result.Metrics.SetDuration(result.Duration)
+		o.cacheResult(irHash, false, result.Duration)
 		return result, nil
 	}
 
 	if !buildResult.Success {
 		result.Error = fmt.Errorf("proof checking failed")
 		result.Duration = time.Since(start)
+		result.Metrics.SetDuration(result.Duration)
+		o.cacheResult(irHash, false, result.Duration)
 		return result, nil
 	}
 
 	result.Success = true
+	result.Metrics.ProofSuccess = true
 
-	// Step 5: Store artifact
+	// Step 6: Store artifact with metrics
 	artifact := store.Artifact{
 		SpecName:      doc.Spec.Name,
 		CandidateName: doc.Candidate.Name,
@@ -143,6 +232,15 @@ func (o *Orchestrator) Validate(ctx context.Context, doc *ir.Document) (*Validat
 		Success:       true,
 		Timestamp:     time.Now(),
 		Duration:      time.Since(start),
+		IRHash:        irHash,
+		Metrics: &store.MetricData{
+			DurationMs:   result.Metrics.DurationMs,
+			ProofSteps:   result.Metrics.ProofSteps,
+			Complexity:   result.Metrics.Complexity,
+			ReuseRatio:   result.Metrics.ReuseRatio,
+			ErrorCount:   result.Metrics.ErrorCount,
+			WarningCount: result.Metrics.WarningCount,
+		},
 	}
 
 	artifactID, err := o.Store.Save(artifact)
@@ -154,5 +252,59 @@ func (o *Orchestrator) Validate(ctx context.Context, doc *ir.Document) (*Validat
 	}
 
 	result.Duration = time.Since(start)
+	result.Metrics.SetDuration(result.Duration)
+
+	// Cache the result
+	o.cacheResult(irHash, true, result.Duration)
+
 	return result, nil
+}
+
+// cacheResult stores a proof result in the cache.
+func (o *Orchestrator) cacheResult(irHash string, success bool, duration time.Duration) {
+	entry := &cache.Entry{
+		Key:       irHash,
+		Success:   success,
+		Timestamp: time.Now(),
+		Duration:  duration.Milliseconds(),
+	}
+	o.Cache.Put(entry)
+
+	// Persist cache (non-fatal if fails)
+	_ = o.Cache.Save()
+}
+
+// ValidateWithBaseline validates and compares against a baseline.
+func (o *Orchestrator) ValidateWithBaseline(ctx context.Context, doc *ir.Document, baselineID string) (*ValidationResult, error) {
+	result, err := o.Validate(ctx, doc)
+	if err != nil {
+		return result, err
+	}
+
+	// Load baseline for comparison
+	var baselineMetrics *metrics.MetricReport
+	if baselineID != "" {
+		baseline, err := o.Store.Load(baselineID)
+		if err == nil && baseline.Metrics != nil {
+			baselineMetrics = &metrics.MetricReport{
+				ProofSuccess: baseline.Success,
+				DurationMs:   baseline.Metrics.DurationMs,
+				ProofSteps:   baseline.Metrics.ProofSteps,
+				Complexity:   baseline.Metrics.Complexity,
+				ReuseRatio:   baseline.Metrics.ReuseRatio,
+				ErrorCount:   baseline.Metrics.ErrorCount,
+			}
+		}
+	}
+
+	// Make accept/reject decision
+	decision := o.Evaluator.ShouldAccept(result.Metrics, baselineMetrics)
+	result.Decision = &decision
+
+	return result, nil
+}
+
+// GetCacheStats returns cache performance statistics.
+func (o *Orchestrator) GetCacheStats() cache.Stats {
+	return o.Cache.Stats()
 }

@@ -34,6 +34,23 @@ type Artifact struct {
 	Timestamp     time.Time     `json:"timestamp"`
 	Duration      time.Duration `json:"duration"`
 	ErrorMessage  string        `json:"error_message,omitempty"`
+
+	// Metrics holds quantitative measurements for the proof attempt.
+	Metrics *MetricData `json:"metrics,omitempty"`
+
+	// IRHash is the SHA256 hash of the IR document.
+	IRHash string `json:"ir_hash,omitempty"`
+}
+
+// MetricData stores metrics inline in artifacts (subset of metrics.MetricReport).
+type MetricData struct {
+	DurationMs   int64              `json:"duration_ms"`
+	ProofSteps   int                `json:"proof_steps"`
+	Complexity   int                `json:"complexity"`
+	ReuseRatio   float64            `json:"reuse_ratio"`
+	ErrorCount   int                `json:"error_count"`
+	WarningCount int                `json:"warning_count"`
+	Additional   map[string]float64 `json:"additional,omitempty"`
 }
 
 // Save stores an artifact and returns its ID.
@@ -126,4 +143,150 @@ func (s *Store) FindBySpec(specName string) ([]*Artifact, error) {
 func (s *Store) Delete(id string) error {
 	path := filepath.Join(s.Dir, id+".json")
 	return os.Remove(path)
+}
+
+// FindByIRHash returns artifacts with a matching IR hash.
+func (s *Store) FindByIRHash(irHash string) ([]*Artifact, error) {
+	ids, err := s.List()
+	if err != nil {
+		return nil, err
+	}
+
+	var artifacts []*Artifact
+	for _, id := range ids {
+		a, err := s.Load(id)
+		if err != nil {
+			continue
+		}
+		if a.IRHash == irHash {
+			artifacts = append(artifacts, a)
+		}
+	}
+
+	return artifacts, nil
+}
+
+// GetLatestSuccessful returns the most recent successful artifact for a spec.
+func (s *Store) GetLatestSuccessful(specName string) (*Artifact, error) {
+	artifacts, err := s.FindBySpec(specName)
+	if err != nil {
+		return nil, err
+	}
+
+	var latest *Artifact
+	for _, a := range artifacts {
+		if a.Success {
+			if latest == nil || a.Timestamp.After(latest.Timestamp) {
+				latest = a
+			}
+		}
+	}
+
+	return latest, nil
+}
+
+// GetBestByMetric returns the artifact with the best value for a specific metric.
+// For duration and step counts, lower is better. For success rate, higher is better.
+func (s *Store) GetBestByMetric(specName string, metricName string) (*Artifact, error) {
+	artifacts, err := s.FindBySpec(specName)
+	if err != nil {
+		return nil, err
+	}
+
+	var best *Artifact
+	var bestValue float64
+	isLowerBetter := metricName == "duration_ms" || metricName == "proof_steps" ||
+		metricName == "complexity" || metricName == "error_count"
+
+	for _, a := range artifacts {
+		if a.Metrics == nil {
+			continue
+		}
+
+		var val float64
+		switch metricName {
+		case "duration_ms":
+			val = float64(a.Metrics.DurationMs)
+		case "proof_steps":
+			val = float64(a.Metrics.ProofSteps)
+		case "complexity":
+			val = float64(a.Metrics.Complexity)
+		case "reuse_ratio":
+			val = a.Metrics.ReuseRatio
+		case "error_count":
+			val = float64(a.Metrics.ErrorCount)
+		default:
+			if v, ok := a.Metrics.Additional[metricName]; ok {
+				val = v
+			} else {
+				continue
+			}
+		}
+
+		if best == nil {
+			best = a
+			bestValue = val
+			continue
+		}
+
+		if isLowerBetter && val < bestValue {
+			best = a
+			bestValue = val
+		} else if !isLowerBetter && val > bestValue {
+			best = a
+			bestValue = val
+		}
+	}
+
+	return best, nil
+}
+
+// GetMetricHistory returns metric values over time for a spec.
+func (s *Store) GetMetricHistory(specName string, metricName string) ([]MetricPoint, error) {
+	artifacts, err := s.FindBySpec(specName)
+	if err != nil {
+		return nil, err
+	}
+
+	var points []MetricPoint
+	for _, a := range artifacts {
+		if a.Metrics == nil {
+			continue
+		}
+
+		var val float64
+		switch metricName {
+		case "duration_ms":
+			val = float64(a.Metrics.DurationMs)
+		case "proof_steps":
+			val = float64(a.Metrics.ProofSteps)
+		case "complexity":
+			val = float64(a.Metrics.Complexity)
+		case "reuse_ratio":
+			val = a.Metrics.ReuseRatio
+		case "error_count":
+			val = float64(a.Metrics.ErrorCount)
+		default:
+			if v, ok := a.Metrics.Additional[metricName]; ok {
+				val = v
+			} else {
+				continue
+			}
+		}
+
+		points = append(points, MetricPoint{
+			Timestamp: a.Timestamp,
+			Value:     val,
+			Success:   a.Success,
+		})
+	}
+
+	return points, nil
+}
+
+// MetricPoint represents a single metric measurement at a point in time.
+type MetricPoint struct {
+	Timestamp time.Time `json:"timestamp"`
+	Value     float64   `json:"value"`
+	Success   bool      `json:"success"`
 }
