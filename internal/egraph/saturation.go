@@ -36,9 +36,6 @@ type Saturator struct {
 
 	// Stats tracks saturation statistics.
 	Stats SaturationStats
-
-	// matcher is used for pattern matching.
-	matcher *PatternMatcher
 }
 
 // SaturationConfig configures the saturation process.
@@ -240,37 +237,179 @@ func (s *Saturator) applyRules(ctx context.Context) bool {
 }
 
 // applyRule tries to apply a single rule to a class.
-func (s *Saturator) applyRule(classID ClassID, expr json.RawMessage, rule *rewrite.RewriteRule) bool {
+func (s *Saturator) applyRule(classID ClassID, expr json.RawMessage, rule *EGraphRule) bool {
 	// Try to match the pattern
-	matches, err := rule.Match(expr)
-	if err != nil || len(matches) == 0 {
+	bindings := s.Match(rule.LHS, expr)
+	if bindings == nil {
 		return false
 	}
 
-	changed := false
+	// Apply the rewrite by substituting bindings into RHS
+	result := s.Substitute(rule.RHS, bindings)
+	if result == nil {
+		return false
+	}
 
-	for _, match := range matches {
-		// Apply the rewrite
-		result, err := rule.Apply(expr, match)
-		if err != nil {
-			continue
-		}
+	// Add result to e-graph
+	newID, err := s.EGraph.Add(result)
+	if err != nil {
+		return false
+	}
 
-		// Add result to e-graph
-		newID, err := s.EGraph.Add(result)
-		if err != nil {
-			continue
-		}
+	// Merge with original class
+	if newID != classID {
+		s.EGraph.Merge(classID, newID)
+		s.Stats.ClassesMerged++
+		return true
+	}
 
-		// Merge with original class
-		if newID != classID {
-			s.EGraph.Merge(classID, newID)
-			s.Stats.ClassesMerged++
-			changed = true
+	return false
+}
+
+// Match attempts to match a pattern against an expression.
+// Returns bindings map if successful, nil otherwise.
+func (s *Saturator) Match(pattern, expr json.RawMessage) map[string]json.RawMessage {
+	bindings := make(map[string]json.RawMessage)
+	if s.matchRecursive(pattern, expr, bindings) {
+		return bindings
+	}
+	return nil
+}
+
+// matchRecursive performs recursive pattern matching.
+func (s *Saturator) matchRecursive(pattern, expr json.RawMessage, bindings map[string]json.RawMessage) bool {
+	// Check for wildcard pattern (string starting with $)
+	var patternStr string
+	if json.Unmarshal(pattern, &patternStr) == nil {
+		if len(patternStr) > 0 && patternStr[0] == '$' {
+			name := patternStr[1:]
+			// Check if already bound
+			if existing, ok := bindings[name]; ok {
+				return string(existing) == string(expr)
+			}
+			// Bind the wildcard
+			bindings[name] = expr
+			return true
 		}
 	}
 
-	return changed
+	// Parse both as generic JSON
+	var patternData, exprData interface{}
+	if err := json.Unmarshal(pattern, &patternData); err != nil {
+		return false
+	}
+	if err := json.Unmarshal(expr, &exprData); err != nil {
+		return false
+	}
+
+	return s.matchValues(patternData, exprData, bindings)
+}
+
+// matchValues matches two parsed JSON values.
+func (s *Saturator) matchValues(pattern, expr interface{}, bindings map[string]json.RawMessage) bool {
+	switch p := pattern.(type) {
+	case string:
+		// Check for wildcard
+		if len(p) > 0 && p[0] == '$' {
+			name := p[1:]
+			exprJSON, _ := json.Marshal(expr)
+			if existing, ok := bindings[name]; ok {
+				return string(existing) == string(exprJSON)
+			}
+			bindings[name] = exprJSON
+			return true
+		}
+		// Literal string match
+		es, ok := expr.(string)
+		return ok && p == es
+
+	case float64:
+		en, ok := expr.(float64)
+		return ok && p == en
+
+	case bool:
+		eb, ok := expr.(bool)
+		return ok && p == eb
+
+	case nil:
+		return expr == nil
+
+	case map[string]interface{}:
+		em, ok := expr.(map[string]interface{})
+		if !ok || len(p) != len(em) {
+			return false
+		}
+		for key, pval := range p {
+			eval, exists := em[key]
+			if !exists || !s.matchValues(pval, eval, bindings) {
+				return false
+			}
+		}
+		return true
+
+	case []interface{}:
+		ea, ok := expr.([]interface{})
+		if !ok || len(p) != len(ea) {
+			return false
+		}
+		for i, pval := range p {
+			if !s.matchValues(pval, ea[i], bindings) {
+				return false
+			}
+		}
+		return true
+	}
+
+	return false
+}
+
+// Substitute applies bindings to a template.
+// Returns the substituted expression or nil on error.
+func (s *Saturator) Substitute(template json.RawMessage, bindings map[string]json.RawMessage) json.RawMessage {
+	var data interface{}
+	if err := json.Unmarshal(template, &data); err != nil {
+		return nil
+	}
+
+	result := s.substituteValue(data, bindings)
+	out, err := json.Marshal(result)
+	if err != nil {
+		return nil
+	}
+	return out
+}
+
+// substituteValue recursively substitutes bindings in a value.
+func (s *Saturator) substituteValue(val interface{}, bindings map[string]json.RawMessage) interface{} {
+	switch v := val.(type) {
+	case string:
+		if len(v) > 0 && v[0] == '$' {
+			name := v[1:]
+			if bound, ok := bindings[name]; ok {
+				var result interface{}
+				json.Unmarshal(bound, &result)
+				return result
+			}
+		}
+		return v
+
+	case map[string]interface{}:
+		result := make(map[string]interface{})
+		for key, inner := range v {
+			result[key] = s.substituteValue(inner, bindings)
+		}
+		return result
+
+	case []interface{}:
+		result := make([]interface{}, len(v))
+		for i, elem := range v {
+			result[i] = s.substituteValue(elem, bindings)
+		}
+		return result
+
+	default:
+		return v
+	}
 }
 
 // ExtractBest extracts the best (lowest cost) expression from the e-graph.
@@ -336,7 +475,7 @@ func (s *Saturator) log(format string, args ...interface{}) {
 // EGraphOptimizer uses e-graphs for expression optimization.
 type EGraphOptimizer struct {
 	// Rules for optimization.
-	Rules []*rewrite.RewriteRule
+	Rules []*EGraphRule
 
 	// Config for the optimizer.
 	Config SaturationConfig
@@ -350,13 +489,40 @@ func NewEGraphOptimizer(config SaturationConfig) *EGraphOptimizer {
 }
 
 // AddRules adds rewrite rules.
-func (opt *EGraphOptimizer) AddRules(rules ...*rewrite.RewriteRule) {
+func (opt *EGraphOptimizer) AddRules(rules ...*EGraphRule) {
 	opt.Rules = append(opt.Rules, rules...)
 }
 
-// AddRuleSet adds all rules from a rule set.
-func (opt *EGraphOptimizer) AddRuleSet(rs *rewrite.RuleSet) {
-	opt.Rules = append(opt.Rules, rs.GetRules()...)
+// AddRule adds a single rewrite rule by name and patterns.
+func (opt *EGraphOptimizer) AddRule(name string, lhs, rhs interface{}, bidirectional bool) error {
+	lhsJSON, err := json.Marshal(lhs)
+	if err != nil {
+		return err
+	}
+	rhsJSON, err := json.Marshal(rhs)
+	if err != nil {
+		return err
+	}
+
+	rule := &EGraphRule{
+		Name:          name,
+		LHS:           lhsJSON,
+		RHS:           rhsJSON,
+		Bidirectional: bidirectional,
+	}
+	opt.Rules = append(opt.Rules, rule)
+
+	// If bidirectional, add reverse rule
+	if bidirectional {
+		reverse := &EGraphRule{
+			Name: name + "_rev",
+			LHS:  rhsJSON,
+			RHS:  lhsJSON,
+		}
+		opt.Rules = append(opt.Rules, reverse)
+	}
+
+	return nil
 }
 
 // Optimize optimizes an expression using equality saturation.

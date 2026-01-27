@@ -11,7 +11,10 @@
       "Bash(echo:*)",
       "Bash(done)",
       "Bash(pdftotext:*)",
-      "Bash(ls:*)"
+      "Bash(ls:*)",
+      "WebFetch(domain:www.vibesparking.com)",
+      "Bash(dir /b \"D:\\\\work\\\\neuro-simbolic\")",
+      "Bash(dir:*)"
     ]
   }
 }
