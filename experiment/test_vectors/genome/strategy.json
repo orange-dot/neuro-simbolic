@@ -1,0 +1,147 @@
+{
+  "name": "strategy_genome",
+  "description": "Test strategy genome for search behavior",
+  "tests": [
+    {
+      "name": "default_strategy_genome",
+      "description": "Default strategy genome configuration",
+      "expected": {
+        "type": "balanced",
+        "exploration_rate": 0.3,
+        "novelty_weight": 0.2,
+        "elitism_rate": 0.1,
+        "diversity_pressure": 0.3,
+        "stagnation_threshold": 10,
+        "restart_on_stagnation": false,
+        "adaptive_decay": 0.99,
+        "min_exploration_rate": 0.05
+      }
+    },
+    {
+      "name": "strategy_types",
+      "description": "All strategy types",
+      "expected_types": [
+        "exploit_first",
+        "explore_first",
+        "balanced",
+        "adaptive",
+        "novelty_search"
+      ]
+    },
+    {
+      "name": "strategy_genome_structure",
+      "description": "StrategyGenome has required fields",
+      "expected_fields": [
+        "type",
+        "exploration_rate",
+        "novelty_weight",
+        "elitism_rate",
+        "diversity_pressure",
+        "stagnation_threshold",
+        "restart_on_stagnation",
+        "adaptive_decay",
+        "min_exploration_rate"
+      ]
+    },
+    {
+      "name": "random_strategy_genome_ranges",
+      "description": "Random strategy genome values are in valid ranges",
+      "expected_ranges": {
+        "exploration_rate": {"min": 0.0, "max": 0.6},
+        "novelty_weight": {"min": 0.0, "max": 0.5},
+        "elitism_rate": {"min": 0.0, "max": 0.3},
+        "diversity_pressure": {"min": 0.0, "max": 0.5},
+        "stagnation_threshold": {"min": 3, "max": 23},
+        "adaptive_decay": {"min": 0.9, "max": 0.99},
+        "min_exploration_rate": {"min": 0.0, "max": 0.1}
+      }
+    },
+    {
+      "name": "effective_exploration_rate_non_adaptive",
+      "description": "Non-adaptive strategies return base rate",
+      "strategy": {
+        "type": "balanced",
+        "exploration_rate": 0.3
+      },
+      "generation": 100,
+      "expected": 0.3
+    },
+    {
+      "name": "effective_exploration_rate_adaptive",
+      "description": "Adaptive strategy decays over generations",
+      "strategy": {
+        "type": "adaptive",
+        "exploration_rate": 0.5,
+        "adaptive_decay": 0.95,
+        "min_exploration_rate": 0.05
+      },
+      "tests": [
+        {"generation": 0, "expected": 0.5},
+        {"generation": 10, "expected_less_than": 0.5},
+        {"generation": 100, "expected_at_least": 0.05}
+      ]
+    },
+    {
+      "name": "effective_exploration_rate_floor",
+      "description": "Exploration rate doesn't go below minimum",
+      "strategy": {
+        "type": "adaptive",
+        "exploration_rate": 0.3,
+        "adaptive_decay": 0.9,
+        "min_exploration_rate": 0.1
+      },
+      "generation": 1000,
+      "expected_at_least": 0.1
+    },
+    {
+      "name": "mutate_preserves_consistency",
+      "description": "Mutation keeps min <= exploration rate",
+      "initial": {
+        "exploration_rate": 0.3,
+        "min_exploration_rate": 0.2
+      },
+      "mutation_rate": 1.0,
+      "expected": {
+        "min_lte_exploration": true
+      }
+    },
+    {
+      "name": "crossover_blend_float",
+      "description": "Crossover blends float values",
+      "parent1": {"exploration_rate": 0.2},
+      "parent2": {"exploration_rate": 0.8},
+      "expected": {
+        "exploration_rate_in_range": [0.2, 0.8]
+      }
+    },
+    {
+      "name": "crossover_preserves_consistency",
+      "description": "Crossover ensures min <= exploration",
+      "parent1": {
+        "exploration_rate": 0.1,
+        "min_exploration_rate": 0.05
+      },
+      "parent2": {
+        "exploration_rate": 0.5,
+        "min_exploration_rate": 0.3
+      },
+      "expected": {
+        "min_lte_exploration": true
+      }
+    },
+    {
+      "name": "serialization_roundtrip",
+      "description": "ToJSON and FromJSON preserve data",
+      "genome": {
+        "type": "novelty_search",
+        "exploration_rate": 0.4,
+        "novelty_weight": 0.35
+      },
+      "expected": {
+        "type": "novelty_search",
+        "exploration_rate": 0.4,
+        "novelty_weight": 0.35
+      }
+    }
+  ]
+}

@@ -35,7 +35,8 @@
       "Bash(powershell -Command \"cd ''D:\\\\work\\\\neuro-simbolic\\\\experiment\\\\rust''; cargo test category 2>&1\")",
       "Bash(powershell -Command \"cd ''D:\\\\work\\\\neuro-simbolic\\\\experiment\\\\rust''; cargo test transfer 2>&1\")",
       "Bash(where:*)",
-      "Bash(winget search:*)"
+      "Bash(winget search:*)",
+      "Bash(git rm:*)"
     ]
   }
 }

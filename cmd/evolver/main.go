@@ -35,8 +35,13 @@ func main() {
 		verbose      = flag.Bool("v", false, "Verbose output")
 		outputFile   = flag.String("output", "", "Output file for final results (JSON)")
 		seed         = flag.Int64("seed", 0, "Random seed (0 = use current time)")
+		visualize    = flag.Bool("visualize", false, "Run with live TUI dashboard")
 	)
 	flag.Parse()
+
+	// History for visualization
+	var history []evolution.GenerationSnapshot
+	_ = visualize // Will be used for live mode
 
 	if *specDir == "" {
 		fmt.Fprintln(os.Stderr, "error: -specs flag is required")
@@ -101,16 +106,23 @@ func main() {
 
 	// Set up callbacks
 	evolver.OnGeneration = func(gen int, stats evolution.EvolverStats) {
-		fmt.Printf("\n=== Generation %d ===\n", gen)
-		fmt.Printf("  Best fitness:     %.4f\n", stats.BestFitness)
-		fmt.Printf("  Avg fitness:      %.4f\n", stats.AverageFitness)
-		fmt.Printf("  Successful proofs: %d\n", stats.SuccessfulProofs)
-		fmt.Printf("  Novel capabilities: %d\n", stats.NovelCapabilities)
-		fmt.Printf("  Blocked variants:  %d\n", stats.BlockedVariants)
-		fmt.Printf("  Unique niches:    %d\n", stats.UniqueNiches)
-		fmt.Printf("  Stagnation:       %d/%d\n", stats.StagnationCount, cfg.StagnationLimit)
-		fmt.Printf("  Gen time:         %v\n", stats.LastGenerationTime)
-		fmt.Printf("  Total time:       %v\n", stats.TotalDuration)
+		// Record history snapshot
+		snapshot := evolution.SnapshotFromStats(stats, len(evolver.GetPopulation()))
+		history = append(history, snapshot)
+
+		// Print generation stats (unless in visualize mode)
+		if !*visualize {
+			fmt.Printf("\n=== Generation %d ===\n", gen)
+			fmt.Printf("  Best fitness:     %.4f\n", stats.BestFitness)
+			fmt.Printf("  Avg fitness:      %.4f\n", stats.AverageFitness)
+			fmt.Printf("  Successful proofs: %d\n", stats.SuccessfulProofs)
+			fmt.Printf("  Novel capabilities: %d\n", stats.NovelCapabilities)
+			fmt.Printf("  Blocked variants:  %d\n", stats.BlockedVariants)
+			fmt.Printf("  Unique niches:    %d\n", stats.UniqueNiches)
+			fmt.Printf("  Stagnation:       %d/%d\n", stats.StagnationCount, cfg.StagnationLimit)
+			fmt.Printf("  Gen time:         %v\n", stats.LastGenerationTime)
+			fmt.Printf("  Total time:       %v\n", stats.TotalDuration)
+		}
 	}
 
 	evolver.OnNewBest = func(variant *evolution.AgentVariant) {
@@ -132,26 +144,72 @@ func main() {
 	sigCh := make(chan os.Signal, 1)
 	signal.Notify(sigCh, syscall.SIGINT, syscall.SIGTERM)
 
-	go func() {
-		<-sigCh
-		fmt.Println("\nReceived interrupt, stopping evolution...")
-		evolver.Stop()
-		cancel()
-	}()
+	// Live dashboard setup
+	var dashboard *LiveDashboard
+	if *visualize {
+		var err error
+		dashboard, err = NewLiveDashboard()
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "error: creating dashboard: %v\n", err)
+			os.Exit(1)
+		}
+		defer dashboard.Close()
 
-	// Print header
-	fmt.Println()
-	fmt.Println("╔═══════════════════════════════════════════════════════════╗")
-	fmt.Println("║     SHRUBUNDER VARIATION MACHINE - Evolution Runner       ║")
-	fmt.Println("╠═══════════════════════════════════════════════════════════╣")
-	fmt.Printf("║  Specs: %-50d ║\n", len(specs))
-	fmt.Printf("║  Population: %-46d ║\n", *popSize)
-	fmt.Printf("║  Generations: %-45d ║\n", *generations)
-	fmt.Printf("║  Mutation rate: %-43.2f ║\n", *mutationRate)
-	fmt.Printf("║  Crossover rate: %-42.2f ║\n", *crossoverRate)
-	fmt.Printf("║  Parallel evals: %-42d ║\n", *parallel)
-	fmt.Println("╚═══════════════════════════════════════════════════════════╝")
-	fmt.Println()
+		// Override callbacks to feed dashboard
+		origOnGen := evolver.OnGeneration
+		evolver.OnGeneration = func(gen int, stats evolution.EvolverStats) {
+			// Record history
+			snapshot := evolution.SnapshotFromStats(stats, len(evolver.GetPopulation()))
+			history = append(history, snapshot)
+
+			// Update dashboard
+			dashboard.OnGeneration(gen, stats, evolver.GetPopulation())
+			dashboard.OnAntiHackUpdate(evolver.AntiHack.Summary())
+
+			// Call original if needed
+			if origOnGen != nil && !*visualize {
+				origOnGen(gen, stats)
+			}
+		}
+
+		evolver.OnNewBest = func(variant *evolution.AgentVariant) {
+			dashboard.OnNewBest(variant)
+		}
+
+		// Start dashboard in background
+		go func() {
+			if err := dashboard.Run(); err != nil {
+				fmt.Fprintf(os.Stderr, "dashboard error: %v\n", err)
+			}
+			// Dashboard closed, stop evolution
+			evolver.Stop()
+			cancel()
+		}()
+
+		// Use dashboard context
+		ctx = dashboard.Context()
+	} else {
+		go func() {
+			<-sigCh
+			fmt.Println("\nReceived interrupt, stopping evolution...")
+			evolver.Stop()
+			cancel()
+		}()
+
+		// Print header (only in non-visualize mode)
+		fmt.Println()
+		fmt.Println("╔═══════════════════════════════════════════════════════════╗")
+		fmt.Println("║     SHRUBUNDER VARIATION MACHINE - Evolution Runner       ║")
+		fmt.Println("╠═══════════════════════════════════════════════════════════╣")
+		fmt.Printf("║  Specs: %-50d ║\n", len(specs))
+		fmt.Printf("║  Population: %-46d ║\n", *popSize)
+		fmt.Printf("║  Generations: %-45d ║\n", *generations)
+		fmt.Printf("║  Mutation rate: %-43.2f ║\n", *mutationRate)
+		fmt.Printf("║  Crossover rate: %-42.2f ║\n", *crossoverRate)
+		fmt.Printf("║  Parallel evals: %-42d ║\n", *parallel)
+		fmt.Println("╚═══════════════════════════════════════════════════════════╝")
+		fmt.Println()
+	}
 
 	// Run evolution
 	startTime := time.Now()
@@ -161,6 +219,11 @@ func main() {
 	if err != nil && err != context.Canceled {
 		fmt.Fprintf(os.Stderr, "\nerror: evolution failed: %v\n", err)
 		os.Exit(1)
+	}
+
+	// Signal dashboard that evolution is complete
+	if dashboard != nil {
+		dashboard.Stop()
 	}
 
 	// Print final results
@@ -219,12 +282,14 @@ func main() {
 	// Write output file if specified
 	if *outputFile != "" {
 		result := struct {
-			Stats       evolution.EvolverStats `json:"stats"`
-			BestVariant *evolution.AgentVariant `json:"best_variant"`
-			Population  []*evolution.AgentVariant `json:"population"`
-			AntiHack    *verify.AntiHackSummary `json:"anti_hack"`
+			Stats       evolution.EvolverStats          `json:"stats"`
+			History     []evolution.GenerationSnapshot  `json:"history"`
+			BestVariant *evolution.AgentVariant         `json:"best_variant"`
+			Population  []*evolution.AgentVariant       `json:"population"`
+			AntiHack    *verify.AntiHackSummary         `json:"anti_hack"`
 		}{
 			Stats:       stats,
+			History:     history,
 			BestVariant: best,
 			Population:  evolver.GetPopulation(),
 			AntiHack:    hackSummary,

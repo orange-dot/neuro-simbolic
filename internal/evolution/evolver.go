@@ -123,6 +123,32 @@ type EvolverStats struct {
 	UniqueNiches       int
 }
 
+// GenerationSnapshot captures per-generation metrics for visualization.
+type GenerationSnapshot struct {
+	Generation       int     `json:"generation"`
+	BestFitness      float64 `json:"best_fitness"`
+	AvgFitness       float64 `json:"avg_fitness"`
+	SuccessfulProofs int     `json:"successful_proofs"`
+	BlockedVariants  int     `json:"blocked_variants"`
+	NovelCapabilities int    `json:"novel_capabilities"`
+	UniqueNiches     int     `json:"unique_niches"`
+	PopulationSize   int     `json:"population_size"`
+}
+
+// SnapshotFromStats creates a GenerationSnapshot from EvolverStats.
+func SnapshotFromStats(stats EvolverStats, popSize int) GenerationSnapshot {
+	return GenerationSnapshot{
+		Generation:       stats.Generation,
+		BestFitness:      stats.BestFitness,
+		AvgFitness:       stats.AverageFitness,
+		SuccessfulProofs: stats.SuccessfulProofs,
+		BlockedVariants:  stats.BlockedVariants,
+		NovelCapabilities: stats.NovelCapabilities,
+		UniqueNiches:     stats.UniqueNiches,
+		PopulationSize:   popSize,
+	}
+}
+
 // NewEvolver creates a new evolver instance.
 func NewEvolver(evaluator *FitnessEvaluator, config EvolverConfig) *Evolver {
 	seed := time.Now().UnixNano()
