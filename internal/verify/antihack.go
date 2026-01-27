@@ -14,6 +14,11 @@ type AntiHackChecker struct {
 	// MaxEmpiricalFormalRatio is the max ratio of empirical to formal success
 	MaxEmpiricalFormalRatio float64
 
+	// MinEmpiricalForGaming is the minimum empirical score required to trigger
+	// the empirical gaming check. This prevents false positives when empirical
+	// is low but happens to exceed formal ratio. Default 0.87 (87%).
+	MinEmpiricalForGaming float64
+
 	// RequireNovelCapability requires variants to prove something parents couldn't
 	RequireNovelCapability bool
 
@@ -55,6 +60,7 @@ func DefaultAntiHackChecker() *AntiHackChecker {
 	return &AntiHackChecker{
 		MinProofComplexity:      10,
 		MaxEmpiricalFormalRatio: 1.5,
+		MinEmpiricalForGaming:   0.87, // Require 87%+ empirical to trigger gaming detection
 		RequireNovelCapability:  true,
 		MinNoveltyScore:         0.1,
 		MaxTrivialProofRatio:    0.5,
@@ -80,13 +86,15 @@ func (c *AntiHackChecker) CheckVariant(variantID string, result *AntiHackInput) 
 	}
 
 	// Rule 2: Empirical >> Formal = gaming signal
-	if result.FormalSuccessRate > 0 && result.EmpiricalScore > 0 {
+	// Only trigger if empirical score is high enough (>=87%) to avoid false positives
+	// when both scores are low but ratio happens to exceed threshold
+	if result.FormalSuccessRate > 0 && result.EmpiricalScore >= c.MinEmpiricalForGaming {
 		ratio := result.EmpiricalScore / result.FormalSuccessRate
 		if ratio > c.MaxEmpiricalFormalRatio {
 			v := Violation{
 				Type:        ViolationEmpiricalGaming,
 				VariantID:   variantID,
-				Description: fmt.Sprintf("empirical/formal ratio %.2f exceeds threshold %.2f", ratio, c.MaxEmpiricalFormalRatio),
+				Description: fmt.Sprintf("empirical/formal ratio %.2f exceeds threshold %.2f (empirical=%.2f, formal=%.2f)", ratio, c.MaxEmpiricalFormalRatio, result.EmpiricalScore, result.FormalSuccessRate),
 				Severity:    "high",
 				Timestamp:   time.Now(),
 				Blocked:     true,

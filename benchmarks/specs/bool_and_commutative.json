@@ -1,0 +1,32 @@
+{
+  "name": "bool_and_commutative",
+  "description": "And is commutative: a && b = b && a",
+  "difficulty": "easy",
+  "domain": "bool",
+  "expected_success": true,
+  "tags": ["bool", "commutative", "logic"],
+  "ir": {
+    "spec": {
+      "name": "AndCommutative",
+      "state": "Bool",
+      "inv": { "true": true },
+      "goal": { "eq": [
+        { "and": [{ "var": "a" }, { "var": "b" }] },
+        { "and": [{ "var": "b" }, { "var": "a" }] }
+      ]},
+      "step": { "eq": [
+        { "var": "s'" },
+        { "and": [{ "var": "b" }, { "var": "a" }] }
+      ]},
+      "metric": { "nat": 0 }
+    },
+    "candidate": {
+      "name": "AndCommutativeCandidate",
+      "transform": { "and": [{ "var": "b" }, { "var": "a" }] }
+    },
+    "proof": {
+      "name": "AndCommutativeProof",
+      "auto": true
+    }
+  }
+}

@@ -21,6 +21,11 @@ type Evolver struct {
 	// Selection strategy
 	Selection SelectionStrategy
 
+	// NoveltySelector is used for computing behavioral novelty scores
+	// This is separate from Selection to allow novelty computation regardless
+	// of the main selection strategy
+	NoveltySelector *NoveltySelection
+
 	// Mutation operator
 	Mutation *MutationOperator
 
@@ -71,6 +76,15 @@ type EvolverConfig struct {
 	// TournamentSize for selection
 	TournamentSize int
 
+	// NoveltyK is the K for K-nearest neighbors in novelty computation
+	NoveltyK int
+
+	// TournamentWeight is the weight for tournament selection in combined mode (0-1)
+	TournamentWeight float64
+
+	// NoveltyWeight is the weight for novelty selection in combined mode (0-1)
+	NoveltyWeight float64
+
 	// StagnationLimit triggers adaptation
 	StagnationLimit int
 
@@ -99,6 +113,9 @@ func DefaultEvolverConfig() EvolverConfig {
 		CrossoverRate:          0.7,
 		EliteCount:             5,
 		TournamentSize:         3,
+		NoveltyK:               15,
+		TournamentWeight:       0.7,
+		NoveltyWeight:          0.3,
 		StagnationLimit:        10,
 		ParallelEvaluations:    4,
 		Timeout:                24 * time.Hour,
@@ -152,16 +169,28 @@ func SnapshotFromStats(stats EvolverStats, popSize int) GenerationSnapshot {
 // NewEvolver creates a new evolver instance.
 func NewEvolver(evaluator *FitnessEvaluator, config EvolverConfig) *Evolver {
 	seed := time.Now().UnixNano()
+
+	// Create novelty selector (used for behavioral novelty computation)
+	noveltySelector := NewNoveltySelection(config.NoveltyK)
+
+	// Create combined selection strategy (tournament + novelty)
+	tournamentSelector := NewTournamentSelection(config.TournamentSize)
+	combinedSelection := NewCombinedSelection(
+		[]SelectionStrategy{tournamentSelector, noveltySelector},
+		[]float64{config.TournamentWeight, config.NoveltyWeight},
+	)
+
 	e := &Evolver{
-		Archive:   NewArchive(config.PopulationSize*2, 5),
-		Evaluator: evaluator,
-		Selection: NewTournamentSelection(config.TournamentSize),
-		Mutation:  NewMutationOperator(seed),
-		Crossover: NewCrossoverOperator(seed + 1),
-		AntiHack:  verify.DefaultAntiHackChecker(),
-		Config:    config,
-		rng:       rand.New(rand.NewSource(seed + 2)),
-		stopCh:    make(chan struct{}),
+		Archive:         NewArchive(config.PopulationSize*2, 5),
+		Evaluator:       evaluator,
+		Selection:       combinedSelection,
+		NoveltySelector: noveltySelector,
+		Mutation:        NewMutationOperator(seed),
+		Crossover:       NewCrossoverOperator(seed + 1),
+		AntiHack:        verify.DefaultAntiHackChecker(),
+		Config:          config,
+		rng:             rand.New(rand.NewSource(seed + 2)),
+		stopCh:          make(chan struct{}),
 	}
 	e.Mutation.DefaultRate = config.MutationRate
 	e.Crossover.CrossoverRate = config.CrossoverRate
@@ -366,6 +395,7 @@ func (e *Evolver) evaluatePopulation(ctx context.Context, variants []*AgentVaria
 
 	// Collect results
 	allowed := make([]*AgentVariant, 0, len(variants))
+	evaluated := make([]*AgentVariant, 0, len(variants))
 	var lastBest *AgentVariant
 	for result := range resultCh {
 		if result.err != nil {
@@ -374,6 +404,7 @@ func (e *Evolver) evaluatePopulation(ctx context.Context, variants []*AgentVaria
 
 		v := result.variant
 		v.Fitness = result.fitness
+		evaluated = append(evaluated, v) // Track for behavioral novelty computation
 
 		// Anti-hack check
 		hackInput := &verify.AntiHackInput{
@@ -384,6 +415,7 @@ func (e *Evolver) evaluatePopulation(ctx context.Context, variants []*AgentVaria
 			AvgProofComplexity:   result.fitness.AvgProofComplexity,
 			NovelCapabilityCount: len(result.fitness.CapabilityProofs),
 			NoveltyScore:         result.fitness.NoveltyScore,
+			ProofNoveltyScore:    result.fitness.ProofNoveltyScore,
 			Generation:           v.Generation,
 		}
 
@@ -431,6 +463,18 @@ func (e *Evolver) evaluatePopulation(ctx context.Context, variants []*AgentVaria
 	// Notify of new best
 	if lastBest != nil && e.OnNewBest != nil {
 		e.OnNewBest(lastBest)
+	}
+
+	// Compute behavioral novelty scores for all evaluated variants
+	// This uses the NoveltySelector to compute k-NN distance in behavior space
+	if e.NoveltySelector != nil && len(evaluated) > 0 {
+		population := e.Archive.GetAll()
+		allVariants := append(population, evaluated...)
+		for _, v := range evaluated {
+			if v.Fitness != nil {
+				v.Fitness.BehavioralNoveltyScore = e.NoveltySelector.ComputeNovelty(v, allVariants)
+			}
+		}
 	}
 
 	return allowed, nil

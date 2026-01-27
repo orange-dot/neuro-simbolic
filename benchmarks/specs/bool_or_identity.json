@@ -1,0 +1,32 @@
+{
+  "name": "bool_or_identity",
+  "description": "False is identity for or: b || false = b",
+  "difficulty": "easy",
+  "domain": "bool",
+  "expected_success": true,
+  "tags": ["bool", "identity", "logic"],
+  "ir": {
+    "spec": {
+      "name": "OrIdentity",
+      "state": "Bool",
+      "inv": { "true": true },
+      "goal": { "eq": [
+        { "or": [{ "var": "s" }, { "false": true }] },
+        { "var": "s" }
+      ]},
+      "step": { "eq": [
+        { "var": "s'" },
+        { "or": [{ "var": "s" }, { "false": true }] }
+      ]},
+      "metric": { "nat": 0 }
+    },
+    "candidate": {
+      "name": "OrIdentityCandidate",
+      "transform": { "or": [{ "var": "s" }, { "false": true }] }
+    },
+    "proof": {
+      "name": "OrIdentityProof",
+      "auto": true
+    }
+  }
+}

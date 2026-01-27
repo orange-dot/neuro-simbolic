@@ -124,6 +124,14 @@ func (r *Registry) loadDefaultTemplates() {
 		Sketch:       "match p with\n| (a, b) => {{case}}",
 		Placeholders: []string{"case"},
 	}
+
+	// Boolean case analysis template (decidable)
+	r.templates["cases_bool_decide"] = &Template{
+		Name:         "cases_bool_decide",
+		Pattern:      "cases_bool_decide",
+		Sketch:       "decide",
+		Placeholders: []string{},
+	}
 }
 
 // Register adds a new template to the registry.
@@ -237,6 +245,15 @@ func (r *Registry) matchTemplate(t *Template, goalStr, stateStr string, spec *kn
 	case "induction_pair":
 		if containsPairPattern(goalStr) || containsPairPattern(stateStr) {
 			return 0.8, placeholders
+		}
+
+	case "cases_bool_decide":
+		// High confidence for Bool state with decidable propositions
+		if stateStr == "Bool" {
+			return 0.9, placeholders
+		}
+		if containsBoolPattern(goalStr) && !containsNatPattern(stateStr) {
+			return 0.85, placeholders
 		}
 	}
 

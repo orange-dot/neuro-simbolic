@@ -1,0 +1,32 @@
+{
+  "name": "bool_and_identity",
+  "description": "True is identity for and: b && true = b",
+  "difficulty": "easy",
+  "domain": "bool",
+  "expected_success": true,
+  "tags": ["bool", "identity", "logic"],
+  "ir": {
+    "spec": {
+      "name": "AndIdentity",
+      "state": "Bool",
+      "inv": { "true": true },
+      "goal": { "eq": [
+        { "and": [{ "var": "s" }, { "true": true }] },
+        { "var": "s" }
+      ]},
+      "step": { "eq": [
+        { "var": "s'" },
+        { "and": [{ "var": "s" }, { "true": true }] }
+      ]},
+      "metric": { "nat": 0 }
+    },
+    "candidate": {
+      "name": "AndIdentityCandidate",
+      "transform": { "and": [{ "var": "s" }, { "true": true }] }
+    },
+    "proof": {
+      "name": "AndIdentityProof",
+      "auto": true
+    }
+  }
+}

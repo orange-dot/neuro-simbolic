@@ -1,0 +1,32 @@
+{
+  "name": "bool_or_commutative",
+  "description": "Or is commutative: a || b = b || a",
+  "difficulty": "easy",
+  "domain": "bool",
+  "expected_success": true,
+  "tags": ["bool", "commutative", "logic"],
+  "ir": {
+    "spec": {
+      "name": "OrCommutative",
+      "state": "Bool",
+      "inv": { "true": true },
+      "goal": { "eq": [
+        { "or": [{ "var": "a" }, { "var": "b" }] },
+        { "or": [{ "var": "b" }, { "var": "a" }] }
+      ]},
+      "step": { "eq": [
+        { "var": "s'" },
+        { "or": [{ "var": "b" }, { "var": "a" }] }
+      ]},
+      "metric": { "nat": 0 }
+    },
+    "candidate": {
+      "name": "OrCommutativeCandidate",
+      "transform": { "or": [{ "var": "b" }, { "var": "a" }] }
+    },
+    "proof": {
+      "name": "OrCommutativeProof",
+      "auto": true
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "bool_not_involutive",
+  "description": "Double negation is identity: not(not(b)) = b",
+  "difficulty": "easy",
+  "domain": "bool",
+  "expected_success": true,
+  "tags": ["bool", "involutive", "logic"],
+  "ir": {
+    "spec": {
+      "name": "NotInvolutive",
+      "state": "Bool",
+      "inv": { "true": true },
+      "goal": { "eq": [
+        { "not": { "not": { "var": "s" } } },
+        { "var": "s" }
+      ]},
+      "step": { "eq": [
+        { "var": "s'" },
+        { "not": { "not": { "var": "s" } } }
+      ]},
+      "metric": { "nat": 0 }
+    },
+    "candidate": {
+      "name": "NotInvolutiveCandidate",
+      "transform": { "not": { "not": { "var": "s" } } }
+    },
+    "proof": {
+      "name": "NotInvolutiveProof",
+      "auto": true
+    }
+  }
+}

@@ -118,6 +118,12 @@ func (n *NoveltySelection) Select(population []*AgentVariant, count int, rng *ra
 	return selected
 }
 
+// ComputeNovelty calculates behavioral novelty for a variant relative to a population.
+// Returns the average distance to K nearest neighbors in behavior space.
+func (n *NoveltySelection) ComputeNovelty(v *AgentVariant, population []*AgentVariant) float64 {
+	return n.computeNovelty(v, population)
+}
+
 func (n *NoveltySelection) computeNovelty(v *AgentVariant, population []*AgentVariant) float64 {
 	// Get behavior descriptor
 	behavior := n.getBehavior(v)

@@ -265,18 +265,15 @@ func hashSpec(spec *ir.Spec) string {
 
 // computeEmpiricalScore calculates empirical confidence using template matching.
 // This provides an independent signal from formal verification for anti-hack detection.
+// The empirical score is computed for ALL specs (not just successful proofs) to allow
+// detection of empirical >> formal gaming where templates match but proofs fail.
 func (e *FitnessEvaluator) computeEmpiricalScore(bundle *verify.CertificateBundle, specs []*ir.Spec) float64 {
-	if len(specs) == 0 || len(bundle.Certificates) == 0 {
+	if len(specs) == 0 {
 		return 0.0
 	}
 
 	totalConfidence := 0.0
-	for i, cert := range bundle.Certificates {
-		if i >= len(specs) {
-			break
-		}
-		spec := specs[i]
-
+	for i, spec := range specs {
 		// Convert spec to SpecContent for template matching
 		specContent := &knowledge.SpecContent{
 			State: spec.State,
@@ -295,19 +292,33 @@ func (e *FitnessEvaluator) computeEmpiricalScore(bundle *verify.CertificateBundl
 			specContent.Metric = raw
 		}
 
-		// Get template matches
+		// Get template matches - this is independent of formal verification
 		matches := e.TemplateRegistry.Match(specContent)
 
-		if cert.Success {
-			if len(matches) > 0 {
-				// Use highest confidence match
-				totalConfidence += matches[0].Confidence
+		// Get proof success status if available
+		proofSuccess := false
+		if i < len(bundle.Certificates) {
+			proofSuccess = bundle.Certificates[i].Success
+		}
+
+		if len(matches) > 0 {
+			baseConfidence := matches[0].Confidence
+			if proofSuccess {
+				// Full confidence for successful proofs
+				totalConfidence += baseConfidence
 			} else {
-				// Base confidence for unknown patterns
+				// Reduced weight for failed proofs (template matched but proof failed)
+				// This allows empirical > formal when templates match but proofs don't
+				totalConfidence += baseConfidence * 0.4
+			}
+		} else {
+			// No template match - base confidence
+			if proofSuccess {
 				totalConfidence += 0.5
+			} else {
+				totalConfidence += 0.2 // Lower base for failed unknown patterns
 			}
 		}
-		// Failed proofs contribute 0 to empirical score
 	}
 
 	return totalConfidence / float64(len(specs))
