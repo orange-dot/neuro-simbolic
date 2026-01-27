@@ -1,0 +1,24 @@
+{
+  "spec": {
+    "name": "AppendAssoc",
+    "state": "List Nat",
+    "inv": { "true": true },
+    "goal": { "eq": [
+      { "concat": [{ "concat": [{ "var": "s" }, { "list": [{ "nat": 1 }] }] }, { "list": [{ "nat": 2 }] }] },
+      { "concat": [{ "var": "s" }, { "concat": [{ "list": [{ "nat": 1 }] }, { "list": [{ "nat": 2 }] }] }] }
+    ]},
+    "step": { "eq": [
+      { "var": "s'" },
+      { "concat": [{ "var": "s" }, { "list": [{ "nat": 1 }, { "nat": 2 }] }] }
+    ]},
+    "metric": { "len": { "var": "s" } }
+  },
+  "candidate": {
+    "name": "AppendAssocCandidate",
+    "transform": { "concat": [{ "var": "s" }, { "list": [{ "nat": 1 }, { "nat": 2 }] }] }
+  },
+  "proof": {
+    "name": "AppendAssocProof",
+    "auto": true
+  }
+}

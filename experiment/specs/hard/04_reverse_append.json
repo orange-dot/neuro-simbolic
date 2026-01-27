@@ -1,0 +1,24 @@
+{
+  "spec": {
+    "name": "ReverseAppend",
+    "state": "List Nat",
+    "inv": { "true": true },
+    "goal": { "eq": [
+      { "reverse": { "concat": [{ "var": "s" }, { "list": [{ "nat": 1 }] }] } },
+      { "concat": [{ "reverse": { "list": [{ "nat": 1 }] } }, { "reverse": { "var": "s" } }] }
+    ]},
+    "step": { "eq": [
+      { "var": "s'" },
+      { "reverse": { "concat": [{ "var": "s" }, { "list": [{ "nat": 1 }] }] } }
+    ]},
+    "metric": { "len": { "var": "s" } }
+  },
+  "candidate": {
+    "name": "ReverseAppendCandidate",
+    "transform": { "reverse": { "concat": [{ "var": "s" }, { "list": [{ "nat": 1 }] }] } }
+  },
+  "proof": {
+    "name": "ReverseAppendProof",
+    "auto": true
+  }
+}

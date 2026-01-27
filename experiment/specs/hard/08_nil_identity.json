@@ -1,0 +1,24 @@
+{
+  "spec": {
+    "name": "NilIdentity",
+    "state": "List Nat",
+    "inv": { "true": true },
+    "goal": { "eq": [
+      { "concat": [{ "var": "s" }, { "nil": true }] },
+      { "var": "s" }
+    ]},
+    "step": { "eq": [
+      { "var": "s'" },
+      { "concat": [{ "var": "s" }, { "nil": true }] }
+    ]},
+    "metric": { "len": { "var": "s" } }
+  },
+  "candidate": {
+    "name": "NilIdentityCandidate",
+    "transform": { "concat": [{ "var": "s" }, { "nil": true }] }
+  },
+  "proof": {
+    "name": "NilIdentityProof",
+    "auto": true
+  }
+}

@@ -82,29 +82,41 @@ func (g *LeanGenerator) GenerateProof() (string, error) {
 
 	sb.WriteString("import Validation.SpecDSL\n")
 	sb.WriteString(fmt.Sprintf("import Validation.Generated.%s\n", g.doc.Spec.Name))
-	sb.WriteString(fmt.Sprintf("import Validation.Generated.%s\n\n", g.doc.Candidate.Name))
+	sb.WriteString(fmt.Sprintf("import Validation.Generated.%s\n", g.doc.Candidate.Name))
+
+	// Import ListLemmas for List-based specs
+	if IsInductiveStateType(g.doc.Spec.State) {
+		sb.WriteString("import Validation.ListLemmas\n")
+	}
+	sb.WriteString("\n")
 
 	specName := fmt.Sprintf("Validation.Generated.%s.%sSpec", g.doc.Spec.Name, g.doc.Spec.Name)
 	candidateName := fmt.Sprintf("Validation.Generated.%s.%s", g.doc.Candidate.Name, g.doc.Candidate.Name)
 
 	if g.doc.Proof.Auto {
+		// Get adaptive tactics based on state type
+		invTactics := g.tacticsForInv()
+		stepTactics := g.tacticsForStep()
+		metricTactics := g.tacticsForMetric()
+
 		// Generate proofs for preservesInv, respectsStep, and metricNonincreasing
 		sb.WriteString(fmt.Sprintf("theorem %s_preserves_inv : preservesInv %s %s := by\n",
 			g.doc.Proof.Name, specName, candidateName))
 		sb.WriteString("  intro s hs\n")
-		sb.WriteString("  simp_all\n\n")
+		sb.WriteString(invTactics)
+		sb.WriteString("\n\n")
 
 		sb.WriteString(fmt.Sprintf("theorem %s_respects_step : respectsStep %s %s := by\n",
 			g.doc.Proof.Name, specName, candidateName))
 		sb.WriteString("  intro s hs\n")
-		sb.WriteString("  simp_all [Candidate.transform]\n")
-		sb.WriteString("  rfl\n\n")
+		sb.WriteString(stepTactics)
+		sb.WriteString("\n\n")
 
 		sb.WriteString(fmt.Sprintf("theorem %s_metric_nonincreasing : metricNonincreasing %s %s := by\n",
 			g.doc.Proof.Name, specName, candidateName))
 		sb.WriteString("  intro s hs\n")
-		sb.WriteString("  simp_all [Candidate.transform]\n")
-		sb.WriteString("  omega\n")
+		sb.WriteString(metricTactics)
+		sb.WriteString("\n")
 	} else {
 		sb.WriteString(fmt.Sprintf("-- Manual proof required for %s\n", g.doc.Proof.Name))
 		sb.WriteString(fmt.Sprintf("theorem %s_preserves_inv : preservesInv %s %s := by\n",
@@ -121,6 +133,57 @@ func (g *LeanGenerator) GenerateProof() (string, error) {
 	}
 
 	return sb.String(), nil
+}
+
+// tacticsForInv returns tactics for preservesInv proof based on state type.
+func (g *LeanGenerator) tacticsForInv() string {
+	switch g.doc.Spec.State {
+	case StateListNat:
+		return `  induction s with
+  | nil => simp_all
+  | cons h t ih => simp_all [Candidate.transform, ih]`
+	case StateNatPair:
+		return `  obtain ⟨a, b⟩ := s
+  simp_all [Candidate.transform]`
+	default:
+		return "  simp_all"
+	}
+}
+
+// tacticsForStep returns tactics for respectsStep proof based on state type.
+func (g *LeanGenerator) tacticsForStep() string {
+	switch g.doc.Spec.State {
+	case StateListNat:
+		return `  induction s with
+  | nil => simp_all [Candidate.transform]; rfl
+  | cons h t ih => simp_all [Candidate.transform]; rfl`
+	case StateNatPair:
+		return `  obtain ⟨a, b⟩ := s
+  simp_all [Candidate.transform]
+  rfl`
+	default:
+		return `  simp_all [Candidate.transform]
+  rfl`
+	}
+}
+
+// tacticsForMetric returns tactics for metricNonincreasing proof based on state type.
+func (g *LeanGenerator) tacticsForMetric() string {
+	switch g.doc.Spec.State {
+	case StateListNat:
+		return `  induction s with
+  | nil => simp_all [Candidate.transform]
+  | cons h t ih =>
+    simp_all [Candidate.transform]
+    omega`
+	case StateNatPair:
+		return `  obtain ⟨a, b⟩ := s
+  simp_all [Candidate.transform]
+  omega`
+	default:
+		return `  simp_all [Candidate.transform]
+  omega`
+	}
 }
 
 // GenerateRun generates the Run.lean file for validation.
@@ -574,6 +637,105 @@ func (g *LeanGenerator) exprToLean(e Expr, stateVar string) (string, error) {
 			return "", err
 		}
 		return fmt.Sprintf("(%s ++ %s)", l, r), nil
+
+	case ExprReverse:
+		inner, err := e.AsUnary()
+		if err != nil {
+			return "", err
+		}
+		i, err := g.exprToLean(inner, stateVar)
+		if err != nil {
+			return "", err
+		}
+		return fmt.Sprintf("(List.reverse %s)", i), nil
+
+	case ExprHead:
+		inner, err := e.AsUnary()
+		if err != nil {
+			return "", err
+		}
+		i, err := g.exprToLean(inner, stateVar)
+		if err != nil {
+			return "", err
+		}
+		return fmt.Sprintf("(List.headD %s 0)", i), nil
+
+	case ExprTail:
+		inner, err := e.AsUnary()
+		if err != nil {
+			return "", err
+		}
+		i, err := g.exprToLean(inner, stateVar)
+		if err != nil {
+			return "", err
+		}
+		return fmt.Sprintf("(List.tail %s)", i), nil
+
+	case ExprNil:
+		return "[]", nil
+
+	case ExprCons:
+		left, right, err := e.AsBinary()
+		if err != nil {
+			return "", err
+		}
+		l, err := g.exprToLean(left, stateVar)
+		if err != nil {
+			return "", err
+		}
+		r, err := g.exprToLean(right, stateVar)
+		if err != nil {
+			return "", err
+		}
+		return fmt.Sprintf("(%s :: %s)", l, r), nil
+
+	case ExprFst:
+		inner, err := e.AsUnary()
+		if err != nil {
+			return "", err
+		}
+		i, err := g.exprToLean(inner, stateVar)
+		if err != nil {
+			return "", err
+		}
+		return fmt.Sprintf("(Prod.fst %s)", i), nil
+
+	case ExprSnd:
+		inner, err := e.AsUnary()
+		if err != nil {
+			return "", err
+		}
+		i, err := g.exprToLean(inner, stateVar)
+		if err != nil {
+			return "", err
+		}
+		return fmt.Sprintf("(Prod.snd %s)", i), nil
+
+	case ExprPair:
+		left, right, err := e.AsBinary()
+		if err != nil {
+			return "", err
+		}
+		l, err := g.exprToLean(left, stateVar)
+		if err != nil {
+			return "", err
+		}
+		r, err := g.exprToLean(right, stateVar)
+		if err != nil {
+			return "", err
+		}
+		return fmt.Sprintf("(%s, %s)", l, r), nil
+
+	case ExprSwap:
+		inner, err := e.AsUnary()
+		if err != nil {
+			return "", err
+		}
+		i, err := g.exprToLean(inner, stateVar)
+		if err != nil {
+			return "", err
+		}
+		return fmt.Sprintf("(Prod.swap %s)", i), nil
 
 	case ExprMap:
 		// map: {"map": {"fn": expr, "list": expr}}

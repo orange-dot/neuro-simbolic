@@ -1,0 +1,24 @@
+{
+  "spec": {
+    "name": "ReverseLength",
+    "state": "List Nat",
+    "inv": { "true": true },
+    "goal": { "eq": [
+      { "len": { "reverse": { "var": "s" } } },
+      { "len": { "var": "s" } }
+    ]},
+    "step": { "eq": [
+      { "var": "s'" },
+      { "reverse": { "var": "s" } }
+    ]},
+    "metric": { "len": { "var": "s" } }
+  },
+  "candidate": {
+    "name": "ReverseLengthCandidate",
+    "transform": { "reverse": { "var": "s" } }
+  },
+  "proof": {
+    "name": "ReverseLengthProof",
+    "auto": true
+  }
+}

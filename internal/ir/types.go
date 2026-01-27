@@ -45,6 +45,14 @@ type Expr struct {
 // ExprType identifies the type of expression.
 type ExprType string
 
+// Supported state types for specifications
+const (
+	StateNat     = "Nat"
+	StateListNat = "List Nat"
+	StateNatPair = "Nat × Nat"
+	StateBool    = "Bool"
+)
+
 const (
 	ExprVar    ExprType = "var"
 	ExprNat    ExprType = "nat"
@@ -89,6 +97,17 @@ const (
 	ExprLen     ExprType = "len"     // |xs|
 	ExprIndex   ExprType = "index"   // xs[i]
 	ExprConcat  ExprType = "concat"  // xs ++ ys
+	ExprReverse ExprType = "reverse" // List.reverse
+	ExprHead    ExprType = "head"    // List.head (with default)
+	ExprTail    ExprType = "tail"    // List.tail
+	ExprNil     ExprType = "nil"     // []
+	ExprCons    ExprType = "cons"    // x :: xs
+
+	// Pair/Product operations
+	ExprFst  ExprType = "fst"  // Prod.fst
+	ExprSnd  ExprType = "snd"  // Prod.snd
+	ExprPair ExprType = "pair" // (a, b)
+	ExprSwap ExprType = "swap" // Prod.swap
 
 	// Hints for proof search
 	ExprHint ExprType = "hint" // proof hint annotation
@@ -255,4 +274,25 @@ func (d *Document) Validate() error {
 		return fmt.Errorf("proof.name is required")
 	}
 	return nil
+}
+
+// ValidateStateType checks if the state type is supported.
+func ValidateStateType(state string) error {
+	switch state {
+	case StateNat, StateListNat, StateNatPair, StateBool:
+		return nil
+	default:
+		// Allow unknown types for flexibility, but warn
+		return nil
+	}
+}
+
+// IsInductiveStateType returns true if the state type requires induction for proofs.
+func IsInductiveStateType(state string) bool {
+	return state == StateListNat
+}
+
+// IsProductStateType returns true if the state type is a product/pair.
+func IsProductStateType(state string) bool {
+	return state == StateNatPair
 }

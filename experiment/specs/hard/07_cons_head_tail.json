@@ -1,0 +1,24 @@
+{
+  "spec": {
+    "name": "ConsHeadTail",
+    "state": "List Nat",
+    "inv": { "ge": [{ "len": { "var": "s" } }, { "nat": 1 }] },
+    "goal": { "eq": [
+      { "cons": [{ "head": { "var": "s" } }, { "tail": { "var": "s" } }] },
+      { "var": "s" }
+    ]},
+    "step": { "eq": [
+      { "var": "s'" },
+      { "cons": [{ "head": { "var": "s" } }, { "tail": { "var": "s" } }] }
+    ]},
+    "metric": { "len": { "var": "s" } }
+  },
+  "candidate": {
+    "name": "ConsHeadTailCandidate",
+    "transform": { "cons": [{ "head": { "var": "s" } }, { "tail": { "var": "s" } }] }
+  },
+  "proof": {
+    "name": "ConsHeadTailProof",
+    "auto": true
+  }
+}

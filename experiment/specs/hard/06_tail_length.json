@@ -1,0 +1,24 @@
+{
+  "spec": {
+    "name": "TailLength",
+    "state": "List Nat",
+    "inv": { "ge": [{ "len": { "var": "s" } }, { "nat": 1 }] },
+    "goal": { "eq": [
+      { "len": { "tail": { "var": "s" } } },
+      { "sub": [{ "len": { "var": "s" } }, { "nat": 1 }] }
+    ]},
+    "step": { "eq": [
+      { "var": "s'" },
+      { "tail": { "var": "s" } }
+    ]},
+    "metric": { "len": { "var": "s" } }
+  },
+  "candidate": {
+    "name": "TailLengthCandidate",
+    "transform": { "tail": { "var": "s" } }
+  },
+  "proof": {
+    "name": "TailLengthProof",
+    "auto": true
+  }
+}
