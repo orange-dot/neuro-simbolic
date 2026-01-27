@@ -91,5 +91,11 @@ Desktop.ini
 validation/.lake/
 validation/build/
 
+# Generated Lean code (re-created by evolver)
+validation/Validation/Generated/
+
+# Evolver artifacts and cache
+artifacts/
+
 # Personal application materials
 applications/
