@@ -1,0 +1,547 @@
+=== 10. Programska sinteza i code generation.pdf ===
+10. Programska sinteza i code generation
+10.1 Synthesis from specs
+Problem:  Generating executable code from a formal specification is a core challenge in program synthesis.
+Formal methods allow a specification to be stated mathematically, but turning that spec into correct and
+efficient code is nontrivial. Modern proof assistants (e.g., Coq, Lean) blur the line between specification and
+implementation by using a single language for both, enabling extraction of programs from proofs .
+Key considerations include how to obtain code (via proofs or search) and how to balance correctness
+guarantees with practical efficiency.
+Istraživačka pitanja:
+Using constructive proofs for extraction:  Constructive proofs can serve as a blueprint for program
+synthesis. In a dependently-typed setting, proving constructively  that “there exists a function fulfilling
+spec $P$” actually yields an algorithm for $P$. Many proof assistants support extraction  of programs
+from such proofs by erasing the logical parts. For example, Coq can extract a witnessed function
+from an existence proof, and Lean (based on dependent type theory) similarly allows writing a proof
+that inherently contains a program . The benefit is that the code is correct by construction.
+However ,  this  requires  using  constructive  logic  (avoiding  non-computable  axioms).  In  Lean,  any
+definition relying on non-constructive principles must be marked  noncomputable , meaning it
+cannot be executed or extracted. Thus, using constructive proofs is desirable for extraction since it
+ensures a witness  (code) exists and can be run. The downside is that crafting constructive proofs for
+complex specs can be difficult, sometimes more so than writing the program directly. In practice,
+one might combine automation (searching for a c
+
+=== 11. Governance, audit i compliance (1).pdf ===
+11. Governance, audit i compliance
+11.1 Audit trail design
+Regulatory and safety requirements demand complete traceability in development artifacts.  An effective audit
+trail must capture comprehensive metadata about every artifact and change, forming an immutable record
+of the project’s history . Key considerations include:
+Necessary Metadata:  Each artifact and transaction should log who performed an action, what  was
+done, when  it occurred, and why (the rationale or reference). This contextual metadata “tells the full
+story” of modifications , transforming raw logs into meaningful intelligence for investigations and
+compliance audits. For example, an audit trail entry would record the user or tool making a change,
+the timestamp, the artifact/version involved, and a comment or issue ID explaining the reason.
+Chain of Custody Encoding:  To ensure traceability, the system should maintain an unbroken chain
+of custody for evidence. This means every handoff or transformation of an artifact is recorded in
+sequence, so one can follow the provenance of each deliverable. A “software chain of custody”
+provides  proof  of  what  happened  to  each  artifact,  when  and  where  it  happened,  and  who was
+responsible . Using unique identifiers and linking records in chronological order creates a clear
+lineage. This approach is analogous to evidence handling in legal contexts, where continuity and
+integrity of evidence must be demonstrated.
+Cryptographic Verification:  To meet high-assurance requirements, audit trails should be tamper-
+evident or tamper-proof. Applying cryptographic techniques can secure the chain of custody – for
+instance,  using  hash  chains  or  digital  signatures  on  log  entries.  By  hashing  each  record  (and
+chaining those hashes), any alteration to p
+
+=== 11. Governance, audit i compliance (2).pdf ===
+11. Governance, audit i compliance
+11.1 Audit trail design
+Regulatory and safety requirements demand complete traceability in development artifacts.  An effective audit
+trail must capture comprehensive metadata about every artifact and change, forming an immutable record
+of the project’s history . Key considerations include:
+Necessary Metadata:  Each artifact and transaction should log who performed an action, what  was
+done, when  it occurred, and why (the rationale or reference). This contextual metadata “tells the full
+story” of modifications , transforming raw logs into meaningful intelligence for investigations and
+compliance audits. For example, an audit trail entry would record the user or tool making a change,
+the timestamp, the artifact/version involved, and a comment or issue ID explaining the reason.
+Chain of Custody Encoding:  To ensure traceability, the system should maintain an unbroken chain
+of custody for evidence. This means every handoff or transformation of an artifact is recorded in
+sequence, so one can follow the provenance of each deliverable. A “software chain of custody”
+provides  proof  of  what  happened  to  each  artifact,  when  and  where  it  happened,  and  who was
+responsible . Using unique identifiers and linking records in chronological order creates a clear
+lineage. This approach is analogous to evidence handling in legal contexts, where continuity and
+integrity of evidence must be demonstrated.
+Cryptographic Verification:  To meet high-assurance requirements, audit trails should be tamper-
+evident or tamper-proof. Applying cryptographic techniques can secure the chain of custody – for
+instance,  using  hash  chains  or  digital  signatures  on  log  entries.  By  hashing  each  record  (and
+chaining those hashes), any alteration to p
+
+=== 11. Governance, audit i compliance.pdf ===
+11. Governance, audit i compliance
+11.1 Audit trail design
+Regulatory and safety requirements demand complete traceability in development artifacts.  An effective audit
+trail must capture comprehensive metadata about every artifact and change, forming an immutable record
+of the project’s history . Key considerations include:
+Necessary Metadata:  Each artifact and transaction should log who performed an action, what  was
+done, when  it occurred, and why (the rationale or reference). This contextual metadata “tells the full
+story” of modifications , transforming raw logs into meaningful intelligence for investigations and
+compliance audits. For example, an audit trail entry would record the user or tool making a change,
+the timestamp, the artifact/version involved, and a comment or issue ID explaining the reason.
+Chain of Custody Encoding:  To ensure traceability, the system should maintain an unbroken chain
+of custody for evidence. This means every handoff or transformation of an artifact is recorded in
+sequence, so one can follow the provenance of each deliverable. A “software chain of custody”
+provides  proof  of  what  happened  to  each  artifact,  when  and  where  it  happened,  and  who was
+responsible . Using unique identifiers and linking records in chronological order creates a clear
+lineage. This approach is analogous to evidence handling in legal contexts, where continuity and
+integrity of evidence must be demonstrated.
+Cryptographic Verification:  To meet high-assurance requirements, audit trails should be tamper-
+evident or tamper-proof. Applying cryptographic techniques can secure the chain of custody – for
+instance,  using  hash  chains  or  digital  signatures  on  log  entries.  By  hashing  each  record  (and
+chaining those hashes), any alteration to p
+
+=== 13. Teorija kategorija i kompozicionalnost.pdf ===
+13. Teorija kategorija i kompozicionalnost
+13.1 Kategorijalni pristup specifikacijama
+Category theory je matematički jezik zasnovan na kompoziciji  – slično kao što je klasična teorija skupova
+zasnovana na relaciji pripadanja . Upravo zbog toga, kategorije pružaju prirodan okvir za formalizaciju
+specifikacija softvera  i njihovog međusobnog povezivanja. U kategorijalnom pristupu, objekti  kategorije
+mogu predstavljati pojedinačne specifikacije (modeli, moduli, sistemi), dok su morfizmi  strukturo-očuvajuće
+transformacije između specifikacija (npr . rafinmani, implementacije ili preslikavanja između modela). Ovakav
+pogled  obezbeđuje  apstraktnu,  ali  moćnu  osnovu  da  se  različite  specifikacije  posmatraju  unificirano  –
+naglašavaju se odnosi i kompozicija, umesto internih detalja . 
+Specifikacije i transformacije kao kategorija:  Pod odgovarajućim definicijama, skup svih specifikacija
+jednog sistema može formirati kategoriju gde su objekti specifikacije, a morfizmi su specifikacijski morfizmi  –
+mapiranja koja povezuju elemente dve specifikacije i očuvavaju istinitost aksioma . Na primer , Fiadeiro i
+Maibaum su definisali kategoriju specifikacija u kojoj svaki morfizam $m: \text{Spec}_1 \to \text{Spec}_2$
+preslikava vokabular prve specifikacije u vokabular druge (istog tipa) i garantuje da su aksiomi $\text{Spec}
+_1$ istiniti u $\text{Spec}_2$ . Uz takve definicije, pokazano je da  kompoziciona verifikacija  postaje
+moguća  –  svojstva  dokazana  o  komponentama  mogu  se  sačuvati  prilikom  njihovog  povezivanja,  jer
+specifikacijski  morfizmi  po  konstrukciji  preserviraju  (očuvavaju)  sve  istinite  formule .  Kategorička
+struktura  obezbeđuje  i  identitet  (trivijalnu  transformaciju  svake  specifikacije  u  sebe)  i  kompoziciju
+morfizama  (uzastopne  tr
+
+=== 17. Istraživački plan i prioriteti (1).pdf ===
+17. Istraživački plan i prioriteti
+Faza 1: Teorijski temelji (Pre-implementation)
+1.  Decidability  analysis  for  the  specification  language:  Analyze  which  aspects  of  the  spec
+language are decidable or semi-decidable. In logic terms, a decision problem is  decidable  if there
+exists an effective procedure that always terminates with a correct yes/no answer . For example,
+propositional logic is decidable, whereas first-order logic is not . We will identify fragments or
+restrictions  of  our  specification  language  that  ensure  key  questions  (e.g.  consistency  of
+specifications or validity of transformation rules) can be algorithmically decided. This may involve
+balancing expressiveness with decidability – similar to how some formal systems restrict logic to
+maintain decidability . The result of this analysis will guide language design, clarifying what kinds
+of specifications can be automatically checked and which might lead to undecidable problems.
+2.  Proof  automation  survey  –  tactics  and  automation:  Perform  a  survey  of  existing  proof
+automation techniques to inform our approach. Modern interactive theorem provers (ITPs) like Coq,
+Isabelle, or Lean support  tactics  – scripts that break down proof goals – and various automation
+methods. Broadly, proof automation falls into two categories: (a)  symbolic methods , which use
+built-in theorem proving algorithms and external solvers (e.g. SMT solvers like Z3) to discharge
+goals, and (b) machine-learning methods , which learn from prior proofs to predict next steps
+. Symbolic techniques are reliable but struggle with inductive or higher-order reasoning ,
+while ML-driven tactics (including those learned from large proof corpora) can explore steps beyond
+human-crafted  heuristics .  We  will  survey  
+
+=== 17. Istraživački plan i prioriteti.pdf ===
+17. Istraživački plan i prioriteti
+Faza 1: Teorijski temelji (Pre-implementation)
+1.  Decidability  analysis  for  the  specification  language:  Analyze  which  aspects  of  the  spec
+language are decidable or semi-decidable. In logic terms, a decision problem is  decidable  if there
+exists an effective procedure that always terminates with a correct yes/no answer . For example,
+propositional logic is decidable, whereas first-order logic is not . We will identify fragments or
+restrictions  of  our  specification  language  that  ensure  key  questions  (e.g.  consistency  of
+specifications or validity of transformation rules) can be algorithmically decided. This may involve
+balancing expressiveness with decidability – similar to how some formal systems restrict logic to
+maintain decidability . The result of this analysis will guide language design, clarifying what kinds
+of specifications can be automatically checked and which might lead to undecidable problems.
+2.  Proof  automation  survey  –  tactics  and  automation:  Perform  a  survey  of  existing  proof
+automation techniques to inform our approach. Modern interactive theorem provers (ITPs) like Coq,
+Isabelle, or Lean support  tactics  – scripts that break down proof goals – and various automation
+methods. Broadly, proof automation falls into two categories: (a)  symbolic methods , which use
+built-in theorem proving algorithms and external solvers (e.g. SMT solvers like Z3) to discharge
+goals, and (b) machine-learning methods , which learn from prior proofs to predict next steps
+. Symbolic techniques are reliable but struggle with inductive or higher-order reasoning ,
+while ML-driven tactics (including those learned from large proof corpora) can explore steps beyond
+human-crafted  heuristics .  We  will  survey  
+
+=== 4. Neuro-simbolička integracija.pdf ===
+4. Neuro-simbolička integracija
+Neuro-simbolički  pristup  spaja  jake  strane  neuronskih  mreža  (npr .  LLM-ova)  sa  rigoroznim  formalnim
+sistemima (poput dokazivača teorema). Formalni dokazivači obezbeđuju  soundness  – svaka prihvaćena
+sekvenca koraka garantovano je logički ispravna – dok LLM pruža heurističko vođstvo kroz ogroman prostor
+pretrage.  Nove  istraživačke  platforme  (Lean,  Coq,  Isabelle,  itd.)  omogućavaju  ovakvu  integraciju,  jer
+računarski proveravaju dokaze i daju automatski fidbek o ispravnosti svakog poteza . U nastavku
+razmatramo tri aspekta ove integracije: generisanje kandidata putem LLM, heuristike za vođenje pretrage, i
+interpretabilnost kombinovanog sistema.
+4.1 LLM kao generator kandidata
+Problem:  Iako neuronski modeli mogu da predlože potencijalne korake ili cele dokaze, ti kandidati  nemaju
+formalne garancije ispravnosti sami po sebi. LLM često pati od  halucinacija  – generisanja sintaksno ili
+semantički nevalidnih iskaza – što je neprihvatljivo u formalnom okruženju. Ključno pitanje je kako obučiti i
+koristiti LLM tako da predlaže  validne  korake u jeziku formalnog sistema (npr . Lean), uz minimizovanje
+halucinacija i uzimanje u obzir strukture dokaza.
+Fine-tuning LLM za Lean:  Jedan pristup je specijalizovati veliki jezički model za domen formalnih dokaza.
+Rad  TheoremLlama  (2024)  predstavlja  end-to-end  okvir  za  treniranje  opšteg  LLM-a  da  postane  “Lean4
+ekspert.” Ovaj okvir obuhvata generisanje uparenog skupa podataka prirodnog jezika i formalnog jezika,
+zatim fine-tuning modela na tu NL-FL (Natural vs. Formal Language) kolekciju, i tehnike za iterativno pisanje
+dokaza . Rezultat je model koji znatno nadmašuje GPT-4 na zadatku dokazivanja Lean teorema .
+Ključna  inovacija  je  deformalizacija  –  korišćenje  postoj
+
+=== 5. Self-improvement loop (1).pdf ===
+5. Self-improvement loop
+5.1 Definicija "poboljšanja" (Defining “Improvement”)
+Formalizing “better”:  In a self-improving system, we need a rigorous criterion for when a new version is
+better  than the old. One approach is to define an explicit utility function or performance metric  that the
+system seeks to maximize (e.g. accuracy, reward, speed). A transformation is “better” if it yields a higher
+expected  utility  according  to  this  measure .  For  example,  Jürgen  Schmidhuber’s  Gödel  Machine
+framework requires the system to  prove  that a self-modification will increase its defined utility (future
+reward)  before  it  executes  the  change .  This  provides  a  formal  guarantee  that  each  accepted
+modification is an improvement by the system’s own goals. In less formal settings, an empirical evaluation
+may be used (e.g. testing if the new version solves tasks faster or with fewer errors), but without formal
+proof this can be risky – a change might seem better on tests but have unforeseen drawbacks.
+Metrics and trade-offs:  Improvement is often multi-dimensional : a new version might run faster , but use
+more memory; or be more general but slightly less accurate on a specific task. Formally, one can model this
+as a  multi-objective optimization  problem. Instead of a single total order , we get a  partial order  over
+designs where “better” means at least as good in all objectives and strictly better in some . This is the Pareto
+dominance  criterion: a solution is  Pareto-dominated  if another solution is better in one aspect without
+being  worse  in  any  other .  A  Pareto  improvement  is  a  change  that  improves  one  metric  without
+degrading others . In a formal system, we could encode this by requiring that any self-modification must
+not make any perf
+
+=== 5. Self-improvement loop.pdf ===
+5. Self-improvement loop
+5.1 Definicija "poboljšanja" (Defining “Improvement”)
+Formalizing “better”:  In a self-improving system, we need a rigorous criterion for when a new version is
+better  than the old. One approach is to define an explicit utility function or performance metric  that the
+system seeks to maximize (e.g. accuracy, reward, speed). A transformation is “better” if it yields a higher
+expected  utility  according  to  this  measure .  For  example,  Jürgen  Schmidhuber’s  Gödel  Machine
+framework requires the system to  prove  that a self-modification will increase its defined utility (future
+reward)  before  it  executes  the  change .  This  provides  a  formal  guarantee  that  each  accepted
+modification is an improvement by the system’s own goals. In less formal settings, an empirical evaluation
+may be used (e.g. testing if the new version solves tasks faster or with fewer errors), but without formal
+proof this can be risky – a change might seem better on tests but have unforeseen drawbacks.
+Metrics and trade-offs:  Improvement is often multi-dimensional : a new version might run faster , but use
+more memory; or be more general but slightly less accurate on a specific task. Formally, one can model this
+as a  multi-objective optimization  problem. Instead of a single total order , we get a  partial order  over
+designs where “better” means at least as good in all objectives and strictly better in some . This is the Pareto
+dominance  criterion: a solution is  Pareto-dominated  if another solution is better in one aspect without
+being  worse  in  any  other .  A  Pareto  improvement  is  a  change  that  improves  one  metric  without
+degrading others . In a formal system, we could encode this by requiring that any self-modification must
+not make any perf
+
+=== 8. Evaluacija i benchmarking.pdf ===
+8. Evaluacija i benchmarking
+8.1 Metrike za proof-driven  sisteme
+Standardne  metrike  mašinskog  učenja  (poput  tačnosti  ili  F1-skora)  nisu  adekvatne  za  sisteme  vođene
+dokazima. Evaluacija kvaliteta formalnih dokaza je znatno složenija od klasičnih ML zadataka kao što je
+klasifikacija .  U  proveravanju  teorema  nije  dovoljno  meriti  samo  procentualnu  uspešnost  modela;
+potrebno je sagledati aspekte kao što su  kompletnost dokaza ,  efikasnost  i  korisnost za čoveka . Za
+razliku od uobičajenih ML evalucija, rezultati mogu varirati u zavisnosti od konkretnog okruženja (npr .
+različiti proof assistant -i imaju različit stepen ugrađene automatizacije, što otežava direktno poređenje ).
+Takođe, ograničenja resursa tokom evaluacije (vreme, broj pokušaja) mogu značajno uticati na rangiranje
+metoda  –  na  primer ,  dozvoliti  veći  broj  pokušaja  favorizuje  veće  LLM  modele,  dok  stroga  vremenska
+ograničenja  daju  prednost  bržim,  jednostavnijim  proveravačima .  Stoga  su  potrebne  metrike
+prilagođene domenima formalnih dokaza koje zahvataju ove dimenzije.
+Merenje kvaliteta dokaza:  Kvalitet dokaza se ne ogleda samo u tome da li je dokaz tačan, već i koliko je
+dokaz  dobar . Metrike kvaliteta mogu uključivati  dužinu dokaza  (broj koraka ili taktičkih poziva),  čistinu i
+čitljivost  dokaza, kao i stepen optimalnosti . Novija istraživanja predlažu optimizaciju formalnih dokaza po
+kriterijumima kao što su čitljivost ili konciznost . Kraći i jasnije strukturirani dokazi se često smatraju
+kvalitetnijim, jer su pregledniji i lakši za proveru. Takođe, logička celovitost  je bitna: dokaz ne bi trebalo da
+sadrži “rupe” ili nepotrebne korake. Klasične automatizovane metrike (npr . BLEU za poređenje dokaza sa
+referentnim  rešenjem)  pokazale  su  se  nepouzdanima
+
+=== Adaptacija znanja između domena u formalnim sistemima – pregled literature (1).pdf ===
+Adaptacija znanja između domena u formalnim
+sistemima – pregled literature
+Uvod
+Adaptacija  znanja  između  različitih  domena  predstavlja  ključni  izazov  u  formalnim  sistemima  i
+automatskom dokazivanju teorema . Cilj je iskoristiti rezultate i dokazne metode iz jednog domena (npr .
+aritmetike) u drugom (npr . optimizaciji ili verifikaciji programa), uz formalne garancije ispravnosti. U ovom
+pregledu  razmatramo  kako  se  u  literaturi  formalizuje  sličnost  domena ,  koje  su  šeme  dokazivanja
+prenosive nezavisno od domenskih specifičnosti, na koje načine se domen-specifično znanje enkapsulira
+u formalnim okvirima, te da li je bolje imati odvojene baze znanja po domenu ili objedinjenu bazu  za sve.
+Takođe, osvrnućemo se na uobičajene  domen-e test primere  za demonstraciju prenosivosti znanja – od
+aritmetike i optimizacije do verifikacije programa, simboličke matematike i upravljačkih sistema – i proceniti
+koji  domen  nudi  najbolji  ROI (odnos  uloženog  i  dobijenog)  za  ranu  demonstraciju  formalnog  sistema.
+Pregled je organizovan kao akademski osvrt uz reference, analizu i sažetke relevantnih radova.
+Formalna karakterizacija sličnosti domena
+Šta  znači  da  su  dva  domena  "slična"  u  formalnom  smislu?  U  kontekstu  formalne  verifikacije  i
+matematičke logike,  sličnost domena  može se precizirati putem  morfizama teorija  odnosno  interpretacija
+teorija .  Interpretacija teorije  je formalno definisana kao sintaksičko preslikavanje između jezika dve teorije
+koje čuva istinitost teorema: ako je formula teorem izvorne teorije, njen slika (prevedena formulacija) je
+teorem ciljne teorije . Drugim rečima, postoji strukturirani prevod  jedne teorije u drugu koji obezbeđuje
+da se svaka dokaziva tvrdnja u prvom domenu prevede u dokazivu tvrdnju u drugom.
+
+=== Adaptacija znanja između domena u formalnim sistemima – pregled literature.pdf ===
+Adaptacija znanja između domena u formalnim
+sistemima – pregled literature
+Uvod
+Adaptacija  znanja  između  različitih  domena  predstavlja  ključni  izazov  u  formalnim  sistemima  i
+automatskom dokazivanju teorema . Cilj je iskoristiti rezultate i dokazne metode iz jednog domena (npr .
+aritmetike) u drugom (npr . optimizaciji ili verifikaciji programa), uz formalne garancije ispravnosti. U ovom
+pregledu  razmatramo  kako  se  u  literaturi  formalizuje  sličnost  domena ,  koje  su  šeme  dokazivanja
+prenosive nezavisno od domenskih specifičnosti, na koje načine se domen-specifično znanje enkapsulira
+u formalnim okvirima, te da li je bolje imati odvojene baze znanja po domenu ili objedinjenu bazu  za sve.
+Takođe, osvrnućemo se na uobičajene  domen-e test primere  za demonstraciju prenosivosti znanja – od
+aritmetike i optimizacije do verifikacije programa, simboličke matematike i upravljačkih sistema – i proceniti
+koji  domen  nudi  najbolji  ROI (odnos  uloženog  i  dobijenog)  za  ranu  demonstraciju  formalnog  sistema.
+Pregled je organizovan kao akademski osvrt uz reference, analizu i sažetke relevantnih radova.
+Formalna karakterizacija sličnosti domena
+Šta  znači  da  su  dva  domena  "slična"  u  formalnom  smislu?  U  kontekstu  formalne  verifikacije  i
+matematičke logike,  sličnost domena  može se precizirati putem  morfizama teorija  odnosno  interpretacija
+teorija .  Interpretacija teorije  je formalno definisana kao sintaksičko preslikavanje između jezika dve teorije
+koje čuva istinitost teorema: ako je formula teorem izvorne teorije, njen slika (prevedena formulacija) je
+teorem ciljne teorije . Drugim rečima, postoji strukturirani prevod  jedne teorije u drugu koji obezbeđuje
+da se svaka dokaziva tvrdnja u prvom domenu prevede u dokazivu tvrdnju u drugom.
+
+=== Dizajn DSL-a za specifikacije AI sistema sa malim resursima.pdf ===
+Dizajn DSL-a za specifikacije AI sistema sa malim
+resursima
+Sadržaj
+Uvod
+Ekspresivnost vs. Traktabilnost
+2.1. Ravnoteža bogatstva jezika i verifikabilnosti 
+2.2. Minimalni skup konstrukata (MVP) 
+2.3. Rekurzija i indukcija 
+2.4. Sporedni efekti i upravljanje stanjem 
+2.5. Temporalna logika za reaktivne sisteme 
+2.6. Funkcije višeg reda u DSL-u 
+Ergonomija i korisničko iskustvo
+3.1. Dizajn sintakse: Lean-native vs. novi DSL 
+3.2. Intuitivna i čitljiva sintaksa 
+3.3. Delimične specifikacije i iterativni razvoj 
+3.4. Poruke o greškama i povratne informacije 
+3.5. IDE podrška (autocomplete, type hints, itd.) 
+Odnos specifikacije i implementacije
+4.1. Deklarativno “šta” naspram imperativnog “kako” 
+4.2. Potpunost specifikacije i definisanje ponašanja 
+4.3. Više ispravnih implementacija i njihovo rangiranje 
+Zaključak
+Reference
+1. Uvod
+Razvoj  domen-specifičnog  jezika  (DSL)  za  formalne  specifikacije  AI  sistema  sa  ograničenim  resursima
+(poput ugradnih sistema, IoT uređaja i edge okruženja) zahteva pažljivo balansiranje ekspresivnosti jezika sa
+mogućnošću  njegove  efikasne  analize  i  verifikacije .  Cilj  ovakvog  DSL-a  je  da  inženjerima  omogući
+deklarativno opisivanje  šta sistem treba da radi (tj. njegovih svojstava i uslova), uz mogućnost da se te
+specifikacije automatski ili poluautomatski verifikuju, proveravaju ili koriste pri generisanju implementacija.
+Istovremeno, jezik mora ostati dovoljno lak za upotrebu  i integraciju u postojeće radne tokove programera.
+U ovom izveštaju razmatramo ključne  teorijske i dizajnerske odluke  pri kreiranju DSL-a za navedenu
+namenu. U poglavlju 2 analiziramo ekspresivnost naspram traktabilnosti  – kako obezbediti da jezik ima
+dovoljnu  izražajnu  moć  da  pokrije  relevantne  specifikacije,  ali  da  ostane  dovoljno  og
+
+=== Formal Verification in Resource-Constrained AI Systems_ Scalability and Performance Approaches.pdf ===
+Formal Verification in Resource-Constrained AI
+Systems: Scalability and Performance Approaches
+(Note: This report focuses on algorithmic and theoretical methods for scaling formal verification on edge/
+IoT devices, and explicitly avoids reliance on large language models.)
+Introduction
+Formal  verification  provides  mathematical  guarantees  of  correctness  for  AI  systems,  but  it  typically
+demands significant computational resources. In edge computing and IoT contexts, devices have limited
+CPU power , memory, and energy, making traditional formal methods hard to deploy. This report surveys
+theoretical approaches and new methods  addressing scalability and performance challenges of formal
+verification under tight resource constraints (edge and IoT devices). We focus on three key areas: (1) Proof
+Search Optimization ,  (2) Knowledge Base Scaling , and  (3) Memory and Compute Budgets . For each
+area, we discuss strategies such as caching and parallelization of proof search, efficient handling of proof
+libraries,  and  resource  management  techniques.  All  approaches  are  non-LLM-based ,  emphasizing
+improvements in algorithms, data structures, and system design. 
+1. Proof Search Optimization
+Resource-constrained devices must optimize how they search for proofs or counterexamples. This section
+covers methods to make proof search more efficient: caching intermediate results, exploiting parallelism on
+low-power cores, using incremental type-checking to avoid redundant work, and preemptively cutting off
+fruitless search paths.
+1.1 Caching Strategies in Low-Resource Environments
+Caching  is  a  powerful  technique  to  avoid  repeating  expensive  computations  during  proof  search.  In
+resource-limited settings, caches must be used judiciously due to small memory foo
+
+=== Human-in-the-Loop Aspects.pdf ===
+Human-in-the-Loop Aspects
+Human-in-the-loop systems integrate human judgment and feedback into automated processes, aiming to
+keep the system usable and aligned with human needs. Two critical facets of this integration are managing
+the cognitive load on the user  (ensuring the system’s outputs are understandable and not overwhelming)
+and  enabling  interactive  specification  (iteratively  refining  system  specifications  with  user  input).  An
+academic approach to these issues involves reviewing current research, identifying key problems and open
+questions, and proposing novel solutions.
+14.1 Kognitivno opterećenje korisnika (Cognitive Load on the User)
+Problem:  The  system  must  remain  usable  for  humans,  meaning  it  should  present  information  and
+explanations in a way that users can easily comprehend without undue mental effort. If the system’s
+outputs  (e.g.  explanations,  evidence,  or  proofs)  are  too  detailed  or  complex,  users  may  become
+overwhelmed. Conversely, oversimplifying information can reduce trust or usefulness. Balancing detail and
+clarity is crucial to minimize cognitive load.
+Key Challenges & Research Questions:
+What level of detail should be presented to the user?
+Users vary in how much detail they can or want to handle. Too much low-level detail can overload
+working memory, while too little can leave users confused or skeptical. A known design solution is
+progressive disclosure  or layered explanations, which provide information in tiers. The interface
+might start with a concise summary or primary reason, then allow the user to click “Learn more” to
+reveal additional details or evidence. This layered approach “respects user attention and expertise,
+providing just the right amount of information for their needs” . By letting users
+
+=== Najnovija istraživanja neuro-simboličke integracije u kontekstu Lean proverioca teorema.pdf ===
+Najnovija istraživanja neuro-simboličke
+integracije u kontekstu Lean proverioca teorema
+LLM modeli kao generatori kandidata
+Fino podešavanje LLM modela za Lean
+Veliki  je  napredak  ostvaren  u  upotrebi  velikih  jezičkih  modela  (LLM)  za  generisanje  taktičkih  koraka  u
+formalnim dokazima unutar Lean okruženja. Jedan pristup je  fino podešavanje (fine-tuning)  postojećih
+LLM-ova na skupu podataka koji sadrži Lean dokaze i taktike, čime model postaje specijalizovan za jezik i
+logiku  Lean sistema. Na primer , alat LLMStep  integriše LLM kao Lean 4 taktički prediktor – model obučen na
+Lean dokazima (npr . Pythia 2.8B) predlaže naredni taktički korak na osnovu trenutnog stanja dokaza .
+Slično tome,  LeanDojo  pruža otvoreno okruženje i skup podataka (~98k dokaza iz  mathlib  biblioteke) za
+obuku  LLM  modela  na  nivou  taktika .  U  radu  LeanDojo:  Theorem  Proving  with  Retrieval-
+Augmented Language Models (Yang i dr., 2023)  predstavljen je model ReProver  koji je fine-tunovan na
+ovim podacima; ReProver može dokazati preko 51% teorema iz test skupa, nadmašujući GPT-4 pristup na
+istim zadacima . Takođe, novi okvir  TheoremLlama (Wang i dr., 2024)  trenira generativni model
+(zasnovan na Llama) da bude „Lean4 ekspert“ kroz specijalizovani NL-FL (natural-to-formal) sklop podataka i
+curriculum learning ; ovaj model je ostvario ~33–36% uspešnosti na miniF2F testovima, znatno iznad GPT-4
+baze . Fine-tuning pristupi ističu da je prilagođavanje modela domen-specifičnim podacima ključno
+za kvalitetne taktičke predloge.
+Problem halucinacija i verifikacije predloga
+LLM modeli obučeni na formalnim dokazima i dalje mogu patiti od  halucinacija  – generisanja taktičkih
+koraka ili lemama koje nisu validne u Lean sistemu ili nisu logički korektne. Na primer , zabeleženo je da je
+
+=== Naučni rizici u teorijskim i formalnim istraživanjima.pdf ===
+Naučni rizici u teorijskim i formalnim
+istraživanjima
+U sledećoj tabeli prikazani su ključni rizici koji se javljaju u kontekstu teorijskih i formalnih istraživanja
+(teorijska informatika, logika, matematička logika, teorija formalnih jezika i automata, itd.), sa procenom
+njihove verovatnoće, uticaja i strategijama mitigacije. Tabela uključuje i dodatne rizike identifikovane u
+akademskoj  literaturi,  posebno  one  vezane  za  granice  automatizovanog  zaključivanja ,  nepotpune
+formalizme , teškoće u modelovanju kompleksnih sistema  i neproverljive pretpostavke . 
+1Naziv rizika Verovatnoća Uticaj Strategije mitigacije
+Granice
+automatizovanog
+zaključivanja
+<br> (inherentna
+ograničenja
+automatizovanog
+dokazivanja)Visoka
+(fundamentalno
+zagarantovana u
+dovoljno složenim
+sistemima i
+logikama)Teorijski rezultati (npr .
+Gödelovi i Tjuringovi
+teoremi) pokazuju da
+postoje suštinska
+ograničenja  u tome šta se
+može postići
+automatizovanim
+razumevanjem i
+dokazivanjem . Neke
+istinite izjave ili problemi ne
+mogu  biti automatski
+dokazani niti algoritamski
+rešeni u zadatom
+formalnom sistemu zbog 
+neodlučivosti  ili 
+nepotpunosti  sistema
+. To znači da postoje
+istinite tvrdnje koje
+program (ili formalni
+kalkulus) ne može dokazati
+, što ograničava domet
+formalnih metoda. Na
+primer , 
+Entscheidungsproblem  za
+opštu logiku prvog reda je
+nerešiv, tj. ne postoji
+algoritam koji uvek
+odlučuje da li je formula
+logički istinita .- Ograničavanje domena:
+Fokusirati se na odlučive
+podskupove  problema ili
+na logičke fragmente za
+koje postoje algoritmi (npr .
+ograničene logike sa
+eliminisanom
+neodlučivošću) . <br>- 
+Polu-odlučivi pristupi:
+Primena procedura koje
+garantuju uočavanje
+dokaza ako on postoji (npr .
+potpun pretraživač) ali u
+suprotnom mogu
+divergovati – uz svest da
+neizlazak rešenja zna
+
+=== Term Rewriting Systems i Transformacije_ Teorijski Pregled.pdf ===
+Term Rewriting Systems i Transformacije: Teorijski
+Pregled
+Tabela sadržaja
+Konfluentnost i terminacija u sistemima prepisivanja
+Formalno enkodiranje semantički očuvanih transformacija
+Jednačinsko rezonovanje vs. direktan dokaz ekvivalentnosti
+Organizacija i modularizacija biblioteka pravila
+Pretraga transformacija i heuristike u velikom prostoru
+Evolutivni/genetski pristupi transformacijama
+Kompozicija transformacija i njena verifikacija
+Kriterijumi za prekid pretrage
+Zaključak i budući pravci
+Dodatna literatura
+1. Konfluentnost i terminacija u sistemima prepisivanja <a
+id="konfluentnost-i-terminacija"></a>
+Term rewrite sistemi  (TRS) predstavljaju formalne sisteme za preračunavanje putem prepisivanja termina
+(izraza)  prema  zadatim  pravilima.  Dva  ključna  svojstva  TRS-a  su  konfluentnost  (engl.  confluence )  i
+terminacija  (završenost). Konfluentnost  znači da, ako postoji više različitih nizova primene pravila počev od
+istog  početnog  termina,  svi  ti  putevi  na  kraju  vode  do  jedinstvenog  normalnog  oblika  (jedinstvenog
+rezultata). Formalno, svojstvo konfluencije (Church–Rosser osobina) zahteva da za svaki termin koji se može
+prevesti (rewrite-ovati) u dva različita oblika, postoji dalja sekvenca prevođenja koja te oblike spaja u isti
+rezultat . Terminacija  znači da ne postoji beskonačan niz primene pravila – svako prepisivanje će se
+neminovno završiti (svaki niz primena pravila je konačan). 
+Opšte gledano, utvrđivanje da li je dati TRS konflikentan ili terminirajući je algoritamski nedecidabilno .
+Ipak,  poznate  su  određene  klase  pravila  i  uslovi  koji  garantuju  ova  svojstva.  Ortogonalni  sistemi
+prepisivanja – oni čija su pravila levo-linearna  (svaka promenljiva se pojavljuje najviše jednom u levoj strani
+pravila) i ne-ambigvna  (nijedna
+
+=== Uvod (1).pdf ===
+Uvod
+Formalni  sistemi,  poput  interaktivnih  proverivača  dokaza,  omogućavaju  formalizaciju  matematičkih
+znanja  – definicija, teorema i dokaza – u strogo definisanim jezičkim i logičkim okvirima. Prednost ovakve
+formalizacije jeste to što se svaka tvrdnja i dokaz mogu mašinski proveriti, ali istovremeno nastaje ogromna
+baza formalnih artefakata koju je teško intuitivno obuhvatiti. Za efikasno korišćenje ove baze neophodni su
+modeli reprezentacije znanja  i dodatni  semantički sloj  koji organizuje i beleži odnose među artefaktima,
+radi lakšeg pretraživanja, razumevanja i ponovne upotrebe dokaza. U poslednje vreme, formalne biblioteke
+(poput  Lean-ove  mathlib  biblioteke)  narasle  su  do  stotina  hiljada  definicija  i  lemama,  što  višestruko
+prevazilazi mogućnost jednog čoveka da ih sve poznaje . Otuda je  upravljanje formalnim znanjem  –
+kroz adekvatnu organizaciju, alatke za pronalaženje i ponovno korišćenje – postalo ključni izazov. 
+Ovaj izveštaj razmatra teorijske modele  za reprezentaciju znanja u formalnim sistemima i njihov semantički
+sloj.  Posebno  ćemo  uporediti  pristupe:  grafovi  znanja ,  algebarski  modeli ,  kategorički  modeli ,  te
+tipovno-teorijske modele  za reprezentaciju dokaza. Zatim se razmatraju relacije među formalnim znanjem
+(poput  implikacije,  generalizacije,  kompozicije,  analogije)  i  kako  sistemi  tretiraju  parcijalnu  informaciju
+odnosno nedokazane tvrdnje. Takođe, biće reči o upitnim jezicima za semantički retrieval  formalnih rezultata
+i mehanizmima za praćenje porekla, verzionisanje i upravljanje zavisnostima među dokazima. Kroz sve teme
+poseban akcenat stavićemo na primenu ovih modela u okviru proverivača dokaza  Lean , koji predstavlja
+moderni sistem zasnovan na teoriji tipova i bogatoj matematičkoj biblioteci.
+Gra
+
+=== Uvod (2).pdf ===
+Uvod
+Formalni  sistemi,  poput  interaktivnih  proverivača  dokaza,  omogućavaju  formalizaciju  matematičkih
+znanja  – definicija, teorema i dokaza – u strogo definisanim jezičkim i logičkim okvirima. Prednost ovakve
+formalizacije jeste to što se svaka tvrdnja i dokaz mogu mašinski proveriti, ali istovremeno nastaje ogromna
+baza formalnih artefakata koju je teško intuitivno obuhvatiti. Za efikasno korišćenje ove baze neophodni su
+modeli reprezentacije znanja  i dodatni  semantički sloj  koji organizuje i beleži odnose među artefaktima,
+radi lakšeg pretraživanja, razumevanja i ponovne upotrebe dokaza. U poslednje vreme, formalne biblioteke
+(poput  Lean-ove  mathlib  biblioteke)  narasle  su  do  stotina  hiljada  definicija  i  lemama,  što  višestruko
+prevazilazi mogućnost jednog čoveka da ih sve poznaje . Otuda je  upravljanje formalnim znanjem  –
+kroz adekvatnu organizaciju, alatke za pronalaženje i ponovno korišćenje – postalo ključni izazov. 
+Ovaj izveštaj razmatra teorijske modele  za reprezentaciju znanja u formalnim sistemima i njihov semantički
+sloj.  Posebno  ćemo  uporediti  pristupe:  grafovi  znanja ,  algebarski  modeli ,  kategorički  modeli ,  te
+tipovno-teorijske modele  za reprezentaciju dokaza. Zatim se razmatraju relacije među formalnim znanjem
+(poput  implikacije,  generalizacije,  kompozicije,  analogije)  i  kako  sistemi  tretiraju  parcijalnu  informaciju
+odnosno nedokazane tvrdnje. Takođe, biće reči o upitnim jezicima za semantički retrieval  formalnih rezultata
+i mehanizmima za praćenje porekla, verzionisanje i upravljanje zavisnostima među dokazima. Kroz sve teme
+poseban akcenat stavićemo na primenu ovih modela u okviru proverivača dokaza  Lean , koji predstavlja
+moderni sistem zasnovan na teoriji tipova i bogatoj matematičkoj biblioteci.
+Gra
+
+=== Uvod.pdf ===
+Uvod
+Formalni  sistemi,  poput  interaktivnih  proverivača  dokaza,  omogućavaju  formalizaciju  matematičkih
+znanja  – definicija, teorema i dokaza – u strogo definisanim jezičkim i logičkim okvirima. Prednost ovakve
+formalizacije jeste to što se svaka tvrdnja i dokaz mogu mašinski proveriti, ali istovremeno nastaje ogromna
+baza formalnih artefakata koju je teško intuitivno obuhvatiti. Za efikasno korišćenje ove baze neophodni su
+modeli reprezentacije znanja  i dodatni  semantički sloj  koji organizuje i beleži odnose među artefaktima,
+radi lakšeg pretraživanja, razumevanja i ponovne upotrebe dokaza. U poslednje vreme, formalne biblioteke
+(poput  Lean-ove  mathlib  biblioteke)  narasle  su  do  stotina  hiljada  definicija  i  lemama,  što  višestruko
+prevazilazi mogućnost jednog čoveka da ih sve poznaje . Otuda je  upravljanje formalnim znanjem  –
+kroz adekvatnu organizaciju, alatke za pronalaženje i ponovno korišćenje – postalo ključni izazov. 
+Ovaj izveštaj razmatra teorijske modele  za reprezentaciju znanja u formalnim sistemima i njihov semantički
+sloj.  Posebno  ćemo  uporediti  pristupe:  grafovi  znanja ,  algebarski  modeli ,  kategorički  modeli ,  te
+tipovno-teorijske modele  za reprezentaciju dokaza. Zatim se razmatraju relacije među formalnim znanjem
+(poput  implikacije,  generalizacije,  kompozicije,  analogije)  i  kako  sistemi  tretiraju  parcijalnu  informaciju
+odnosno nedokazane tvrdnje. Takođe, biće reči o upitnim jezicima za semantički retrieval  formalnih rezultata
+i mehanizmima za praćenje porekla, verzionisanje i upravljanje zavisnostima među dokazima. Kroz sve teme
+poseban akcenat stavićemo na primenu ovih modela u okviru proverivača dokaza  Lean , koji predstavlja
+moderni sistem zasnovan na teoriji tipova i bogatoj matematičkoj biblioteci.
+Gra

@@ -18,3 +18,6 @@ def respectsStep (S : Spec) (c : Candidate S) : Prop :=
 
 def metricNonincreasing (S : Spec) (c : Candidate S) : Prop :=
   forall s, S.inv s -> S.metric (c.transform s) <= S.metric s
+
+def metricDecreasesUnlessGoal (S : Spec) (c : Candidate S) : Prop :=
+  forall s, S.inv s -> (S.goal s \/ S.metric (c.transform s) < S.metric s)

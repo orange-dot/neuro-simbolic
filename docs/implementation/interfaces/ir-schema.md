@@ -48,6 +48,8 @@ Required fields:
 - `{ "mod": [expr, expr] }`
 - `{ "pow": [expr, expr] }`
 - `{ "sub": [expr, expr] }`
+- `{ "min": [expr, expr] }` (Nat-only)
+- `{ "max": [expr, expr] }` (Nat-only)
 - `{ "pred": expr }`
 - `{ "succ": expr }`
 - `{ "if": [pred, expr, expr] }`
@@ -62,6 +64,8 @@ Required fields:
 - `{ "lt": [expr, expr] }`
 - `{ "ge": [expr, expr] }`
 - `{ "gt": [expr, expr] }`
+- `{ "imp": [pred, pred] }`
+- `{ "iff": [pred, pred] }`
 - `{ "and": [pred, pred, ...] }`
 - `{ "or": [pred, pred, ...] }`
 - `{ "not": pred }`
@@ -75,13 +79,13 @@ Required fields:
     "name": "Arithmetic",
     "state": "Nat",
     "inv": { "true": true },
-    "goal": { "if": [ { "le": [ { "var": "s" }, { "nat": 1 } ] }, { "true": true }, { "gt": [ { "var": "s" }, { "nat": 1 } ] } ] },
-    "step": { "eq": [ { "var": "s'" }, { "sub": [ { "var": "s" }, { "nat": 1 } ] } ] },
-    "metric": { "nat": 0 }
+    "goal": { "eq": [ { "var": "s" }, { "nat": 0 } ] },
+    "step": { "eq": [ { "var": "s'" }, { "pred": { "var": "s" } } ] },
+    "metric": { "var": "s" }
   },
   "candidate": {
     "name": "StepTowardGoal",
-    "transform": { "sub": [ { "var": "s" }, { "nat": 1 } ] }
+    "transform": { "pred": { "var": "s" } }
   },
   "proof": {
     "name": "StepTowardGoal",
@@ -105,3 +109,4 @@ See `docs/implementation/interfaces/ir-example-non-auto.json` for an IR sample t
 - `inv` must be `True`
 - `step` must be `s' = <transform>`
 - `metric` must be `s` (with `pred` or `sub` transform) or a constant `nat`
+- For `metricDecreasesUnlessGoal`, auto-proof currently requires `goal = True`, or `goal = (s = 0)` with `metric = s` and `transform = pred`

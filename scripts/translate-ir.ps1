@@ -57,6 +57,16 @@ function Format-Expr {
     $b = Format-Expr $expr.sub[1]
     return "($a - $b)"
   }
+  if ($names -contains 'min') {
+    $a = Format-Expr $expr.min[0]
+    $b = Format-Expr $expr.min[1]
+    return "(Nat.min $a $b)"
+  }
+  if ($names -contains 'max') {
+    $a = Format-Expr $expr.max[0]
+    $b = Format-Expr $expr.max[1]
+    return "(Nat.max $a $b)"
+  }
   if ($names -contains 'pred') {
     $a = Format-Expr $expr.pred
     return "(Nat.pred $a)"
@@ -115,6 +125,16 @@ function Format-Pred {
     $b = Format-Expr $pred.gt[1]
     return "($a > $b)"
   }
+  if ($names -contains 'imp') {
+    $a = Format-Pred $pred.imp[0]
+    $b = Format-Pred $pred.imp[1]
+    return "($a -> $b)"
+  }
+  if ($names -contains 'iff') {
+    $a = Format-Pred $pred.iff[0]
+    $b = Format-Pred $pred.iff[1]
+    return "($a <-> $b)"
+  }
   if ($names -contains 'and') {
     $parts = @()
     foreach ($p in $pred.and) { $parts += (Format-Pred $p) }
@@ -166,6 +186,34 @@ function Is-SubOfVar {
   param($expr, [string]$name)
   $names = $expr.PSObject.Properties.Name
   return ($names -contains 'sub' -and (Is-Var $expr.sub[0] $name))
+}
+
+function Is-NatConst {
+  param($expr, [int]$value = $null)
+  if ($null -eq $expr) { return $false }
+  $names = $expr.PSObject.Properties.Name
+  if (-not ($names -contains 'nat')) { return $false }
+  if ($null -eq $value) { return $true }
+  return [int]$expr.nat -eq $value
+}
+
+function Goal-IsZero {
+  param($pred)
+  if ($null -eq $pred) { return $false }
+  $names = $pred.PSObject.Properties.Name
+  if ($names -contains 'eq') {
+    $a = $pred.eq[0]
+    $b = $pred.eq[1]
+    return ((Is-Var $a "s") -and (Is-NatConst $b 0)) -or ((Is-Var $b "s") -and (Is-NatConst $a 0))
+  }
+  return $false
+}
+
+function Goal-IsTrue {
+  param($pred)
+  if ($null -eq $pred) { return $false }
+  $names = $pred.PSObject.Properties.Name
+  return ($names -contains 'true')
 }
 
 function Ast-Equals {
@@ -269,6 +317,8 @@ $transformIsPred = Is-PredOfVar $ir.candidate.transform "s"
 $transformIsSub = Is-SubOfVar $ir.candidate.transform "s"
 $metricIsConst = ($ir.spec.metric.PSObject.Properties.Name -contains 'nat')
 $metricIsSub = ($ir.spec.metric.PSObject.Properties.Name -contains 'sub' -and (Is-Var $ir.spec.metric.sub[0] "s"))
+$goalIsZero = Goal-IsZero $ir.spec.goal
+$goalIsTrue = Goal-IsTrue $ir.spec.goal
 
 if (-not $invIsTrue) {
   throw "Auto-proof requires inv = True"
@@ -373,6 +423,36 @@ theorem metric_nonincreasing : metricNonincreasing $specName $candidateName := b
 "@
 } else {
   throw "Auto-proof requires metric = s (with pred or sub transform), metric = s - k (with pred or sub transform), or constant metric"
+}
+
+if ($goalIsTrue) {
+  $proofBody += @"
+
+-- Proof: goal is always true
+
+theorem metric_decreases_unless_goal : metricDecreasesUnlessGoal $specName $candidateName := by
+  intro s hs
+  left
+  simp [$specName]
+"@
+} elseif ($metricIsIdentity -and $transformIsPred -and $goalIsZero) {
+  $proofBody += @"
+
+-- Proof: metric strictly decreases unless already at the goal
+
+theorem metric_decreases_unless_goal : metricDecreasesUnlessGoal $specName $candidateName := by
+  intro s hs
+  cases s with
+  | zero =>
+      left
+      simp [$specName]
+  | succ n =>
+      right
+      have h : n < Nat.succ n := Nat.lt_succ_self n
+      simpa [$specName, $candidateName] using h
+"@
+} else {
+  throw "Auto-proof requires goal = True, or goal = (s = 0) with metric = s and transform = pred to prove metricDecreasesUnlessGoal"
 }
 
 $runLean = @"

@@ -4,7 +4,14 @@
       "Bash(go mod init:*)",
       "Bash(go mod tidy:*)",
       "Bash(go build:*)",
-      "Bash(go test:*)"
+      "Bash(go test:*)",
+      "Bash(tree:*)",
+      "Bash(for pdf in *.pdf)",
+      "Bash(do pdftotext \"$pdf\" -)",
+      "Bash(echo:*)",
+      "Bash(done)",
+      "Bash(pdftotext:*)",
+      "Bash(ls:*)"
     ]
   }
 }

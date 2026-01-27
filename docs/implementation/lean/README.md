@@ -13,3 +13,4 @@ These files are minimal, illustrative Lean 4 snippets for the validation system.
 
 - Keep this small and auditable for v1.
 - Avoid heavy automation or advanced tactics.
+- Include a progress obligation (metric decreases unless already at goal).
