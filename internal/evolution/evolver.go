@@ -1,0 +1,471 @@
+package evolution
+
+import (
+	"context"
+	"fmt"
+	"math/rand"
+	"sync"
+	"time"
+
+	"github.com/neurosymbolic/validator/internal/verify"
+)
+
+// Evolver implements the main evolutionary loop with formal verification.
+type Evolver struct {
+	// Archive stores the population
+	Archive *Archive
+
+	// Evaluator computes verified fitness
+	Evaluator *FitnessEvaluator
+
+	// Selection strategy
+	Selection SelectionStrategy
+
+	// Mutation operator
+	Mutation *MutationOperator
+
+	// Crossover operator
+	Crossover *CrossoverOperator
+
+	// AntiHack checker
+	AntiHack *verify.AntiHackChecker
+
+	// Config controls evolution behavior
+	Config EvolverConfig
+
+	// rng is the random number generator
+	rng *rand.Rand
+
+	// Stats tracks evolution statistics
+	Stats EvolverStats
+
+	// mu protects concurrent access
+	mu sync.RWMutex
+
+	// stopCh signals shutdown
+	stopCh chan struct{}
+
+	// callbacks for events
+	OnGeneration   func(gen int, stats EvolverStats)
+	OnNewBest      func(variant *AgentVariant)
+	OnVariantBlock func(variant *AgentVariant, reason string)
+}
+
+// EvolverConfig controls evolution parameters.
+type EvolverConfig struct {
+	// PopulationSize is the target population size
+	PopulationSize int
+
+	// MaxGenerations is the maximum generations to run
+	MaxGenerations int
+
+	// MutationRate is the base mutation rate
+	MutationRate float64
+
+	// CrossoverRate is the probability of crossover
+	CrossoverRate float64
+
+	// EliteCount is how many elites to preserve
+	EliteCount int
+
+	// TournamentSize for selection
+	TournamentSize int
+
+	// StagnationLimit triggers adaptation
+	StagnationLimit int
+
+	// ParallelEvaluations enables concurrent fitness evaluation
+	ParallelEvaluations int
+
+	// Timeout for the entire evolution run
+	Timeout time.Duration
+
+	// EvaluationTimeout for a single variant
+	EvaluationTimeout time.Duration
+
+	// SeedVariants are initial variants to include
+	SeedVariants []*AgentVariant
+
+	// RequireNovelCapability requires variants prove something parents couldn't
+	RequireNovelCapability bool
+}
+
+// DefaultEvolverConfig returns sensible defaults.
+func DefaultEvolverConfig() EvolverConfig {
+	return EvolverConfig{
+		PopulationSize:         50,
+		MaxGenerations:         100,
+		MutationRate:           0.1,
+		CrossoverRate:          0.7,
+		EliteCount:             5,
+		TournamentSize:         3,
+		StagnationLimit:        10,
+		ParallelEvaluations:    4,
+		Timeout:                24 * time.Hour,
+		EvaluationTimeout:      10 * time.Minute,
+		RequireNovelCapability: true,
+	}
+}
+
+// EvolverStats tracks evolution statistics.
+type EvolverStats struct {
+	Generation          int
+	TotalVariants       int
+	TotalEvaluations    int
+	SuccessfulProofs    int
+	BlockedVariants     int
+	NovelCapabilities   int
+	BestFitness         float64
+	AverageFitness      float64
+	StagnationCount     int
+	TotalDuration       time.Duration
+	LastGenerationTime  time.Duration
+	UniqueNiches        int
+}
+
+// NewEvolver creates a new evolver instance.
+func NewEvolver(evaluator *FitnessEvaluator, config EvolverConfig) *Evolver {
+	seed := time.Now().UnixNano()
+	return &Evolver{
+		Archive:   NewArchive(config.PopulationSize*2, 5),
+		Evaluator: evaluator,
+		Selection: NewTournamentSelection(config.TournamentSize),
+		Mutation:  NewMutationOperator(seed),
+		Crossover: NewCrossoverOperator(seed + 1),
+		AntiHack:  verify.DefaultAntiHackChecker(),
+		Config:    config,
+		rng:       rand.New(rand.NewSource(seed + 2)),
+		stopCh:    make(chan struct{}),
+	}
+}
+
+// Run executes the evolutionary loop.
+func (e *Evolver) Run(ctx context.Context) error {
+	startTime := time.Now()
+
+	// Create context with timeout
+	runCtx, cancel := context.WithTimeout(ctx, e.Config.Timeout)
+	defer cancel()
+
+	// Initialize population
+	if err := e.initializePopulation(runCtx); err != nil {
+		return fmt.Errorf("initialization failed: %w", err)
+	}
+
+	// Main evolutionary loop
+	for gen := 0; gen < e.Config.MaxGenerations; gen++ {
+		select {
+		case <-runCtx.Done():
+			return runCtx.Err()
+		case <-e.stopCh:
+			return nil
+		default:
+		}
+
+		genStart := time.Now()
+
+		// Run one generation
+		if err := e.runGeneration(runCtx, gen); err != nil {
+			return fmt.Errorf("generation %d failed: %w", gen, err)
+		}
+
+		// Update stats
+		e.mu.Lock()
+		e.Stats.Generation = gen
+		e.Stats.LastGenerationTime = time.Since(genStart)
+		e.Stats.TotalDuration = time.Since(startTime)
+		e.Stats.UniqueNiches = len(e.Archive.GetNiches())
+		stats := e.Stats
+		e.mu.Unlock()
+
+		// Callback
+		if e.OnGeneration != nil {
+			e.OnGeneration(gen, stats)
+		}
+
+		// Check convergence
+		if e.checkConvergence() {
+			break
+		}
+	}
+
+	return nil
+}
+
+func (e *Evolver) initializePopulation(ctx context.Context) error {
+	// Add seed variants
+	for _, sv := range e.Config.SeedVariants {
+		if err := e.Archive.Add(sv); err != nil {
+			return err
+		}
+	}
+
+	// Generate random variants to fill population
+	needed := e.Config.PopulationSize - len(e.Archive.Population)
+	for i := 0; i < needed; i++ {
+		id := fmt.Sprintf("gen0_var%d", i)
+		variant := e.Mutation.RandomVariant(id, 0)
+		if err := e.Archive.Add(variant); err != nil {
+			return err
+		}
+	}
+
+	// Evaluate initial population
+	return e.evaluatePopulation(ctx, e.Archive.GetAll())
+}
+
+func (e *Evolver) runGeneration(ctx context.Context, gen int) error {
+	genStart := time.Now()
+
+	// Get current population
+	population := e.Archive.GetAll()
+	if len(population) == 0 {
+		return fmt.Errorf("empty population")
+	}
+
+	// Select elites
+	elites := e.Archive.GetElites(e.Config.EliteCount)
+
+	// Select parents for breeding
+	parents := e.Selection.Select(population, e.Config.PopulationSize, e.rng)
+	if len(parents) == 0 {
+		parents = population
+	}
+
+	// Create offspring
+	offspring := make([]*AgentVariant, 0, e.Config.PopulationSize)
+
+	// Preserve elites
+	for _, elite := range elites {
+		clone := elite.Clone()
+		clone.ID = fmt.Sprintf("gen%d_elite_%s", gen+1, elite.ID)
+		clone.Generation = gen + 1
+		offspring = append(offspring, clone)
+	}
+
+	// Generate offspring via crossover and mutation
+	for len(offspring) < e.Config.PopulationSize {
+		// Select two parents
+		p1 := parents[e.rng.Intn(len(parents))]
+		p2 := parents[e.rng.Intn(len(parents))]
+
+		// Create child
+		childID := fmt.Sprintf("gen%d_var%d", gen+1, len(offspring))
+		child := e.Crossover.Crossover(p1, p2, childID, gen+1)
+
+		// Apply mutation
+		fitness := 0.0
+		if p1.Fitness != nil {
+			fitness = p1.Fitness.VerifiedUtility
+		}
+		mutationRate := e.Mutation.AdaptiveRate(fitness, gen, e.Stats.StagnationCount)
+		child = e.Mutation.Mutate(child, mutationRate)
+
+		offspring = append(offspring, child)
+	}
+
+	// Evaluate offspring
+	if err := e.evaluatePopulation(ctx, offspring); err != nil {
+		return err
+	}
+
+	// Add offspring to archive (archive handles selection)
+	for _, child := range offspring {
+		if err := e.Archive.Add(child); err != nil {
+			return err
+		}
+	}
+
+	// Advance generation
+	e.Archive.NextGeneration()
+
+	// Update stats
+	e.mu.Lock()
+	e.Stats.TotalVariants += len(offspring)
+	e.Stats.LastGenerationTime = time.Since(genStart)
+	e.mu.Unlock()
+
+	return nil
+}
+
+func (e *Evolver) evaluatePopulation(ctx context.Context, variants []*AgentVariant) error {
+	// Channel for parallel evaluation
+	evalCh := make(chan *AgentVariant, len(variants))
+	resultCh := make(chan evaluationResult, len(variants))
+
+	// Queue all variants
+	for _, v := range variants {
+		evalCh <- v
+	}
+	close(evalCh)
+
+	// Start worker goroutines
+	var wg sync.WaitGroup
+	numWorkers := e.Config.ParallelEvaluations
+	if numWorkers <= 0 {
+		numWorkers = 1
+	}
+	if numWorkers > len(variants) {
+		numWorkers = len(variants)
+	}
+
+	for i := 0; i < numWorkers; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for v := range evalCh {
+				result := e.evaluateVariant(ctx, v)
+				resultCh <- result
+			}
+		}()
+	}
+
+	// Wait for completion in separate goroutine
+	go func() {
+		wg.Wait()
+		close(resultCh)
+	}()
+
+	// Collect results
+	var lastBest *AgentVariant
+	for result := range resultCh {
+		if result.err != nil {
+			continue // Log but don't fail
+		}
+
+		v := result.variant
+		v.Fitness = result.fitness
+
+		// Anti-hack check
+		hackInput := &verify.AntiHackInput{
+			FormalSuccess:        len(result.fitness.SuccessProofs),
+			FormalSuccessRate:    result.fitness.ProofSuccessRate,
+			EmpiricalScore:       result.fitness.EmpiricalScore,
+			TotalSpecs:           len(e.Evaluator.SpecSuite),
+			AvgProofComplexity:   result.fitness.AvgProofComplexity,
+			NovelCapabilityCount: len(result.fitness.CapabilityProofs),
+			NoveltyScore:         result.fitness.NoveltyScore,
+			Generation:           v.Generation,
+		}
+
+		// Count trivial proofs
+		trivialCount := 0
+		for _, cert := range result.fitness.SuccessProofs {
+			if cert.Complexity < e.AntiHack.MinProofComplexity {
+				trivialCount++
+			}
+		}
+		hackInput.TrivialProofCount = trivialCount
+
+		hackResult := e.AntiHack.CheckVariant(v.ID, hackInput)
+		if hackResult.Blocked {
+			e.mu.Lock()
+			e.Stats.BlockedVariants++
+			e.mu.Unlock()
+			if e.OnVariantBlock != nil {
+				e.OnVariantBlock(v, hackResult.Reason)
+			}
+			continue
+		}
+
+		// Update stats
+		e.mu.Lock()
+		e.Stats.TotalEvaluations++
+		e.Stats.SuccessfulProofs += len(result.fitness.SuccessProofs)
+		e.Stats.NovelCapabilities += len(result.fitness.CapabilityProofs)
+		if result.fitness.VerifiedUtility > e.Stats.BestFitness {
+			e.Stats.BestFitness = result.fitness.VerifiedUtility
+			lastBest = v
+		}
+		e.mu.Unlock()
+
+		// Register certificates for novelty comparison
+		e.Evaluator.RegisterParentCertificates(v.ID, result.fitness.SuccessProofs)
+	}
+
+	// Notify of new best
+	if lastBest != nil && e.OnNewBest != nil {
+		e.OnNewBest(lastBest)
+	}
+
+	return nil
+}
+
+type evaluationResult struct {
+	variant *AgentVariant
+	fitness *VerifiedFitness
+	err     error
+}
+
+func (e *Evolver) evaluateVariant(ctx context.Context, v *AgentVariant) evaluationResult {
+	evalCtx, cancel := context.WithTimeout(ctx, e.Config.EvaluationTimeout)
+	defer cancel()
+
+	fitness, err := e.Evaluator.Evaluate(evalCtx, v)
+	return evaluationResult{
+		variant: v,
+		fitness: fitness,
+		err:     err,
+	}
+}
+
+func (e *Evolver) checkConvergence() bool {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+
+	// Check for stagnation
+	stats := e.Archive.GetStats()
+	if stats.BestFitness <= e.Stats.BestFitness {
+		e.Stats.StagnationCount++
+	} else {
+		e.Stats.StagnationCount = 0
+		e.Stats.BestFitness = stats.BestFitness
+	}
+
+	// Check stagnation limit
+	if e.Stats.StagnationCount >= e.Config.StagnationLimit {
+		// Could trigger restart or other adaptation
+		return false // Continue but with adapted parameters
+	}
+
+	// Perfect fitness
+	if e.Stats.BestFitness >= 1.0 {
+		return true
+	}
+
+	return false
+}
+
+// Stop signals the evolver to stop.
+func (e *Evolver) Stop() {
+	close(e.stopCh)
+}
+
+// GetStats returns current statistics.
+func (e *Evolver) GetStats() EvolverStats {
+	e.mu.RLock()
+	defer e.mu.RUnlock()
+	return e.Stats
+}
+
+// GetBest returns the best variant found.
+func (e *Evolver) GetBest() *AgentVariant {
+	return e.Archive.BestVariant
+}
+
+// GetPopulation returns all variants in the archive.
+func (e *Evolver) GetPopulation() []*AgentVariant {
+	return e.Archive.GetAll()
+}
+
+// SetSelectionStrategy changes the selection strategy.
+func (e *Evolver) SetSelectionStrategy(s SelectionStrategy) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.Selection = s
+}
+
+// InjectVariant adds a variant to the population.
+func (e *Evolver) InjectVariant(v *AgentVariant) error {
+	return e.Archive.Add(v)
+}
