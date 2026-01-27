@@ -1,0 +1,71 @@
+{
+  "name": "repair_engine",
+  "description": "Test repair engine operations",
+  "tests": [
+    {
+      "name": "new_repair_engine",
+      "description": "Create new repair engine",
+      "expected": {
+        "max_repairs": 10
+      }
+    },
+    {
+      "name": "repair_action_structure",
+      "description": "RepairAction should have required fields",
+      "repair_action": {
+        "type": "rewrite",
+        "description": "Replace bad operator",
+        "confidence": 0.8,
+        "pattern": {"bad": {}},
+        "replacement": {"good": {}}
+      },
+      "expected_fields": ["type", "description", "confidence"]
+    },
+    {
+      "name": "generate_repairs_type_error",
+      "description": "Generate repairs for type mismatch",
+      "candidate": {"add": [{"nat": 1}, {"bool": true}]},
+      "diagnostics": [
+        {"type": "error", "message": "type mismatch: expected Nat, got Bool"}
+      ],
+      "expected_repairs_count_min": 1
+    },
+    {
+      "name": "generate_repairs_unknown_op",
+      "description": "Generate repairs for unknown operator",
+      "candidate": {"unknown_op": {"nat": 5}},
+      "diagnostics": [
+        {"type": "error", "message": "unknown operator: unknown_op"}
+      ],
+      "expected_repairs_count_min": 1
+    },
+    {
+      "name": "apply_repair",
+      "description": "Apply repair action to candidate",
+      "candidate": {"bad": {"nat": 5}},
+      "repair": {
+        "type": "replace_op",
+        "from": "bad",
+        "to": "good"
+      },
+      "expected": {"good": {"nat": 5}}
+    },
+    {
+      "name": "rank_repairs_by_confidence",
+      "description": "Repairs should be ranked by confidence",
+      "repairs": [
+        {"type": "a", "confidence": 0.5},
+        {"type": "b", "confidence": 0.9},
+        {"type": "c", "confidence": 0.7}
+      ],
+      "expected_order": ["b", "c", "a"]
+    },
+    {
+      "name": "no_repairs_clean_candidate",
+      "description": "No repairs for clean candidate",
+      "candidate": {"add": [{"nat": 1}, {"nat": 2}]},
+      "diagnostics": [],
+      "expected_repairs_count": 0
+    }
+  ]
+}

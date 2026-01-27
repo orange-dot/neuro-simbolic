@@ -1,0 +1,95 @@
+{
+  "name": "cegis_loop",
+  "description": "Test CEGIS (Counterexample-Guided Inductive Synthesis) operations",
+  "tests": [
+    {
+      "name": "new_cegis_defaults",
+      "description": "New CEGIS loop with default configuration",
+      "expected": {
+        "max_iterations": 10,
+        "max_candidates": 20,
+        "timeout_minutes": 5
+      }
+    },
+    {
+      "name": "cegis_initial_success",
+      "description": "Initial candidate succeeds verification",
+      "spec": {"name": "simple", "state": "Nat"},
+      "initial_candidate": {"transform": {"id": {}}},
+      "verify_results": [
+        {"success": true}
+      ],
+      "expected": {
+        "success": true,
+        "iterations": 1,
+        "candidates_explored": 1
+      }
+    },
+    {
+      "name": "cegis_repair_finds_solution",
+      "description": "CEGIS finds solution after repair",
+      "spec": {"name": "countdown", "state": "Nat"},
+      "initial_candidate": {"transform": {"bad": {}}},
+      "verify_results": [
+        {"success": false, "diagnostics": [{"type": "error", "message": "bad transform"}]},
+        {"success": true}
+      ],
+      "expected": {
+        "success": true,
+        "iterations": 2
+      }
+    },
+    {
+      "name": "cegis_max_iterations",
+      "description": "CEGIS stops at max iterations",
+      "max_iterations": 3,
+      "spec": {"name": "hard", "state": "Nat"},
+      "verify_results": [
+        {"success": false},
+        {"success": false},
+        {"success": false},
+        {"success": false}
+      ],
+      "expected": {
+        "success": false,
+        "iterations": 3
+      }
+    },
+    {
+      "name": "cegis_max_candidates",
+      "description": "CEGIS stops at max candidates",
+      "max_candidates": 5,
+      "spec": {"name": "complex", "state": "Nat"},
+      "verify_results_all_fail": true,
+      "expected": {
+        "success": false,
+        "candidates_explored_max": 5
+      }
+    },
+    {
+      "name": "verify_result_structure",
+      "description": "VerifyResult structure",
+      "verify_result": {
+        "success": false,
+        "diagnostics": [
+          {"type": "error", "message": "type mismatch", "line": 10}
+        ],
+        "duration_ms": 150
+      },
+      "expected_fields": ["success", "diagnostics", "duration"]
+    },
+    {
+      "name": "cegis_result_structure",
+      "description": "CEGISResult structure",
+      "expected_fields": [
+        "success",
+        "candidate",
+        "iterations",
+        "candidates_explored",
+        "repair_history",
+        "final_diagnostics",
+        "duration"
+      ]
+    }
+  ]
+}
