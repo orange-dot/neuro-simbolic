@@ -64,11 +64,31 @@ cd validation && lake build
 
 Active research implementation. Core components are functional with tests. The Lean 4 validation layer successfully verifies generated proofs for arithmetic operations.
 
+### Alignment Status (Paper ↔ Code)
+
+See [`docs/svm-paper-alignment-report-3.md`](docs/svm-paper-alignment-report-3.md) for detailed alignment analysis.
+
+**Current State (63 benchmark specs):**
+- Domains: nat (50), list (5), pair (3), bool (5)
+- Anti-hack mechanisms: 5 rules implemented with template-matching empirical signal
+- Selection: Combined tournament + novelty (70/30 default)
+- Architecture: Full adapter chain validated by integration tests
+
+**Remaining Gaps:**
+| Gap | Priority | Status |
+|-----|----------|--------|
+| Top-level evolution runner executable | High | Adapter chain exists, needs wiring |
+| Medium/hard boolean specs | Medium | Only easy bool specs exist |
+| Behavioral novelty in fitness | Medium | Computed but not used |
+| Rule set implementations | Low | Genome references missing modules |
+| Evaluation result artifacts | Low | No committed results/plots |
+
 ## Documentation
 
 - `docs/init/mathematical-machine-intelligence-framework.md` - foundational concepts
 - `docs/architecture-brief.md` - system design
 - `docs/implementation/` - implementation details
+- `docs/svm-paper-alignment-report-3.md` - paper ↔ code alignment status
 
 ## License
 
