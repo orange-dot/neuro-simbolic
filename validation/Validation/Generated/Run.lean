@@ -1,7 +1,0 @@
-import Validation.Generated.Increment
-import Validation.Generated.IncrementCandidate
-import Validation.Generated.IncrementProofProof
-
-#check Validation.Generated.IncrementProofProof.IncrementProof_preserves_inv
-#check Validation.Generated.IncrementProofProof.IncrementProof_respects_step
-#check Validation.Generated.IncrementProofProof.IncrementProof_metric_nonincreasing
