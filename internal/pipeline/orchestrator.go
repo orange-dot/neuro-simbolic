@@ -305,6 +305,9 @@ func (o *Orchestrator) Validate(ctx context.Context, doc *ir.Document) (*Validat
 	// Cache the result
 	o.cacheResult(irHash, true, result.Duration)
 
+	// Populate knowledge graph with successful proof
+	o.populateKnowledgeGraph(ctx, doc, result)
+
 	return result, nil
 }
 
@@ -355,4 +358,129 @@ func (o *Orchestrator) ValidateWithBaseline(ctx context.Context, doc *ir.Documen
 // GetCacheStats returns cache performance statistics.
 func (o *Orchestrator) GetCacheStats() cache.Stats {
 	return o.Cache.Stats()
+}
+
+// populateKnowledgeGraph adds successful proofs to the knowledge graph.
+// This method is called after validation succeeds to enable proof reuse.
+// Errors are handled gracefully and do not affect the validation result.
+func (o *Orchestrator) populateKnowledgeGraph(ctx context.Context, doc *ir.Document, result *ValidationResult) {
+	// Only populate on successful validation
+	if !result.Success {
+		return
+	}
+
+	// Check if we have access to the knowledge graph
+	if o.SimilarityCache == nil || !o.SimilarityCache.HasGraph() {
+		return
+	}
+
+	graph := o.SimilarityCache.Graph()
+	if graph == nil {
+		return
+	}
+
+	// Use IRHash as unique identifier prefix to avoid duplicates
+	irHash := result.Metrics.IRHash
+
+	// Check for existing spec node with this IRHash
+	specNodeID := "spec-" + irHash
+	if existing := graph.GetNode(specNodeID); existing != nil {
+		// Already populated, skip
+		return
+	}
+
+	// Create spec node
+	specNode := knowledge.NewNode(knowledge.NodeSpec, doc.Spec.Name)
+	specNode.ID = specNodeID
+	specNode.Description = fmt.Sprintf("Specification for %s with state type %s", doc.Spec.Name, doc.Spec.State)
+
+	specContent := &knowledge.SpecContent{
+		State:  doc.Spec.State,
+		Inv:    doc.Spec.Inv.Raw(),
+		Goal:   doc.Spec.Goal.Raw(),
+		Step:   doc.Spec.Step.Raw(),
+		Metric: doc.Spec.Metric.Raw(),
+	}
+	if err := specNode.SetContent(specContent); err != nil {
+		// Non-fatal: log and continue
+		fmt.Printf("warning: failed to set spec content for knowledge graph: %v\n", err)
+		return
+	}
+
+	if err := graph.AddNode(specNode); err != nil {
+		fmt.Printf("warning: failed to add spec node to knowledge graph: %v\n", err)
+		return
+	}
+
+	// Create candidate node
+	candidateNodeID := "candidate-" + irHash
+	candidateNode := knowledge.NewNode(knowledge.NodeCandidate, doc.Candidate.Name)
+	candidateNode.ID = candidateNodeID
+	candidateNode.Description = fmt.Sprintf("Candidate transformation %s", doc.Candidate.Name)
+
+	candidateContent := &knowledge.CandidateContent{
+		Transform: doc.Candidate.Transform.Raw(),
+	}
+	if err := candidateNode.SetContent(candidateContent); err != nil {
+		fmt.Printf("warning: failed to set candidate content for knowledge graph: %v\n", err)
+		return
+	}
+
+	if err := graph.AddNode(candidateNode); err != nil {
+		fmt.Printf("warning: failed to add candidate node to knowledge graph: %v\n", err)
+		return
+	}
+
+	// Create proof node
+	proofNodeID := "proof-" + irHash
+	proofNode := knowledge.NewNode(knowledge.NodeProof, doc.Proof.Name)
+	proofNode.ID = proofNodeID
+	proofNode.Description = fmt.Sprintf("Proof %s (auto=%t)", doc.Proof.Name, doc.Proof.Auto)
+
+	// Extract tactics from proof configuration
+	var tactics []string
+	if doc.Proof.Auto {
+		tactics = []string{"decide", "native_decide", "omega", "simp", "rfl"}
+	} else {
+		tactics = []string{"custom"}
+	}
+
+	proofContent := &knowledge.ProofContent{
+		Tactics:    tactics,
+		Success:    result.Success,
+		DurationMs: result.Duration.Milliseconds(),
+		Metrics: map[string]interface{}{
+			"proof_steps":   result.Metrics.ProofSteps,
+			"complexity":    result.Metrics.Complexity,
+			"reuse_ratio":   result.Metrics.ReuseRatio,
+			"error_count":   result.Metrics.ErrorCount,
+			"warning_count": result.Metrics.WarningCount,
+		},
+	}
+	if err := proofNode.SetContent(proofContent); err != nil {
+		fmt.Printf("warning: failed to set proof content for knowledge graph: %v\n", err)
+		return
+	}
+
+	if err := graph.AddNode(proofNode); err != nil {
+		fmt.Printf("warning: failed to add proof node to knowledge graph: %v\n", err)
+		return
+	}
+
+	// Create edge: proof proves spec
+	provesEdge := knowledge.NewEdge(knowledge.EdgeProves, proofNodeID, specNodeID)
+	provesEdge.Weight = 1.0
+	provesEdge.Metadata["candidate_id"] = candidateNodeID
+	provesEdge.Metadata["duration_ms"] = result.Duration.Milliseconds()
+	provesEdge.Metadata["success"] = result.Success
+
+	if err := graph.AddEdge(provesEdge); err != nil {
+		fmt.Printf("warning: failed to add proves edge to knowledge graph: %v\n", err)
+		// Don't return - edge creation failure is acceptable
+	}
+
+	// Save the graph (non-fatal if fails)
+	if err := graph.Save(); err != nil {
+		fmt.Printf("warning: failed to save knowledge graph: %v\n", err)
+	}
 }

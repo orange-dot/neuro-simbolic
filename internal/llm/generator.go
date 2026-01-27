@@ -493,3 +493,101 @@ func FilterValidCandidates(candidates []GeneratedCandidate) []GeneratedCandidate
 	}
 	return valid
 }
+
+// GenerateWithHint generates candidate transformations using a similarity hint.
+// The hint provides context from similar successful proofs to guide generation.
+// If hint is nil, this method falls back to regular Generate().
+func (g *Generator) GenerateWithHint(ctx context.Context, spec *ir.Spec, currentTransform json.RawMessage, hint *SimilarityHint) ([]GeneratedCandidate, error) {
+	// If no hint provided, fall back to regular generation
+	if hint == nil {
+		return g.Generate(ctx, spec, currentTransform)
+	}
+
+	g.mu.Lock()
+	g.Stats.TotalRequests++
+	g.mu.Unlock()
+
+	start := time.Now()
+
+	// Build prompt context with hints from similar proof
+	promptCtx := &PromptContext{
+		SpecName:         spec.Name,
+		StateType:        spec.State,
+		Invariant:        string(spec.Inv.Raw()),
+		Goal:             string(spec.Goal.Raw()),
+		Step:             string(spec.Step.Raw()),
+		Metric:           string(spec.Metric.Raw()),
+		CurrentTransform: string(currentTransform),
+		Hints:            formatTacticsHint(hint),
+	}
+
+	// Try LLM generation
+	candidates, err := g.generateFromLLM(ctx, promptCtx)
+	if err != nil {
+		g.mu.Lock()
+		g.Stats.LLMFailures++
+		g.mu.Unlock()
+
+		// Fallback to rewrite engine
+		if g.Config.EnableFallback && g.RewriteEngine != nil {
+			g.mu.Lock()
+			g.Stats.FallbackUsed++
+			g.mu.Unlock()
+			return g.generateFromRewrite(currentTransform, start)
+		}
+		return nil, err
+	}
+
+	g.mu.Lock()
+	g.Stats.LLMSuccesses++
+	g.Stats.TotalCandidates += int64(len(candidates))
+	g.mu.Unlock()
+
+	return candidates, nil
+}
+
+// SimilarityHint provides information about a similar cached proof.
+// This mirrors cache.SimilarityHint to avoid import cycles.
+type SimilarityHint struct {
+	// OriginalKey is the cache key of the similar entry.
+	OriginalKey string
+
+	// Similarity is the similarity score (0.0 to 1.0).
+	Similarity float64
+
+	// ProofTactics are the tactics used in the similar proof.
+	ProofTactics []string
+
+	// Success indicates if the similar proof succeeded.
+	Success bool
+
+	// SpecName is the name of the similar spec.
+	SpecName string
+}
+
+// formatTacticsHint converts SimilarityHint into hint strings for LLM prompts.
+func formatTacticsHint(hint *SimilarityHint) []string {
+	if hint == nil || len(hint.ProofTactics) == 0 {
+		return nil
+	}
+
+	var hints []string
+
+	// Format the tactics hint
+	tacticsStr := strings.Join(hint.ProofTactics, ", ")
+	hints = append(hints, fmt.Sprintf("A similar proof was successful using tactics: %s", tacticsStr))
+
+	// Add similarity context if meaningful
+	if hint.Similarity >= 0.9 {
+		hints = append(hints, fmt.Sprintf("This is highly similar (%.0f%% match) to a proven specification", hint.Similarity*100))
+	} else if hint.Similarity >= 0.8 {
+		hints = append(hints, fmt.Sprintf("This is moderately similar (%.0f%% match) to a proven specification", hint.Similarity*100))
+	}
+
+	// Add spec name context if available
+	if hint.SpecName != "" {
+		hints = append(hints, fmt.Sprintf("The similar proof was for: %s", hint.SpecName))
+	}
+
+	return hints
+}

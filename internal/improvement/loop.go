@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/neurosymbolic/validator/internal/audit"
+	"github.com/neurosymbolic/validator/internal/cache"
 	"github.com/neurosymbolic/validator/internal/ir"
 	"github.com/neurosymbolic/validator/internal/knowledge"
 	"github.com/neurosymbolic/validator/internal/llm"
@@ -47,6 +48,9 @@ type Loop struct {
 
 	// KnowledgeGraph stores proof artifacts and relationships.
 	KnowledgeGraph *knowledge.GraphStore
+
+	// SimilarityCache for finding similar proofs with hints.
+	SimilarityCache *cache.SimilarityCache
 
 	// AuditTrail records all decisions.
 	AuditTrail *audit.Trail
@@ -184,6 +188,13 @@ func (l *Loop) SetAuditTrail(at *audit.Trail) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	l.AuditTrail = at
+}
+
+// SetSimilarityCache sets the similarity cache for hint-based generation.
+func (l *Loop) SetSimilarityCache(sc *cache.SimilarityCache) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.SimilarityCache = sc
 }
 
 // AddRuleSet adds a rewrite rule set.
@@ -427,13 +438,37 @@ func (l *Loop) generateFromLLM(ctx context.Context, base json.RawMessage) []json
 
 	l.mu.RLock()
 	spec := l.State.CurrentSpec
+	similarityCache := l.SimilarityCache
 	l.mu.RUnlock()
 
 	if spec == nil {
 		return nil
 	}
 
-	candidates, err := l.LLMGenerator.Generate(ctx, spec, base)
+	// Try to get a similarity hint for better LLM guidance
+	var hint *llm.SimilarityHint
+	if similarityCache != nil {
+		// Build IR JSON for similarity lookup
+		irJSON := buildIRJSONForSimilarity(spec, base)
+		if irJSON != nil {
+			_, cacheHint := similarityCache.GetWithSimilarity(irJSON)
+			if cacheHint != nil && cacheHint.Success {
+				hint = convertToLLMHint(cacheHint)
+				l.log("Found similar proof hint (%.0f%% match) with tactics: %v",
+					cacheHint.Similarity*100, cacheHint.ProofTactics)
+			}
+		}
+	}
+
+	// Generate candidates, using hint if available
+	var candidates []llm.GeneratedCandidate
+	var err error
+	if hint != nil {
+		candidates, err = l.LLMGenerator.GenerateWithHint(ctx, spec, base, hint)
+	} else {
+		candidates, err = l.LLMGenerator.Generate(ctx, spec, base)
+	}
+
 	if err != nil {
 		l.log("LLM generation error: %v", err)
 		return nil
@@ -448,6 +483,53 @@ func (l *Loop) generateFromLLM(ctx context.Context, base json.RawMessage) []json
 
 	l.log("LLM generated %d valid candidates", len(result))
 	return result
+}
+
+// buildIRJSONForSimilarity constructs IR JSON for similarity cache lookup.
+func buildIRJSONForSimilarity(spec *ir.Spec, transform json.RawMessage) []byte {
+	if spec == nil {
+		return nil
+	}
+
+	doc := struct {
+		Spec struct {
+			Name   string          `json:"name"`
+			State  string          `json:"state"`
+			Inv    json.RawMessage `json:"inv"`
+			Goal   json.RawMessage `json:"goal"`
+			Step   json.RawMessage `json:"step"`
+			Metric json.RawMessage `json:"metric"`
+		} `json:"spec"`
+		Transform json.RawMessage `json:"transform"`
+	}{}
+
+	doc.Spec.Name = spec.Name
+	doc.Spec.State = spec.State
+	doc.Spec.Inv = spec.Inv.Raw()
+	doc.Spec.Goal = spec.Goal.Raw()
+	doc.Spec.Step = spec.Step.Raw()
+	doc.Spec.Metric = spec.Metric.Raw()
+	doc.Transform = transform
+
+	data, err := json.Marshal(doc)
+	if err != nil {
+		return nil
+	}
+	return data
+}
+
+// convertToLLMHint converts a cache.SimilarityHint to llm.SimilarityHint.
+func convertToLLMHint(cacheHint *cache.SimilarityHint) *llm.SimilarityHint {
+	if cacheHint == nil {
+		return nil
+	}
+	return &llm.SimilarityHint{
+		OriginalKey:  cacheHint.OriginalKey,
+		Similarity:   cacheHint.Similarity,
+		ProofTactics: cacheHint.ProofTactics,
+		Success:      cacheHint.Success,
+		SpecName:     cacheHint.SpecName,
+	}
 }
 
 // generateFromRewrite generates candidates using the rewrite engine.

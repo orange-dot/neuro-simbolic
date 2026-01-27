@@ -188,3 +188,9 @@ func (sc *SimilarityCache) SetGraph(graph *knowledge.GraphStore) {
 func (sc *SimilarityCache) HasGraph() bool {
 	return sc.graph != nil
 }
+
+// Graph returns the underlying knowledge graph store.
+// Returns nil if no graph is configured.
+func (sc *SimilarityCache) Graph() *knowledge.GraphStore {
+	return sc.graph
+}
