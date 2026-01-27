@@ -1,78 +1,75 @@
-# Neuro-Simbolic
+# Neuro-Symbolic AI Framework
 
-Research repo for a mathematical, proof-driven approach to machine intelligence (neuro-symbolic by design, not by biological metaphor). The goal is to prioritize formal guarantees, verifiable improvements, and compositional reasoning over black-box heuristics.
+A proof-driven approach to machine intelligence where **every self-improvement must be formally verified**.
 
-This README is a living summary. The primary concept document is:
-- `docs/init/mathematical-machine-intelligence-framework.md`
-Additional docs:
-- `docs/architecture-brief.md`
-- `docs/implementation/README.md`
-- `docs/glossary.md`
-- `docs/implementation/mvp.md`
-- `docs/implementation/validation-runner.md`
+## What This Is
 
-## Language and terminology
+An AI framework that combines:
+- **Go** for the core engine (~90 source files)
+- **Lean 4** for mathematical proofs (~70 theorem files)
+- **LLM integration** for candidate generation
 
-- Documentation is maintained in English.
-- Preferred term: **neuro-symbolic** (hyphenated).
-- Use "Godel" (ASCII) instead of "Gödel" for consistency.
+The system only accepts changes to itself that come with machine-checkable proofs of correctness.
 
-## Vision (short)
+## Key Technical Components
 
-Build an AI framework grounded in formal mathematics and proof theory that can:
-- Represent knowledge as algebraic/compositional structures.
-- Improve itself only via provable transformations.
-- Generate synthetic test theorems as specifications, not just training data.
-- Deliver verifiable behavior in critical domains.
+| Component | Purpose |
+|-----------|---------|
+| **E-graph Engine** | Equality saturation for term optimization |
+| **CEGIS Synthesis** | Counterexample-guided program synthesis |
+| **Rewrite Engine** | Verified term transformations |
+| **Knowledge Graph** | Compositional knowledge representation |
+| **Lean 4 Bridge** | Exports to proof assistant for verification |
+| **Anti-hack Verification** | Dual validation to prevent reward hacking |
 
-## Core ideas
+## Architecture
 
-- Mathematical, not biological: no neuron/synapse metaphors required.
-- Proof-driven self-improvement (Godel/Darwin machine reinterpretation).
-- Synthetic data as formal test cases / theorems.
-- Compositionality via category theory and algebraic structures.
-- Guarantees over probabilistic behavior where possible.
+```
+internal/
+├── egraph/      # E-graph equality saturation
+├── synthesis/   # CEGIS loop implementation
+├── rewrite/     # Term rewriting rules & engine
+├── knowledge/   # Knowledge graph with query system
+├── lean/        # Lean 4 code generation & runner
+├── verify/      # Anti-hack dual validation
+├── evolution/   # Genetic operators for improvement
+├── category/    # Category theory abstractions (functors, transfer)
+├── llm/         # LLM candidate generation
+└── pipeline/    # Orchestration layer
 
-## Architecture sketch (conceptual)
+validation/      # Lean 4 proofs (lake project)
+```
 
-1. Synthetic data generator (formal specs and edge cases).
-2. Theorem prover / proof assistant layer (Lean/Coq/SMT or custom ATP).
-3. Knowledge graph / algebraic knowledge representation.
-4. Self-improving core that only accepts changes with proofs.
-5. Application layer for domains like robotics, software synthesis, and general reasoning.
+## Quick Start
 
-## Domains of interest
+```bash
+# Run all tests
+go test ./...
 
-- Robotics control with provable safety.
-- Software synthesis with correctness proofs.
-- General AI / AGI with bounded risk and formal alignment constraints.
+# Validate Lean proofs
+cd validation && lake build
+```
 
-## Non-commercial + AGPL stance
+## Technical Highlights
 
-The intended direction is non-commercial, open research aligned with the GNU Affero General Public License (AGPL-3.0). See `LICENSE` for details.
+**E-graph saturation** with union-find for efficient equivalence class management.
 
-## Repo structure
+**CEGIS loop** that iteratively refines candidates against counterexamples until a provably correct solution is found.
 
-- `docs/init/` - early conceptual documents and working notes
-- `docs/architecture-brief.md` - architectural framing and system boundaries
-- `docs/implementation/` - implementation documentation structure
-- `CONTRIBUTING.md` - contribution guidelines
-- `validation/` - Lean 4 `lake` project for the validation prototype
-- `scripts/validate.ps1` - tiny validation + artifact bundling script
-- `scripts/translate-ir.ps1` - IR → Lean translation stub
+**Category-theoretic transfer** for moving proofs between equivalent domains.
 
-## Roadmap (draft)
+**Tamper-resistant audit trail** with cryptographic hashing for improvement history.
 
-- Define precise terminology and invariants.
-- Map to closest existing research and gaps.
-- Choose a first domain for a concrete proof-of-concept.
-- Draft a formal paper or technical whitepaper.
+## Project Status
 
-## Contributing
+Active research implementation. Core components are functional with tests. The Lean 4 validation layer successfully verifies generated proofs for arithmetic operations.
 
-Contributions are welcome, especially:
-- Formal methods / proof engineering expertise
-- Neuro-symbolic reasoning research
-- Knowledge representation and category theory
+## Documentation
 
-If you want to contribute, open an issue with a short proposal or send a summary of your idea.
+- `docs/init/mathematical-machine-intelligence-framework.md` - foundational concepts
+- `docs/architecture-brief.md` - system design
+- `docs/implementation/` - implementation details
+
+## License
+
+AGPL-3.0 - Open research, non-commercial focus.
