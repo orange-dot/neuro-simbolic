@@ -1,0 +1,40 @@
+{
+  "name": "substitution",
+  "description": "Test substituting bindings into templates",
+  "tests": [
+    {
+      "name": "simple_substitution",
+      "template": "$x",
+      "bindings": {"x": {"nat": 42}},
+      "expected": {"nat": 42}
+    },
+    {
+      "name": "nested_substitution",
+      "template": {"pred": "$x"},
+      "bindings": {"x": {"var": "s"}},
+      "expected": {"pred": {"var": "s"}}
+    },
+    {
+      "name": "multiple_substitutions",
+      "template": {"add": ["$x", "$y"]},
+      "bindings": {"x": {"nat": 1}, "y": {"nat": 2}},
+      "expected": {"add": [{"nat": 1}, {"nat": 2}]}
+    },
+    {
+      "name": "same_var_twice",
+      "template": {"add": ["$x", "$x"]},
+      "bindings": {"x": {"var": "n"}},
+      "expected": {"add": [{"var": "n"}, {"var": "n"}]}
+    },
+    {
+      "name": "deeply_nested",
+      "template": {"mul": [{"add": ["$a", "$b"]}, "$c"]},
+      "bindings": {
+        "a": {"var": "x"},
+        "b": {"nat": 1},
+        "c": {"nat": 2}
+      },
+      "expected": {"mul": [{"add": [{"var": "x"}, {"nat": 1}]}, {"nat": 2}]}
+    }
+  ]
+}

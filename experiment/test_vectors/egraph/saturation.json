@@ -1,0 +1,33 @@
+{
+  "name": "egraph_saturation",
+  "description": "Test equality saturation with rewrite rules",
+  "tests": [
+    {
+      "name": "add_zero_identity",
+      "description": "x + 0 should simplify to x",
+      "input": {"add": [{"var": "x"}, {"nat": 0}]},
+      "rules": [
+        {
+          "name": "add_zero",
+          "lhs": {"add": ["$x", {"nat": 0}]},
+          "rhs": "$x"
+        }
+      ],
+      "expected_contains": {"var": "x"},
+      "expected_best_cost_le": 1.0
+    },
+    {
+      "name": "add_commutative",
+      "description": "1 + 2 and 2 + 1 should be equivalent after saturation",
+      "input": {"add": [{"nat": 1}, {"nat": 2}]},
+      "rules": [
+        {
+          "name": "add_comm",
+          "lhs": {"add": ["$x", "$y"]},
+          "rhs": {"add": ["$y", "$x"]}
+        }
+      ],
+      "equivalent_to": {"add": [{"nat": 2}, {"nat": 1}]}
+    }
+  ]
+}

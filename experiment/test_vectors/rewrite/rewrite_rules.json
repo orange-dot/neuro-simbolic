@@ -1,0 +1,90 @@
+{
+  "name": "rewrite_rules",
+  "description": "Test applying rewrite rules to expressions",
+  "tests": [
+    {
+      "name": "add_zero_right",
+      "description": "x + 0 -> x",
+      "rule": {
+        "name": "add_zero_right",
+        "lhs": {"add": ["$x", {"nat": 0}]},
+        "rhs": "$x"
+      },
+      "input": {"add": [{"var": "s"}, {"nat": 0}]},
+      "expected": {"var": "s"},
+      "should_apply": true
+    },
+    {
+      "name": "add_zero_left",
+      "description": "0 + x -> x",
+      "rule": {
+        "name": "add_zero_left",
+        "lhs": {"add": [{"nat": 0}, "$x"]},
+        "rhs": "$x"
+      },
+      "input": {"add": [{"nat": 0}, {"var": "s"}]},
+      "expected": {"var": "s"},
+      "should_apply": true
+    },
+    {
+      "name": "mul_one_right",
+      "description": "x * 1 -> x",
+      "rule": {
+        "name": "mul_one_right",
+        "lhs": {"mul": ["$x", {"nat": 1}]},
+        "rhs": "$x"
+      },
+      "input": {"mul": [{"var": "n"}, {"nat": 1}]},
+      "expected": {"var": "n"},
+      "should_apply": true
+    },
+    {
+      "name": "mul_zero",
+      "description": "x * 0 -> 0",
+      "rule": {
+        "name": "mul_zero",
+        "lhs": {"mul": ["$x", {"nat": 0}]},
+        "rhs": {"nat": 0}
+      },
+      "input": {"mul": [{"add": [{"var": "a"}, {"var": "b"}]}, {"nat": 0}]},
+      "expected": {"nat": 0},
+      "should_apply": true
+    },
+    {
+      "name": "nested_rewrite",
+      "description": "(s + 0) * 2 -> s * 2",
+      "rule": {
+        "name": "add_zero_right",
+        "lhs": {"add": ["$x", {"nat": 0}]},
+        "rhs": "$x"
+      },
+      "input": {"mul": [{"add": [{"var": "s"}, {"nat": 0}]}, {"nat": 2}]},
+      "expected": {"mul": [{"var": "s"}, {"nat": 2}]},
+      "should_apply": true
+    },
+    {
+      "name": "no_match",
+      "description": "Rule doesn't apply when pattern doesn't match",
+      "rule": {
+        "name": "add_zero_right",
+        "lhs": {"add": ["$x", {"nat": 0}]},
+        "rhs": "$x"
+      },
+      "input": {"add": [{"var": "s"}, {"nat": 1}]},
+      "expected": {"add": [{"var": "s"}, {"nat": 1}]},
+      "should_apply": false
+    },
+    {
+      "name": "pred_to_sub",
+      "description": "pred(x) -> x - 1",
+      "rule": {
+        "name": "pred_to_sub",
+        "lhs": {"pred": "$x"},
+        "rhs": {"sub": ["$x", {"nat": 1}]}
+      },
+      "input": {"pred": {"var": "s"}},
+      "expected": {"sub": [{"var": "s"}, {"nat": 1}]},
+      "should_apply": true
+    }
+  ]
+}

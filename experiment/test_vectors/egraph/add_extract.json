@@ -1,0 +1,36 @@
+{
+  "name": "egraph_add_extract",
+  "description": "Test adding expressions to e-graph and extracting them back",
+  "tests": [
+    {
+      "name": "simple_pred",
+      "input": {"pred": {"var": "s"}},
+      "expected": {"pred": {"var": "s"}}
+    },
+    {
+      "name": "simple_var",
+      "input": {"var": "x"},
+      "expected": {"var": "x"}
+    },
+    {
+      "name": "simple_nat",
+      "input": {"nat": 42},
+      "expected": {"nat": 42}
+    },
+    {
+      "name": "simple_bool",
+      "input": {"bool": true},
+      "expected": {"bool": true}
+    },
+    {
+      "name": "binary_add",
+      "input": {"add": [{"var": "x"}, {"var": "y"}]},
+      "expected": {"add": [{"var": "x"}, {"var": "y"}]}
+    },
+    {
+      "name": "nested_expr",
+      "input": {"mul": [{"add": [{"var": "x"}, {"nat": 1}]}, {"nat": 2}]},
+      "expected": {"mul": [{"add": [{"var": "x"}, {"nat": 1}]}, {"nat": 2}]}
+    }
+  ]
+}

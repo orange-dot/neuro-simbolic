@@ -1,0 +1,101 @@
+{
+  "name": "ir_parse_validate",
+  "description": "Test parsing and validating IR expressions",
+  "expression_types": [
+    {
+      "name": "var",
+      "examples": [
+        {"input": {"var": "x"}, "type": "var", "value": "x"},
+        {"input": {"var": "state"}, "type": "var", "value": "state"}
+      ]
+    },
+    {
+      "name": "nat",
+      "examples": [
+        {"input": {"nat": 0}, "type": "nat", "value": 0},
+        {"input": {"nat": 42}, "type": "nat", "value": 42},
+        {"input": {"nat": 100}, "type": "nat", "value": 100}
+      ]
+    },
+    {
+      "name": "bool",
+      "examples": [
+        {"input": {"bool": true}, "type": "bool", "value": true},
+        {"input": {"bool": false}, "type": "bool", "value": false}
+      ]
+    },
+    {
+      "name": "binary_ops",
+      "examples": [
+        {"input": {"add": [{"nat": 1}, {"nat": 2}]}, "type": "add"},
+        {"input": {"sub": [{"var": "x"}, {"nat": 1}]}, "type": "sub"},
+        {"input": {"mul": [{"nat": 3}, {"nat": 4}]}, "type": "mul"},
+        {"input": {"div": [{"nat": 10}, {"nat": 2}]}, "type": "div"},
+        {"input": {"eq": [{"var": "x"}, {"nat": 0}]}, "type": "eq"},
+        {"input": {"lt": [{"var": "x"}, {"nat": 100}]}, "type": "lt"},
+        {"input": {"le": [{"var": "x"}, {"nat": 100}]}, "type": "le"}
+      ]
+    },
+    {
+      "name": "unary_ops",
+      "examples": [
+        {"input": {"pred": {"var": "x"}}, "type": "pred"},
+        {"input": {"succ": {"var": "x"}}, "type": "succ"},
+        {"input": {"not": {"bool": true}}, "type": "not"}
+      ]
+    },
+    {
+      "name": "temporal_ops",
+      "examples": [
+        {"input": {"eventually": {"eq": [{"var": "x"}, {"nat": 0}]}}, "type": "eventually"},
+        {"input": {"always": {"le": [{"var": "x"}, {"nat": 100}]}}, "type": "always"}
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "name": "valid_simple_spec",
+      "valid": true,
+      "document": {
+        "spec": {
+          "name": "countdown",
+          "state": "n",
+          "inv": {"always": {"le": [{"var": "n"}, {"nat": 100}]}},
+          "goal": {"eventually": {"eq": [{"var": "n"}, {"nat": 0}]}},
+          "step": {"pred": {"var": "n"}},
+          "metric": {"var": "n"}
+        },
+        "candidate": {
+          "name": "decrement",
+          "transform": {"pred": {"var": "n"}}
+        },
+        "proof": {
+          "name": "auto",
+          "auto": true
+        }
+      }
+    },
+    {
+      "name": "invalid_missing_spec_name",
+      "valid": false,
+      "document": {
+        "spec": {
+          "state": "n",
+          "inv": {"bool": true},
+          "goal": {"bool": true},
+          "step": {"var": "n"},
+          "metric": {"var": "n"}
+        },
+        "candidate": {
+          "name": "test",
+          "transform": {"var": "n"}
+        },
+        "proof": {
+          "name": "auto",
+          "auto": true
+        }
+      },
+      "error": "spec.name is required"
+    }
+  ]
+}

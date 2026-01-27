@@ -1,0 +1,66 @@
+{
+  "name": "pattern_matching",
+  "description": "Test pattern matching with wildcards",
+  "tests": [
+    {
+      "name": "exact_match_nat",
+      "pattern": {"nat": 42},
+      "expr": {"nat": 42},
+      "should_match": true,
+      "bindings": {}
+    },
+    {
+      "name": "wildcard_any",
+      "pattern": "$x",
+      "expr": {"var": "s"},
+      "should_match": true,
+      "bindings": {"x": {"var": "s"}}
+    },
+    {
+      "name": "wildcard_nat",
+      "pattern": "$x",
+      "expr": {"nat": 42},
+      "should_match": true,
+      "bindings": {"x": {"nat": 42}}
+    },
+    {
+      "name": "structured_pattern",
+      "pattern": {"add": ["$x", {"nat": 0}]},
+      "expr": {"add": [{"var": "s"}, {"nat": 0}]},
+      "should_match": true,
+      "bindings": {"x": {"var": "s"}}
+    },
+    {
+      "name": "nested_wildcards",
+      "pattern": {"add": ["$x", "$y"]},
+      "expr": {"add": [{"nat": 1}, {"nat": 2}]},
+      "should_match": true,
+      "bindings": {"x": {"nat": 1}, "y": {"nat": 2}}
+    },
+    {
+      "name": "no_match_different_op",
+      "pattern": {"add": ["$x", "$y"]},
+      "expr": {"mul": [{"nat": 1}, {"nat": 2}]},
+      "should_match": false
+    },
+    {
+      "name": "no_match_different_value",
+      "pattern": {"add": ["$x", {"nat": 0}]},
+      "expr": {"add": [{"var": "s"}, {"nat": 1}]},
+      "should_match": false
+    },
+    {
+      "name": "consistent_binding_success",
+      "pattern": {"add": ["$x", "$x"]},
+      "expr": {"add": [{"nat": 1}, {"nat": 1}]},
+      "should_match": true,
+      "bindings": {"x": {"nat": 1}}
+    },
+    {
+      "name": "consistent_binding_fail",
+      "pattern": {"add": ["$x", "$x"]},
+      "expr": {"add": [{"nat": 1}, {"nat": 2}]},
+      "should_match": false
+    }
+  ]
+}

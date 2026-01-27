@@ -1,0 +1,25 @@
+{
+  "name": "egraph_merge",
+  "description": "Test merging equivalence classes in e-graph",
+  "tests": [
+    {
+      "name": "merge_different_nats",
+      "description": "Merging two different nat nodes should reduce class count",
+      "add": [
+        {"nat": 1},
+        {"nat": 2}
+      ],
+      "merge": [0, 1],
+      "expected_class_reduction": 1
+    },
+    {
+      "name": "merge_same_class",
+      "description": "Merging a class with itself should be no-op",
+      "add": [
+        {"var": "x"}
+      ],
+      "merge": [0, 0],
+      "expected_class_reduction": 0
+    }
+  ]
+}
