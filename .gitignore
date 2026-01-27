@@ -36,13 +36,20 @@ experiment/rust/Cargo.lock
 *.a
 *.lib
 
-# Shared libraries (covered above but explicit for C)
-# *.so *.dll *.dylib
-
 # Executables (C)
 experiment/c/bin/
 experiment/c/build/
 experiment/c/*.out
+
+# Precompiled headers
+*.gch
+*.pch
+
+# Debug files
+*.dSYM/
+*.su
+*.idb
+*.pdb
 
 # Precompiled headers
 *.gch
