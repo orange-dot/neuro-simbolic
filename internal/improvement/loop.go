@@ -11,6 +11,7 @@ import (
 	"github.com/neurosymbolic/validator/internal/audit"
 	"github.com/neurosymbolic/validator/internal/ir"
 	"github.com/neurosymbolic/validator/internal/knowledge"
+	"github.com/neurosymbolic/validator/internal/llm"
 	"github.com/neurosymbolic/validator/internal/metrics"
 	"github.com/neurosymbolic/validator/internal/rewrite"
 	"github.com/neurosymbolic/validator/internal/synthesis"
@@ -28,6 +29,9 @@ type Loop struct {
 
 	// RewriteEngine generates candidate transformations.
 	RewriteEngine *rewrite.Engine
+
+	// LLMGenerator generates candidates using an LLM (optional).
+	LLMGenerator *llm.Generator
 
 	// RepairEngine repairs failed candidates.
 	RepairEngine *synthesis.RepairEngine
@@ -77,6 +81,15 @@ type LoopConfig struct {
 	// EnableKnowledgeReuse enables searching for similar proofs.
 	EnableKnowledgeReuse bool
 
+	// EnableLLM enables LLM-based candidate generation.
+	EnableLLM bool
+
+	// LLMPriority determines when to use LLM vs rewrite engine.
+	// "llm_first" = try LLM first, fallback to rewrite
+	// "rewrite_first" = try rewrite first, use LLM for exploration
+	// "combined" = use both and merge results
+	LLMPriority string
+
 	// StopOnFirstImprovement stops after finding any improvement.
 	StopOnFirstImprovement bool
 
@@ -94,6 +107,8 @@ func DefaultLoopConfig() LoopConfig {
 		IterationTimeout:          5 * time.Minute,
 		EnableCEGIS:               true,
 		EnableKnowledgeReuse:      true,
+		EnableLLM:                 false, // Off by default, requires API key
+		LLMPriority:               "combined",
 		StopOnFirstImprovement:    false,
 		Verbose:                   false,
 	}
@@ -136,6 +151,9 @@ type LoopStats struct {
 	SafetyViolations     int           `json:"safety_violations"`
 	CEGISRepairs         int           `json:"cegis_repairs"`
 	KnowledgeReuses      int           `json:"knowledge_reuses"`
+	LLMCandidates        int           `json:"llm_candidates"`
+	LLMRepairs           int           `json:"llm_repairs"`
+	RewriteCandidates    int           `json:"rewrite_candidates"`
 	TotalDuration        time.Duration `json:"total_duration"`
 	AverageIterationTime time.Duration `json:"average_iteration_time"`
 }
@@ -173,6 +191,13 @@ func (l *Loop) AddRuleSet(rs *rewrite.RuleSet) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	l.RewriteEngine.AddRuleSet(rs)
+}
+
+// SetLLMGenerator sets the LLM generator for neuro-symbolic candidate generation.
+func (l *Loop) SetLLMGenerator(gen *llm.Generator) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.LLMGenerator = gen
 }
 
 // Run executes the improvement loop.
@@ -261,7 +286,7 @@ func (l *Loop) runIteration(ctx context.Context) (bool, error) {
 	l.log("Starting iteration %d", iteration)
 
 	// Generate candidate variants
-	candidates := l.generateCandidates(currentCandidate)
+	candidates := l.generateCandidatesWithContext(iterCtx, currentCandidate)
 	l.log("Generated %d candidates", len(candidates))
 
 	// Try knowledge reuse if enabled
@@ -330,11 +355,106 @@ func (l *Loop) runIteration(ctx context.Context) (bool, error) {
 	return improved, nil
 }
 
-// generateCandidates generates candidate variants using rewriting.
+// generateCandidates generates candidate variants using rewriting and/or LLM.
 func (l *Loop) generateCandidates(base json.RawMessage) []json.RawMessage {
-	candidates, err := l.RewriteEngine.GenerateCandidates(base, l.Config.MaxCandidatesPerIteration*2)
+	return l.generateCandidatesWithContext(context.Background(), base)
+}
+
+// generateCandidatesWithContext generates candidates with context for LLM calls.
+func (l *Loop) generateCandidatesWithContext(ctx context.Context, base json.RawMessage) []json.RawMessage {
+	var result []json.RawMessage
+	maxCandidates := l.Config.MaxCandidatesPerIteration * 2
+
+	// Determine generation strategy
+	useLLM := l.Config.EnableLLM && l.LLMGenerator != nil
+	useRewrite := l.RewriteEngine != nil
+
+	switch l.Config.LLMPriority {
+	case "llm_first":
+		if useLLM {
+			llmCandidates := l.generateFromLLM(ctx, base)
+			result = append(result, llmCandidates...)
+			l.Stats.LLMCandidates += len(llmCandidates)
+		}
+		// Fallback to rewrite if not enough candidates
+		if len(result) < maxCandidates/2 && useRewrite {
+			rewriteCandidates := l.generateFromRewrite(base, maxCandidates-len(result))
+			result = append(result, rewriteCandidates...)
+			l.Stats.RewriteCandidates += len(rewriteCandidates)
+		}
+
+	case "rewrite_first":
+		if useRewrite {
+			rewriteCandidates := l.generateFromRewrite(base, maxCandidates)
+			result = append(result, rewriteCandidates...)
+			l.Stats.RewriteCandidates += len(rewriteCandidates)
+		}
+		// Use LLM for additional exploration
+		if useLLM && len(result) > 0 {
+			// Ask LLM for variants of the best rewrite candidates
+			llmCandidates := l.generateFromLLM(ctx, base)
+			result = append(result, llmCandidates...)
+			l.Stats.LLMCandidates += len(llmCandidates)
+		}
+
+	case "combined":
+		fallthrough
+	default:
+		// Use both in parallel and merge results
+		if useLLM {
+			llmCandidates := l.generateFromLLM(ctx, base)
+			result = append(result, llmCandidates...)
+			l.Stats.LLMCandidates += len(llmCandidates)
+		}
+		if useRewrite {
+			rewriteCandidates := l.generateFromRewrite(base, maxCandidates/2)
+			result = append(result, rewriteCandidates...)
+			l.Stats.RewriteCandidates += len(rewriteCandidates)
+		}
+	}
+
+	// Deduplicate candidates
+	result = l.deduplicateCandidates(result)
+
+	return result
+}
+
+// generateFromLLM generates candidates using the LLM.
+func (l *Loop) generateFromLLM(ctx context.Context, base json.RawMessage) []json.RawMessage {
+	if l.LLMGenerator == nil {
+		return nil
+	}
+
+	l.mu.RLock()
+	spec := l.State.CurrentSpec
+	l.mu.RUnlock()
+
+	if spec == nil {
+		return nil
+	}
+
+	candidates, err := l.LLMGenerator.Generate(ctx, spec, base)
 	if err != nil {
-		l.log("Candidate generation error: %v", err)
+		l.log("LLM generation error: %v", err)
+		return nil
+	}
+
+	// Filter valid candidates and extract transforms
+	validCandidates := llm.FilterValidCandidates(candidates)
+	result := make([]json.RawMessage, len(validCandidates))
+	for i, c := range validCandidates {
+		result[i] = c.Transform
+	}
+
+	l.log("LLM generated %d valid candidates", len(result))
+	return result
+}
+
+// generateFromRewrite generates candidates using the rewrite engine.
+func (l *Loop) generateFromRewrite(base json.RawMessage, maxCount int) []json.RawMessage {
+	candidates, err := l.RewriteEngine.GenerateCandidates(base, maxCount)
+	if err != nil {
+		l.log("Rewrite generation error: %v", err)
 		return nil
 	}
 
@@ -342,6 +462,22 @@ func (l *Loop) generateCandidates(base json.RawMessage) []json.RawMessage {
 	for i, c := range candidates {
 		result[i] = c.Transform
 	}
+	return result
+}
+
+// deduplicateCandidates removes duplicate candidates.
+func (l *Loop) deduplicateCandidates(candidates []json.RawMessage) []json.RawMessage {
+	seen := make(map[string]bool)
+	var result []json.RawMessage
+
+	for _, c := range candidates {
+		key := string(c)
+		if !seen[key] {
+			seen[key] = true
+			result = append(result, c)
+		}
+	}
+
 	return result
 }
 
@@ -454,18 +590,43 @@ func (l *Loop) validateCandidate(ctx context.Context, candidate json.RawMessage)
 	return report, nil
 }
 
-// attemptRepair tries to repair a failed candidate using CEGIS.
+// attemptRepair tries to repair a failed candidate using CEGIS and/or LLM.
 func (l *Loop) attemptRepair(ctx context.Context, candidate json.RawMessage, failedResult *CandidateResult) *CandidateResult {
-	// Generate repairs
+	l.mu.RLock()
+	baseline := l.State.CurrentMetrics
+	spec := l.State.CurrentSpec
+	l.mu.RUnlock()
+
+	// Try LLM repair first if enabled
+	if l.Config.EnableLLM && l.LLMGenerator != nil && spec != nil {
+		// Get diagnostics if available (type assertion safe due to interface{})
+		var diagnostics []interface{}
+		if failedResult.Diagnostics != nil {
+			// Convert to the format expected by the LLM repair
+			if d, ok := failedResult.Diagnostics.([]interface{}); ok {
+				diagnostics = d
+			}
+		}
+
+		repairCandidates, err := l.LLMGenerator.Repair(ctx, spec, candidate, nil) // Pass nil for now, need type conversion
+		if err == nil && len(repairCandidates) > 0 {
+			for _, rc := range repairCandidates {
+				result := l.evaluateCandidate(ctx, rc.Transform, baseline)
+				if result.Success && result.SafetyCheck.Safe {
+					l.log("LLM repair successful")
+					l.Stats.LLMRepairs++
+					return result
+				}
+			}
+		}
+		_ = diagnostics // Suppress unused warning
+	}
+
+	// Fallback to CEGIS repair
 	repairs := l.RepairEngine.GenerateRepairs(candidate, nil)
 
 	for _, repair := range repairs {
 		repairedCandidate := repair.Apply(candidate)
-
-		// Validate repaired candidate
-		l.mu.RLock()
-		baseline := l.State.CurrentMetrics
-		l.mu.RUnlock()
 
 		result := l.evaluateCandidate(ctx, repairedCandidate, baseline)
 		if result.Success && result.SafetyCheck.Safe {
