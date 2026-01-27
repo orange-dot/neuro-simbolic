@@ -1,0 +1,163 @@
+{
+  "name": "fitness_evaluator",
+  "description": "Test fitness evaluation",
+  "tests": [
+    {
+      "name": "new_evaluator",
+      "description": "Create fitness evaluator",
+      "spec_count": 5,
+      "expected": {
+        "novelty_weight": 0.2,
+        "min_difficulty": 10,
+        "timeout_minutes": 10,
+        "spec_count": 5
+      }
+    },
+    {
+      "name": "variant_config_from_genome",
+      "description": "Build variant config from genome",
+      "loop_genome": {
+        "max_iterations": 15,
+        "max_candidates_per_iter": 10,
+        "improvement_threshold": 0.1,
+        "enable_cegis": true,
+        "enable_knowledge_reuse": true,
+        "enable_llm": false,
+        "timeout_seconds": 300
+      },
+      "expected": {
+        "max_iterations": 15,
+        "max_candidates_per_iter": 10,
+        "improvement_threshold": 0.1,
+        "enable_cegis": true,
+        "timeout_seconds": 300
+      }
+    },
+    {
+      "name": "is_novel_capability_new_spec",
+      "description": "Novel if spec not proven by parents",
+      "certificate": {
+        "spec_hash": "abc123",
+        "success": true,
+        "complexity": 20
+      },
+      "parent_certificates": [
+        {"spec_hash": "def456", "success": true}
+      ],
+      "min_difficulty": 10,
+      "expected": true
+    },
+    {
+      "name": "is_novel_capability_parent_proved",
+      "description": "Not novel if parent proved same spec",
+      "certificate": {
+        "spec_hash": "abc123",
+        "success": true,
+        "complexity": 20
+      },
+      "parent_certificates": [
+        {"spec_hash": "abc123", "success": true}
+      ],
+      "min_difficulty": 10,
+      "expected": false
+    },
+    {
+      "name": "is_novel_capability_too_trivial",
+      "description": "Not novel if below difficulty threshold",
+      "certificate": {
+        "spec_hash": "abc123",
+        "success": true,
+        "complexity": 5
+      },
+      "parent_certificates": [],
+      "min_difficulty": 10,
+      "expected": false
+    },
+    {
+      "name": "is_novel_capability_failed",
+      "description": "Not novel if proof failed",
+      "certificate": {
+        "spec_hash": "abc123",
+        "success": false,
+        "complexity": 50
+      },
+      "parent_certificates": [],
+      "min_difficulty": 10,
+      "expected": false
+    },
+    {
+      "name": "compute_fitness_all_success",
+      "description": "Fitness computation with all successes",
+      "certificates": [
+        {"success": true, "complexity": 20, "proof_steps": 10, "duration_ms": 100},
+        {"success": true, "complexity": 30, "proof_steps": 15, "duration_ms": 150}
+      ],
+      "expected": {
+        "proof_success_rate": 1.0,
+        "success_proofs_count": 2,
+        "avg_proof_complexity": 25.0
+      }
+    },
+    {
+      "name": "compute_fitness_partial",
+      "description": "Fitness computation with partial success",
+      "certificates": [
+        {"success": true, "complexity": 20},
+        {"success": false, "complexity": 0},
+        {"success": true, "complexity": 40}
+      ],
+      "expected": {
+        "proof_success_rate": 0.667,
+        "success_proofs_count": 2,
+        "avg_proof_complexity": 30.0
+      }
+    },
+    {
+      "name": "compute_fitness_none",
+      "description": "Fitness computation with no successes",
+      "certificates": [
+        {"success": false},
+        {"success": false}
+      ],
+      "expected": {
+        "proof_success_rate": 0.0,
+        "success_proofs_count": 0,
+        "avg_proof_complexity": 0.0
+      }
+    },
+    {
+      "name": "novelty_score_computation",
+      "description": "Novelty score from capability proofs",
+      "capability_proofs": [
+        {"is_novel": true},
+        {"is_novel": true},
+        {"is_novel": false},
+        {"is_novel": false}
+      ],
+      "expected": {
+        "novelty_score": 0.5
+      }
+    },
+    {
+      "name": "register_parent_certificates",
+      "description": "Parent certificates are stored",
+      "variant_id": "v1",
+      "certificates": [
+        {"spec_hash": "a", "success": true},
+        {"spec_hash": "b", "success": false}
+      ],
+      "expected": {
+        "stored_count": 2
+      }
+    },
+    {
+      "name": "evaluation_timeout",
+      "description": "Evaluation respects timeout",
+      "timeout_ms": 100,
+      "specs_count": 10,
+      "expected": {
+        "partial_results": true
+      }
+    }
+  ]
+}

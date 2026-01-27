@@ -27,7 +27,6 @@ theorem step_metric_nonincreasing :
   metricNonincreasing ArithmeticSpec StepTowardGoal := by
   intro s hs
   simp [ArithmeticSpec, StepTowardGoal, distanceToGoal, stepTowardGoal]
-  exact pred_le s
 
 -- Proof: metric strictly decreases unless already at the goal
 
@@ -46,5 +45,5 @@ theorem step_metric_decreases_unless_goal :
 -- Proof: goal reached from a specific initial state (1)
 
 theorem step_reaches_goal_from_one :
-  ArithmeticSpec.goal (StepTowardGoal.transform 1) := by
+  ArithmeticSpec.goal (StepTowardGoal.transform (1 : Nat)) := by
   simp [ArithmeticSpec, StepTowardGoal, stepTowardGoal]

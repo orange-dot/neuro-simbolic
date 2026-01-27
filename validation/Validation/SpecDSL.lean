@@ -54,7 +54,7 @@ def always (S : Spec) (φ : S.State -> Prop) (tr : Trace S) : Prop :=
   ∀ n, φ (tr n)
 
 -- Until: φ holds until ψ becomes true
-def until (S : Spec) (φ ψ : S.State -> Prop) (tr : Trace S) : Prop :=
+def untilProp (S : Spec) (φ ψ : S.State -> Prop) (tr : Trace S) : Prop :=
   ∃ n, ψ (tr n) ∧ ∀ m, m < n -> φ (tr m)
 
 -- Eventually always (stability)
@@ -142,6 +142,11 @@ def withComplexity (c : ComplexityClass) (P : Prop) : Prop := P
 Additional verification conditions for robust specifications.
 -/
 
+-- Helper for iterated application
+def iterateN {α : Type} (f : α -> α) : Nat -> α -> α
+  | 0, x => x
+  | n + 1, x => iterateN f n (f x)
+
 -- The candidate is deterministic (always produces the same output)
 def isDeterministic (S : Spec) (c : Candidate S) : Prop :=
   True  -- By construction in our setting
@@ -149,9 +154,4 @@ def isDeterministic (S : Spec) (c : Candidate S) : Prop :=
 -- No infinite loops in bounded metric spaces
 def terminates (S : Spec) (c : Candidate S) (bound : Nat) : Prop :=
   ∀ s, S.inv s -> S.metric s ≤ bound ->
-    ∃ n, n ≤ bound ∧ S.goal (Nat.iterate c.transform n s)
-
--- Helper for iterated application
-def Nat.iterate {α : Type} (f : α -> α) : Nat -> α -> α
-  | 0, x => x
-  | n + 1, x => Nat.iterate f n (f x)
+    ∃ n, n ≤ bound ∧ S.goal (iterateN c.transform n s)

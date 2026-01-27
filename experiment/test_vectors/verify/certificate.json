@@ -1,0 +1,149 @@
+{
+  "name": "proof_certificate",
+  "description": "Test proof certificate operations",
+  "tests": [
+    {
+      "name": "new_certificate",
+      "description": "Create a new proof certificate",
+      "spec_json": "{\"name\":\"test_spec\"}",
+      "candidate_json": "{\"add\":[{\"nat\":1},{\"nat\":2}]}",
+      "proof_artifact": "theorem test : 1 + 2 = 3 := rfl",
+      "expected": {
+        "has_spec_hash": true,
+        "has_candidate_hash": true,
+        "has_proof_hash": true,
+        "hash_length": 64
+      }
+    },
+    {
+      "name": "verify_certificate_valid",
+      "description": "Verify certificate matches inputs",
+      "spec_json": "{\"name\":\"test_spec\"}",
+      "candidate_json": "{\"add\":[{\"nat\":1},{\"nat\":2}]}",
+      "expected": {
+        "verify_result": true
+      }
+    },
+    {
+      "name": "verify_certificate_invalid_spec",
+      "description": "Verify fails with different spec",
+      "original_spec": "{\"name\":\"test_spec\"}",
+      "verify_spec": "{\"name\":\"different_spec\"}",
+      "candidate_json": "{\"add\":[{\"nat\":1},{\"nat\":2}]}",
+      "expected": {
+        "verify_result": false
+      }
+    },
+    {
+      "name": "verify_certificate_invalid_candidate",
+      "description": "Verify fails with different candidate",
+      "spec_json": "{\"name\":\"test_spec\"}",
+      "original_candidate": "{\"add\":[{\"nat\":1},{\"nat\":2}]}",
+      "verify_candidate": "{\"add\":[{\"nat\":1},{\"nat\":3}]}",
+      "expected": {
+        "verify_result": false
+      }
+    },
+    {
+      "name": "certificate_hash",
+      "description": "Certificate should have unique hash",
+      "spec_json": "{\"name\":\"test\"}",
+      "candidate_json": "{}",
+      "expected": {
+        "has_certificate_hash": true,
+        "hash_length": 64
+      }
+    },
+    {
+      "name": "certificate_fields",
+      "description": "Certificate has required fields",
+      "expected_fields": [
+        "spec_hash",
+        "candidate_hash",
+        "proof_hash",
+        "lean_version",
+        "timestamp",
+        "duration",
+        "proof_steps",
+        "complexity",
+        "success",
+        "lean_output"
+      ]
+    },
+    {
+      "name": "capability_proof_novel",
+      "description": "Capability proof novelty check",
+      "capability": {
+        "name": "new_capability",
+        "description": "Proves something new",
+        "certificate_hash": "abc123"
+      },
+      "parent_certificates": ["def456", "ghi789"],
+      "expected": {
+        "is_novel": true
+      }
+    },
+    {
+      "name": "capability_proof_not_novel",
+      "description": "Capability proof not novel if in parents",
+      "capability": {
+        "name": "existing_capability",
+        "certificate_hash": "abc123"
+      },
+      "parent_certificates": ["abc123", "def456"],
+      "expected": {
+        "is_novel": false
+      }
+    },
+    {
+      "name": "certificate_bundle_new",
+      "description": "Create new certificate bundle",
+      "variant_id": "variant_001",
+      "generation": 5,
+      "expected": {
+        "variant_id": "variant_001",
+        "generation": 5,
+        "certificates_count": 0,
+        "capability_proofs_count": 0
+      }
+    },
+    {
+      "name": "certificate_bundle_add",
+      "description": "Add certificates to bundle",
+      "certificates": [
+        {"success": true, "complexity": 10, "duration_ms": 100},
+        {"success": true, "complexity": 20, "duration_ms": 200},
+        {"success": false, "complexity": 0, "duration_ms": 50}
+      ],
+      "expected": {
+        "total_specs": 3,
+        "successful_specs": 2,
+        "success_rate": 0.6667
+      }
+    },
+    {
+      "name": "certificate_bundle_complexity",
+      "description": "Average complexity calculation",
+      "certificates": [
+        {"success": true, "complexity": 10},
+        {"success": true, "complexity": 20},
+        {"success": true, "complexity": 30}
+      ],
+      "expected": {
+        "average_complexity": 20.0
+      }
+    },
+    {
+      "name": "certificate_bundle_novel_count",
+      "description": "Count novel capabilities",
+      "capability_proofs": [
+        {"name": "cap1", "cert_hash": "a", "parent_certs": ["b", "c"]},
+        {"name": "cap2", "cert_hash": "b", "parent_certs": ["b", "c"]},
+        {"name": "cap3", "cert_hash": "d", "parent_certs": ["b", "c"]}
+      ],
+      "expected": {
+        "novel_count": 2
+      }
+    }
+  ]
+}

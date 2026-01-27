@@ -1,0 +1,18 @@
+{
+  "id": "92a75607241d7117",
+  "spec_name": "Double",
+  "candidate_name": "DoubleCandidate",
+  "proof_name": "DoubleProof",
+  "success": true,
+  "timestamp": "2026-01-27T15:01:27.5961537+01:00",
+  "duration": 2519165800,
+  "metrics": {
+    "duration_ms": 0,
+    "proof_steps": -1,
+    "complexity": 57,
+    "reuse_ratio": 0,
+    "error_count": 0,
+    "warning_count": 0
+  },
+  "ir_hash": "853efb5bcffef07e4093703a4f4869dceae311d089a2e90b0db727d361903921"
+}

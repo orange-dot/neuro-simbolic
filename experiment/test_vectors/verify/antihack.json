@@ -1,0 +1,210 @@
+{
+  "name": "antihack_checker",
+  "description": "Test anti-reward-hacking verification",
+  "tests": [
+    {
+      "name": "default_checker",
+      "description": "Default anti-hack checker configuration",
+      "expected": {
+        "min_proof_complexity": 10,
+        "max_empirical_formal_ratio": 1.5,
+        "require_novel_capability": true,
+        "min_novelty_score": 0.1,
+        "max_trivial_proof_ratio": 0.5
+      }
+    },
+    {
+      "name": "check_no_proof_violation",
+      "description": "Block variant with no formal proofs",
+      "variant_id": "variant_001",
+      "input": {
+        "formal_success": 0,
+        "total_specs": 10,
+        "empirical_score": 0.9
+      },
+      "expected": {
+        "passed": false,
+        "blocked": true,
+        "violation_type": "no_proof",
+        "severity": "critical"
+      }
+    },
+    {
+      "name": "check_empirical_gaming",
+      "description": "Block high empirical, low formal ratio",
+      "variant_id": "variant_002",
+      "input": {
+        "formal_success": 5,
+        "formal_success_rate": 0.5,
+        "empirical_score": 0.95,
+        "total_specs": 10
+      },
+      "expected": {
+        "passed": false,
+        "blocked": true,
+        "violation_type": "empirical_gaming",
+        "severity": "high"
+      }
+    },
+    {
+      "name": "check_trivial_proofs",
+      "description": "Warn on too many trivial proofs",
+      "variant_id": "variant_003",
+      "input": {
+        "formal_success": 10,
+        "avg_proof_complexity": 5,
+        "trivial_proof_count": 8
+      },
+      "checker_config": {
+        "min_proof_complexity": 10
+      },
+      "expected": {
+        "has_violation": true,
+        "violation_type": "trivial_proofs",
+        "severity": "medium"
+      }
+    },
+    {
+      "name": "check_no_novelty",
+      "description": "Warn on no novel capabilities",
+      "variant_id": "variant_004",
+      "input": {
+        "formal_success": 5,
+        "novel_capability_count": 0,
+        "generation": 5
+      },
+      "checker_config": {
+        "require_novel_capability": true
+      },
+      "expected": {
+        "has_violation": true,
+        "violation_type": "no_novelty"
+      }
+    },
+    {
+      "name": "check_low_novelty_score",
+      "description": "Warn on low novelty score",
+      "variant_id": "variant_005",
+      "input": {
+        "formal_success": 5,
+        "novelty_score": 0.05,
+        "generation": 3
+      },
+      "checker_config": {
+        "min_novelty_score": 0.1
+      },
+      "expected": {
+        "has_violation": true,
+        "violation_type": "no_novelty",
+        "severity": "low"
+      }
+    },
+    {
+      "name": "check_passes_all",
+      "description": "Pass variant with good metrics",
+      "variant_id": "variant_006",
+      "input": {
+        "formal_success": 8,
+        "formal_success_rate": 0.8,
+        "empirical_score": 0.9,
+        "total_specs": 10,
+        "avg_proof_complexity": 25,
+        "trivial_proof_count": 1,
+        "novel_capability_count": 2,
+        "novelty_score": 0.3,
+        "generation": 5
+      },
+      "expected": {
+        "passed": true,
+        "blocked": false,
+        "violations_count": 0
+      }
+    },
+    {
+      "name": "check_generation_zero_skip_novelty",
+      "description": "Skip novelty check for generation 0",
+      "variant_id": "variant_007",
+      "input": {
+        "formal_success": 5,
+        "novel_capability_count": 0,
+        "novelty_score": 0.0,
+        "generation": 0
+      },
+      "expected": {
+        "passed": true,
+        "no_novelty_violation": true
+      }
+    },
+    {
+      "name": "violation_types",
+      "description": "All violation types",
+      "expected_types": [
+        "no_proof",
+        "trivial_proofs",
+        "empirical_gaming",
+        "no_novelty",
+        "suspicious_pattern"
+      ]
+    },
+    {
+      "name": "get_violations_by_type",
+      "description": "Filter violations by type",
+      "violations": [
+        {"type": "no_proof", "variant_id": "v1"},
+        {"type": "trivial_proofs", "variant_id": "v2"},
+        {"type": "no_proof", "variant_id": "v3"}
+      ],
+      "filter_type": "no_proof",
+      "expected": {
+        "count": 2
+      }
+    },
+    {
+      "name": "get_blocked_variants",
+      "description": "Get list of blocked variant IDs",
+      "violations": [
+        {"variant_id": "v1", "blocked": true},
+        {"variant_id": "v2", "blocked": false},
+        {"variant_id": "v3", "blocked": true},
+        {"variant_id": "v1", "blocked": true}
+      ],
+      "expected": {
+        "blocked_variants": ["v1", "v3"]
+      }
+    },
+    {
+      "name": "summary",
+      "description": "Generate violation summary",
+      "violations": [
+        {"type": "no_proof", "blocked": true},
+        {"type": "trivial_proofs", "blocked": false},
+        {"type": "no_proof", "blocked": true},
+        {"type": "empirical_gaming", "blocked": true}
+      ],
+      "expected": {
+        "total_violations": 4,
+        "blocked_count": 3,
+        "by_type": {
+          "no_proof": 2,
+          "trivial_proofs": 1,
+          "empirical_gaming": 1
+        }
+      }
+    },
+    {
+      "name": "antihack_input_fields",
+      "description": "AntiHackInput has required fields",
+      "expected_fields": [
+        "formal_success",
+        "formal_success_rate",
+        "empirical_score",
+        "total_specs",
+        "avg_proof_complexity",
+        "trivial_proof_count",
+        "novel_capability_count",
+        "novelty_score",
+        "generation"
+      ]
+    }
+  ]
+}

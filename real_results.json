@@ -1,0 +1,2027 @@
+{
+  "stats": {
+    "Generation": 0,
+    "TotalVariants": 20,
+    "TotalEvaluations": 40,
+    "SuccessfulProofs": 200,
+    "BlockedVariants": 0,
+    "NovelCapabilities": 125,
+    "BestFitness": 1,
+    "AverageFitness": 0,
+    "StagnationCount": 1,
+    "TotalDuration": 2888800,
+    "LastGenerationTime": 1324000,
+    "UniqueNiches": 2
+  },
+  "best_variant": {
+    "id": "gen0_var0",
+    "generation": 0,
+    "mutation_log": [
+      {
+        "type": "random",
+        "target": "all",
+        "description": "created random variant",
+        "timestamp": "2026-01-27T15:01:52.6592594+01:00"
+      }
+    ],
+    "loop_config": {
+      "max_iterations": 126,
+      "max_candidates_per_iter": 7,
+      "improvement_threshold": 0.008360752586606955,
+      "enable_cegis": true,
+      "enable_knowledge_reuse": true,
+      "enable_llm": true,
+      "llm_priority": "llm_first",
+      "enable_convergence": true,
+      "stop_on_first_improvement": true,
+      "timeout_seconds": 281,
+      "iteration_timeout_seconds": 6
+    },
+    "rule_sets": {
+      "rule_set_names": [
+        "semantic"
+      ],
+      "rule_priorities": {},
+      "enabled_categories": [
+        "semantic",
+        "optimize"
+      ],
+      "max_rewrite_depth": 6,
+      "max_rewrites_per_term": 91,
+      "bidirectional_probability": 0.05476488757049298
+    },
+    "prompts": {
+      "system_prompt_template": "You are a formal verification assistant. Generate mathematically sound transformations that preserve correctness.",
+      "candidate_prompt_template": "Given specification:\n{{.Spec}}\n\nCurrent candidate:\n{{.Candidate}}\n\nGenerate an improved transformation that satisfies the specification while optimizing for {{.Objective}}.",
+      "repair_prompt_template": "The following proof attempt failed:\n{{.Diagnostics}}\n\nOriginal candidate:\n{{.Candidate}}\n\nSuggest a repair that addresses the verification errors.",
+      "temperature": 0.9319244684031056,
+      "max_tokens": 2896,
+      "top_p": 0.8270260788512448,
+      "enable_chain_of_thought": true,
+      "num_candidates": 2
+    },
+    "strategy": {
+      "type": "novelty_search",
+      "exploration_rate": 0.26698221211628365,
+      "novelty_weight": 0.01165949970143836,
+      "elitism_rate": 0.1819974055006792,
+      "diversity_pressure": 0.17070900313411375,
+      "stagnation_threshold": 9,
+      "restart_on_stagnation": true,
+      "adaptive_decay": 0.9461403123561285,
+      "min_exploration_rate": 0.024413924609181376
+    },
+    "fitness": {
+      "proof_success_rate": 1,
+      "success_proofs": [
+        {
+          "spec_hash": "2a09f066b1f1735d616b3193427b3b18d81521bc23dfc638990aa2cdefeaf037",
+          "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lean_version": "lean4",
+          "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+          "duration": 0,
+          "proof_steps": -1,
+          "complexity": 45,
+          "success": true
+        },
+        {
+          "spec_hash": "f9747b1264a0d2dd06eec9c5290d98fa01768d46ce1b2719f9712bda688bbc1e",
+          "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lean_version": "lean4",
+          "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+          "duration": 0,
+          "proof_steps": -1,
+          "complexity": 57,
+          "success": true
+        },
+        {
+          "spec_hash": "483fb08d716c97344af38fa6ce8f8c6ff6330c91529cab978a8439d14e200056",
+          "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lean_version": "lean4",
+          "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+          "duration": 0,
+          "proof_steps": -1,
+          "complexity": 53,
+          "success": true
+        },
+        {
+          "spec_hash": "b0e43ec39b4dbdf05583ad37be5cfe344c0311ae4b8c25843589e52a9a7eb18d",
+          "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lean_version": "lean4",
+          "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+          "duration": 0,
+          "proof_steps": -1,
+          "complexity": 41,
+          "success": true
+        },
+        {
+          "spec_hash": "f895dfefed1086871276c1631dd6ebfc051b615c16015146b1c8ddc2d6ce029f",
+          "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "lean_version": "lean4",
+          "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+          "duration": 0,
+          "proof_steps": -1,
+          "complexity": 45,
+          "success": true
+        }
+      ],
+      "capability_proofs": [
+        {
+          "name": "proof_Countdown",
+          "description": "Successfully proved Countdown",
+          "certificate": {
+            "spec_hash": "2a09f066b1f1735d616b3193427b3b18d81521bc23dfc638990aa2cdefeaf037",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 45,
+            "success": true
+          },
+          "difficulty_score": 45,
+          "novelty_score": 0
+        },
+        {
+          "name": "proof_Double",
+          "description": "Successfully proved Double",
+          "certificate": {
+            "spec_hash": "f9747b1264a0d2dd06eec9c5290d98fa01768d46ce1b2719f9712bda688bbc1e",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 57,
+            "success": true
+          },
+          "difficulty_score": 57,
+          "novelty_score": 0
+        },
+        {
+          "name": "proof_Halve",
+          "description": "Successfully proved Halve",
+          "certificate": {
+            "spec_hash": "483fb08d716c97344af38fa6ce8f8c6ff6330c91529cab978a8439d14e200056",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 53,
+            "success": true
+          },
+          "difficulty_score": 53,
+          "novelty_score": 0
+        },
+        {
+          "name": "proof_Identity",
+          "description": "Successfully proved Identity",
+          "certificate": {
+            "spec_hash": "b0e43ec39b4dbdf05583ad37be5cfe344c0311ae4b8c25843589e52a9a7eb18d",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 41,
+            "success": true
+          },
+          "difficulty_score": 41,
+          "novelty_score": 0
+        },
+        {
+          "name": "proof_Increment",
+          "description": "Successfully proved Increment",
+          "certificate": {
+            "spec_hash": "f895dfefed1086871276c1631dd6ebfc051b615c16015146b1c8ddc2d6ce029f",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 45,
+            "success": true
+          },
+          "difficulty_score": 45,
+          "novelty_score": 0
+        }
+      ],
+      "empirical_score": 1,
+      "verified_utility": 1,
+      "novelty_score": 1,
+      "avg_proof_complexity": 48.2,
+      "avg_proof_time": 0,
+      "total_evaluation_time": 0,
+      "evaluated_at": "2026-01-27T15:01:52.6597781+01:00"
+    },
+    "created_at": "2026-01-27T15:01:52.6592594+01:00"
+  },
+  "population": [
+    {
+      "id": "gen0_var0",
+      "generation": 0,
+      "mutation_log": [
+        {
+          "type": "random",
+          "target": "all",
+          "description": "created random variant",
+          "timestamp": "2026-01-27T15:01:52.6592594+01:00"
+        }
+      ],
+      "loop_config": {
+        "max_iterations": 126,
+        "max_candidates_per_iter": 7,
+        "improvement_threshold": 0.008360752586606955,
+        "enable_cegis": true,
+        "enable_knowledge_reuse": true,
+        "enable_llm": true,
+        "llm_priority": "llm_first",
+        "enable_convergence": true,
+        "stop_on_first_improvement": true,
+        "timeout_seconds": 281,
+        "iteration_timeout_seconds": 6
+      },
+      "rule_sets": {
+        "rule_set_names": [
+          "semantic"
+        ],
+        "rule_priorities": {},
+        "enabled_categories": [
+          "semantic",
+          "optimize"
+        ],
+        "max_rewrite_depth": 6,
+        "max_rewrites_per_term": 91,
+        "bidirectional_probability": 0.05476488757049298
+      },
+      "prompts": {
+        "system_prompt_template": "You are a formal verification assistant. Generate mathematically sound transformations that preserve correctness.",
+        "candidate_prompt_template": "Given specification:\n{{.Spec}}\n\nCurrent candidate:\n{{.Candidate}}\n\nGenerate an improved transformation that satisfies the specification while optimizing for {{.Objective}}.",
+        "repair_prompt_template": "The following proof attempt failed:\n{{.Diagnostics}}\n\nOriginal candidate:\n{{.Candidate}}\n\nSuggest a repair that addresses the verification errors.",
+        "temperature": 0.9319244684031056,
+        "max_tokens": 2896,
+        "top_p": 0.8270260788512448,
+        "enable_chain_of_thought": true,
+        "num_candidates": 2
+      },
+      "strategy": {
+        "type": "novelty_search",
+        "exploration_rate": 0.26698221211628365,
+        "novelty_weight": 0.01165949970143836,
+        "elitism_rate": 0.1819974055006792,
+        "diversity_pressure": 0.17070900313411375,
+        "stagnation_threshold": 9,
+        "restart_on_stagnation": true,
+        "adaptive_decay": 0.9461403123561285,
+        "min_exploration_rate": 0.024413924609181376
+      },
+      "fitness": {
+        "proof_success_rate": 1,
+        "success_proofs": [
+          {
+            "spec_hash": "2a09f066b1f1735d616b3193427b3b18d81521bc23dfc638990aa2cdefeaf037",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 45,
+            "success": true
+          },
+          {
+            "spec_hash": "f9747b1264a0d2dd06eec9c5290d98fa01768d46ce1b2719f9712bda688bbc1e",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 57,
+            "success": true
+          },
+          {
+            "spec_hash": "483fb08d716c97344af38fa6ce8f8c6ff6330c91529cab978a8439d14e200056",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 53,
+            "success": true
+          },
+          {
+            "spec_hash": "b0e43ec39b4dbdf05583ad37be5cfe344c0311ae4b8c25843589e52a9a7eb18d",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 41,
+            "success": true
+          },
+          {
+            "spec_hash": "f895dfefed1086871276c1631dd6ebfc051b615c16015146b1c8ddc2d6ce029f",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 45,
+            "success": true
+          }
+        ],
+        "capability_proofs": [
+          {
+            "name": "proof_Countdown",
+            "description": "Successfully proved Countdown",
+            "certificate": {
+              "spec_hash": "2a09f066b1f1735d616b3193427b3b18d81521bc23dfc638990aa2cdefeaf037",
+              "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "lean_version": "lean4",
+              "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+              "duration": 0,
+              "proof_steps": -1,
+              "complexity": 45,
+              "success": true
+            },
+            "difficulty_score": 45,
+            "novelty_score": 0
+          },
+          {
+            "name": "proof_Double",
+            "description": "Successfully proved Double",
+            "certificate": {
+              "spec_hash": "f9747b1264a0d2dd06eec9c5290d98fa01768d46ce1b2719f9712bda688bbc1e",
+              "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "lean_version": "lean4",
+              "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+              "duration": 0,
+              "proof_steps": -1,
+              "complexity": 57,
+              "success": true
+            },
+            "difficulty_score": 57,
+            "novelty_score": 0
+          },
+          {
+            "name": "proof_Halve",
+            "description": "Successfully proved Halve",
+            "certificate": {
+              "spec_hash": "483fb08d716c97344af38fa6ce8f8c6ff6330c91529cab978a8439d14e200056",
+              "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "lean_version": "lean4",
+              "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+              "duration": 0,
+              "proof_steps": -1,
+              "complexity": 53,
+              "success": true
+            },
+            "difficulty_score": 53,
+            "novelty_score": 0
+          },
+          {
+            "name": "proof_Identity",
+            "description": "Successfully proved Identity",
+            "certificate": {
+              "spec_hash": "b0e43ec39b4dbdf05583ad37be5cfe344c0311ae4b8c25843589e52a9a7eb18d",
+              "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "lean_version": "lean4",
+              "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+              "duration": 0,
+              "proof_steps": -1,
+              "complexity": 41,
+              "success": true
+            },
+            "difficulty_score": 41,
+            "novelty_score": 0
+          },
+          {
+            "name": "proof_Increment",
+            "description": "Successfully proved Increment",
+            "certificate": {
+              "spec_hash": "f895dfefed1086871276c1631dd6ebfc051b615c16015146b1c8ddc2d6ce029f",
+              "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "lean_version": "lean4",
+              "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+              "duration": 0,
+              "proof_steps": -1,
+              "complexity": 45,
+              "success": true
+            },
+            "difficulty_score": 45,
+            "novelty_score": 0
+          }
+        ],
+        "empirical_score": 1,
+        "verified_utility": 1,
+        "novelty_score": 1,
+        "avg_proof_complexity": 48.2,
+        "avg_proof_time": 0,
+        "total_evaluation_time": 0,
+        "evaluated_at": "2026-01-27T15:01:52.6597781+01:00"
+      },
+      "created_at": "2026-01-27T15:01:52.6592594+01:00"
+    },
+    {
+      "id": "gen0_var1",
+      "generation": 0,
+      "mutation_log": [
+        {
+          "type": "random",
+          "target": "all",
+          "description": "created random variant",
+          "timestamp": "2026-01-27T15:01:52.6592594+01:00"
+        }
+      ],
+      "loop_config": {
+        "max_iterations": 122,
+        "max_candidates_per_iter": 18,
+        "improvement_threshold": 0.02297391782191063,
+        "enable_cegis": true,
+        "enable_knowledge_reuse": true,
+        "enable_llm": true,
+        "llm_priority": "llm_first",
+        "enable_convergence": true,
+        "stop_on_first_improvement": false,
+        "timeout_seconds": 67,
+        "iteration_timeout_seconds": 30
+      },
+      "rule_sets": {
+        "rule_set_names": [
+          "boolean",
+          "semantic"
+        ],
+        "rule_priorities": {},
+        "enabled_categories": [
+          "simplify",
+          "optimize",
+          "expand"
+        ],
+        "max_rewrite_depth": 7,
+        "max_rewrites_per_term": 203,
+        "bidirectional_probability": 0.0750035072759459
+      },
+      "prompts": {
+        "system_prompt_template": "You are a formal verification assistant. Generate mathematically sound transformations that preserve correctness.",
+        "candidate_prompt_template": "Given specification:\n{{.Spec}}\n\nCurrent candidate:\n{{.Candidate}}\n\nGenerate an improved transformation that satisfies the specification while optimizing for {{.Objective}}.",
+        "repair_prompt_template": "The following proof attempt failed:\n{{.Diagnostics}}\n\nOriginal candidate:\n{{.Candidate}}\n\nSuggest a repair that addresses the verification errors.",
+        "temperature": 0.4296469013865155,
+        "max_tokens": 965,
+        "top_p": 0.9217209026627304,
+        "enable_chain_of_thought": false,
+        "num_candidates": 4
+      },
+      "strategy": {
+        "type": "balanced",
+        "exploration_rate": 0.09408354281644525,
+        "novelty_weight": 0.162008988800241,
+        "elitism_rate": 0.09531789049104582,
+        "diversity_pressure": 0.4875225788402013,
+        "stagnation_threshold": 18,
+        "restart_on_stagnation": false,
+        "adaptive_decay": 0.9620978232536828,
+        "min_exploration_rate": 0.07511231472468148
+      },
+      "fitness": {
+        "proof_success_rate": 1,
+        "success_proofs": [
+          {
+            "spec_hash": "2a09f066b1f1735d616b3193427b3b18d81521bc23dfc638990aa2cdefeaf037",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 45,
+            "success": true
+          },
+          {
+            "spec_hash": "f9747b1264a0d2dd06eec9c5290d98fa01768d46ce1b2719f9712bda688bbc1e",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 57,
+            "success": true
+          },
+          {
+            "spec_hash": "483fb08d716c97344af38fa6ce8f8c6ff6330c91529cab978a8439d14e200056",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 53,
+            "success": true
+          },
+          {
+            "spec_hash": "b0e43ec39b4dbdf05583ad37be5cfe344c0311ae4b8c25843589e52a9a7eb18d",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 41,
+            "success": true
+          },
+          {
+            "spec_hash": "f895dfefed1086871276c1631dd6ebfc051b615c16015146b1c8ddc2d6ce029f",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 45,
+            "success": true
+          }
+        ],
+        "capability_proofs": [
+          {
+            "name": "proof_Countdown",
+            "description": "Successfully proved Countdown",
+            "certificate": {
+              "spec_hash": "2a09f066b1f1735d616b3193427b3b18d81521bc23dfc638990aa2cdefeaf037",
+              "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "lean_version": "lean4",
+              "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+              "duration": 0,
+              "proof_steps": -1,
+              "complexity": 45,
+              "success": true
+            },
+            "difficulty_score": 45,
+            "novelty_score": 0
+          },
+          {
+            "name": "proof_Double",
+            "description": "Successfully proved Double",
+            "certificate": {
+              "spec_hash": "f9747b1264a0d2dd06eec9c5290d98fa01768d46ce1b2719f9712bda688bbc1e",
+              "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "lean_version": "lean4",
+              "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+              "duration": 0,
+              "proof_steps": -1,
+              "complexity": 57,
+              "success": true
+            },
+            "difficulty_score": 57,
+            "novelty_score": 0
+          },
+          {
+            "name": "proof_Halve",
+            "description": "Successfully proved Halve",
+            "certificate": {
+              "spec_hash": "483fb08d716c97344af38fa6ce8f8c6ff6330c91529cab978a8439d14e200056",
+              "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "lean_version": "lean4",
+              "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+              "duration": 0,
+              "proof_steps": -1,
+              "complexity": 53,
+              "success": true
+            },
+            "difficulty_score": 53,
+            "novelty_score": 0
+          },
+          {
+            "name": "proof_Identity",
+            "description": "Successfully proved Identity",
+            "certificate": {
+              "spec_hash": "b0e43ec39b4dbdf05583ad37be5cfe344c0311ae4b8c25843589e52a9a7eb18d",
+              "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "lean_version": "lean4",
+              "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+              "duration": 0,
+              "proof_steps": -1,
+              "complexity": 41,
+              "success": true
+            },
+            "difficulty_score": 41,
+            "novelty_score": 0
+          },
+          {
+            "name": "proof_Increment",
+            "description": "Successfully proved Increment",
+            "certificate": {
+              "spec_hash": "f895dfefed1086871276c1631dd6ebfc051b615c16015146b1c8ddc2d6ce029f",
+              "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "lean_version": "lean4",
+              "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+              "duration": 0,
+              "proof_steps": -1,
+              "complexity": 45,
+              "success": true
+            },
+            "difficulty_score": 45,
+            "novelty_score": 0
+          }
+        ],
+        "empirical_score": 1,
+        "verified_utility": 1,
+        "novelty_score": 1,
+        "avg_proof_complexity": 48.2,
+        "avg_proof_time": 0,
+        "total_evaluation_time": 0,
+        "evaluated_at": "2026-01-27T15:01:52.6597781+01:00"
+      },
+      "created_at": "2026-01-27T15:01:52.6592594+01:00"
+    },
+    {
+      "id": "gen0_var2",
+      "generation": 0,
+      "mutation_log": [
+        {
+          "type": "random",
+          "target": "all",
+          "description": "created random variant",
+          "timestamp": "2026-01-27T15:01:52.6592594+01:00"
+        }
+      ],
+      "loop_config": {
+        "max_iterations": 17,
+        "max_candidates_per_iter": 9,
+        "improvement_threshold": 0.06983183914778326,
+        "enable_cegis": true,
+        "enable_knowledge_reuse": true,
+        "enable_llm": true,
+        "llm_priority": "rewrite_first",
+        "enable_convergence": true,
+        "stop_on_first_improvement": false,
+        "timeout_seconds": 537,
+        "iteration_timeout_seconds": 37
+      },
+      "rule_sets": {
+        "rule_set_names": [
+          "quantifier",
+          "normalize",
+          "semantic",
+          "boolean",
+          "temporal",
+          "arithmetic"
+        ],
+        "rule_priorities": {},
+        "enabled_categories": [
+          "simplify",
+          "expand",
+          "normalize",
+          "optimize",
+          "semantic"
+        ],
+        "max_rewrite_depth": 15,
+        "max_rewrites_per_term": 64,
+        "bidirectional_probability": 0.104050813953222
+      },
+      "prompts": {
+        "system_prompt_template": "You are a formal verification assistant. Generate mathematically sound transformations that preserve correctness.",
+        "candidate_prompt_template": "Given specification:\n{{.Spec}}\n\nCurrent candidate:\n{{.Candidate}}\n\nGenerate an improved transformation that satisfies the specification while optimizing for {{.Objective}}.",
+        "repair_prompt_template": "The following proof attempt failed:\n{{.Diagnostics}}\n\nOriginal candidate:\n{{.Candidate}}\n\nSuggest a repair that addresses the verification errors.",
+        "temperature": 0.4530889349185431,
+        "max_tokens": 3666,
+        "top_p": 0.8420759340402842,
+        "enable_chain_of_thought": true,
+        "num_candidates": 3
+      },
+      "strategy": {
+        "type": "balanced",
+        "exploration_rate": 0.1748405556712555,
+        "novelty_weight": 0.07236453998407316,
+        "elitism_rate": 0.10101694999681944,
+        "diversity_pressure": 0.06398306595941812,
+        "stagnation_threshold": 17,
+        "restart_on_stagnation": true,
+        "adaptive_decay": 0.9001246396460783,
+        "min_exploration_rate": 0.08936469826345261
+      },
+      "fitness": {
+        "proof_success_rate": 1,
+        "success_proofs": [
+          {
+            "spec_hash": "2a09f066b1f1735d616b3193427b3b18d81521bc23dfc638990aa2cdefeaf037",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 45,
+            "success": true
+          },
+          {
+            "spec_hash": "f9747b1264a0d2dd06eec9c5290d98fa01768d46ce1b2719f9712bda688bbc1e",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 57,
+            "success": true
+          },
+          {
+            "spec_hash": "483fb08d716c97344af38fa6ce8f8c6ff6330c91529cab978a8439d14e200056",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 53,
+            "success": true
+          },
+          {
+            "spec_hash": "b0e43ec39b4dbdf05583ad37be5cfe344c0311ae4b8c25843589e52a9a7eb18d",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 41,
+            "success": true
+          },
+          {
+            "spec_hash": "f895dfefed1086871276c1631dd6ebfc051b615c16015146b1c8ddc2d6ce029f",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 45,
+            "success": true
+          }
+        ],
+        "capability_proofs": [
+          {
+            "name": "proof_Countdown",
+            "description": "Successfully proved Countdown",
+            "certificate": {
+              "spec_hash": "2a09f066b1f1735d616b3193427b3b18d81521bc23dfc638990aa2cdefeaf037",
+              "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "lean_version": "lean4",
+              "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+              "duration": 0,
+              "proof_steps": -1,
+              "complexity": 45,
+              "success": true
+            },
+            "difficulty_score": 45,
+            "novelty_score": 0
+          },
+          {
+            "name": "proof_Double",
+            "description": "Successfully proved Double",
+            "certificate": {
+              "spec_hash": "f9747b1264a0d2dd06eec9c5290d98fa01768d46ce1b2719f9712bda688bbc1e",
+              "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "lean_version": "lean4",
+              "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+              "duration": 0,
+              "proof_steps": -1,
+              "complexity": 57,
+              "success": true
+            },
+            "difficulty_score": 57,
+            "novelty_score": 0
+          },
+          {
+            "name": "proof_Halve",
+            "description": "Successfully proved Halve",
+            "certificate": {
+              "spec_hash": "483fb08d716c97344af38fa6ce8f8c6ff6330c91529cab978a8439d14e200056",
+              "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "lean_version": "lean4",
+              "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+              "duration": 0,
+              "proof_steps": -1,
+              "complexity": 53,
+              "success": true
+            },
+            "difficulty_score": 53,
+            "novelty_score": 0
+          },
+          {
+            "name": "proof_Identity",
+            "description": "Successfully proved Identity",
+            "certificate": {
+              "spec_hash": "b0e43ec39b4dbdf05583ad37be5cfe344c0311ae4b8c25843589e52a9a7eb18d",
+              "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "lean_version": "lean4",
+              "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+              "duration": 0,
+              "proof_steps": -1,
+              "complexity": 41,
+              "success": true
+            },
+            "difficulty_score": 41,
+            "novelty_score": 0
+          },
+          {
+            "name": "proof_Increment",
+            "description": "Successfully proved Increment",
+            "certificate": {
+              "spec_hash": "f895dfefed1086871276c1631dd6ebfc051b615c16015146b1c8ddc2d6ce029f",
+              "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "lean_version": "lean4",
+              "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+              "duration": 0,
+              "proof_steps": -1,
+              "complexity": 45,
+              "success": true
+            },
+            "difficulty_score": 45,
+            "novelty_score": 0
+          }
+        ],
+        "empirical_score": 1,
+        "verified_utility": 1,
+        "novelty_score": 1,
+        "avg_proof_complexity": 48.2,
+        "avg_proof_time": 0,
+        "total_evaluation_time": 0,
+        "evaluated_at": "2026-01-27T15:01:52.6597781+01:00"
+      },
+      "created_at": "2026-01-27T15:01:52.6592594+01:00"
+    },
+    {
+      "id": "gen0_var5",
+      "generation": 0,
+      "mutation_log": [
+        {
+          "type": "random",
+          "target": "all",
+          "description": "created random variant",
+          "timestamp": "2026-01-27T15:01:52.6592594+01:00"
+        }
+      ],
+      "loop_config": {
+        "max_iterations": 60,
+        "max_candidates_per_iter": 19,
+        "improvement_threshold": 0.05130417839856756,
+        "enable_cegis": false,
+        "enable_knowledge_reuse": false,
+        "enable_llm": true,
+        "llm_priority": "combined",
+        "enable_convergence": true,
+        "stop_on_first_improvement": false,
+        "timeout_seconds": 519,
+        "iteration_timeout_seconds": 6
+      },
+      "rule_sets": {
+        "rule_set_names": [
+          "temporal",
+          "quantifier",
+          "arithmetic"
+        ],
+        "rule_priorities": {},
+        "enabled_categories": [
+          "expand",
+          "optimize",
+          "normalize",
+          "semantic"
+        ],
+        "max_rewrite_depth": 4,
+        "max_rewrites_per_term": 163,
+        "bidirectional_probability": 0.44305674771422526
+      },
+      "prompts": {
+        "system_prompt_template": "You are a formal verification assistant. Generate mathematically sound transformations that preserve correctness.",
+        "candidate_prompt_template": "Given specification:\n{{.Spec}}\n\nCurrent candidate:\n{{.Candidate}}\n\nGenerate an improved transformation that satisfies the specification while optimizing for {{.Objective}}.",
+        "repair_prompt_template": "The following proof attempt failed:\n{{.Diagnostics}}\n\nOriginal candidate:\n{{.Candidate}}\n\nSuggest a repair that addresses the verification errors.",
+        "temperature": 0.5391368126295261,
+        "max_tokens": 915,
+        "top_p": 0.8163291964694,
+        "enable_chain_of_thought": true,
+        "num_candidates": 3
+      },
+      "strategy": {
+        "type": "balanced",
+        "exploration_rate": 0.45872967947360294,
+        "novelty_weight": 0.04275045698069193,
+        "elitism_rate": 0.26852935562966995,
+        "diversity_pressure": 0.3445068926046446,
+        "stagnation_threshold": 16,
+        "restart_on_stagnation": false,
+        "adaptive_decay": 0.9249772771397256,
+        "min_exploration_rate": 0.06554265443662671
+      },
+      "fitness": {
+        "proof_success_rate": 1,
+        "success_proofs": [
+          {
+            "spec_hash": "2a09f066b1f1735d616b3193427b3b18d81521bc23dfc638990aa2cdefeaf037",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 45,
+            "success": true
+          },
+          {
+            "spec_hash": "f9747b1264a0d2dd06eec9c5290d98fa01768d46ce1b2719f9712bda688bbc1e",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 57,
+            "success": true
+          },
+          {
+            "spec_hash": "483fb08d716c97344af38fa6ce8f8c6ff6330c91529cab978a8439d14e200056",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 53,
+            "success": true
+          },
+          {
+            "spec_hash": "b0e43ec39b4dbdf05583ad37be5cfe344c0311ae4b8c25843589e52a9a7eb18d",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 41,
+            "success": true
+          },
+          {
+            "spec_hash": "f895dfefed1086871276c1631dd6ebfc051b615c16015146b1c8ddc2d6ce029f",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 45,
+            "success": true
+          }
+        ],
+        "capability_proofs": [
+          {
+            "name": "proof_Countdown",
+            "description": "Successfully proved Countdown",
+            "certificate": {
+              "spec_hash": "2a09f066b1f1735d616b3193427b3b18d81521bc23dfc638990aa2cdefeaf037",
+              "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "lean_version": "lean4",
+              "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+              "duration": 0,
+              "proof_steps": -1,
+              "complexity": 45,
+              "success": true
+            },
+            "difficulty_score": 45,
+            "novelty_score": 0
+          },
+          {
+            "name": "proof_Double",
+            "description": "Successfully proved Double",
+            "certificate": {
+              "spec_hash": "f9747b1264a0d2dd06eec9c5290d98fa01768d46ce1b2719f9712bda688bbc1e",
+              "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "lean_version": "lean4",
+              "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+              "duration": 0,
+              "proof_steps": -1,
+              "complexity": 57,
+              "success": true
+            },
+            "difficulty_score": 57,
+            "novelty_score": 0
+          },
+          {
+            "name": "proof_Halve",
+            "description": "Successfully proved Halve",
+            "certificate": {
+              "spec_hash": "483fb08d716c97344af38fa6ce8f8c6ff6330c91529cab978a8439d14e200056",
+              "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "lean_version": "lean4",
+              "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+              "duration": 0,
+              "proof_steps": -1,
+              "complexity": 53,
+              "success": true
+            },
+            "difficulty_score": 53,
+            "novelty_score": 0
+          },
+          {
+            "name": "proof_Identity",
+            "description": "Successfully proved Identity",
+            "certificate": {
+              "spec_hash": "b0e43ec39b4dbdf05583ad37be5cfe344c0311ae4b8c25843589e52a9a7eb18d",
+              "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "lean_version": "lean4",
+              "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+              "duration": 0,
+              "proof_steps": -1,
+              "complexity": 41,
+              "success": true
+            },
+            "difficulty_score": 41,
+            "novelty_score": 0
+          },
+          {
+            "name": "proof_Increment",
+            "description": "Successfully proved Increment",
+            "certificate": {
+              "spec_hash": "f895dfefed1086871276c1631dd6ebfc051b615c16015146b1c8ddc2d6ce029f",
+              "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "lean_version": "lean4",
+              "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+              "duration": 0,
+              "proof_steps": -1,
+              "complexity": 45,
+              "success": true
+            },
+            "difficulty_score": 45,
+            "novelty_score": 0
+          }
+        ],
+        "empirical_score": 1,
+        "verified_utility": 1,
+        "novelty_score": 1,
+        "avg_proof_complexity": 48.2,
+        "avg_proof_time": 0,
+        "total_evaluation_time": 0,
+        "evaluated_at": "2026-01-27T15:01:52.6597781+01:00"
+      },
+      "created_at": "2026-01-27T15:01:52.6592594+01:00"
+    },
+    {
+      "id": "gen0_var6",
+      "generation": 0,
+      "mutation_log": [
+        {
+          "type": "random",
+          "target": "all",
+          "description": "created random variant",
+          "timestamp": "2026-01-27T15:01:52.6592594+01:00"
+        }
+      ],
+      "loop_config": {
+        "max_iterations": 79,
+        "max_candidates_per_iter": 16,
+        "improvement_threshold": 0.0021324159917203976,
+        "enable_cegis": true,
+        "enable_knowledge_reuse": true,
+        "enable_llm": false,
+        "llm_priority": "llm_first",
+        "enable_convergence": true,
+        "stop_on_first_improvement": false,
+        "timeout_seconds": 222,
+        "iteration_timeout_seconds": 11
+      },
+      "rule_sets": {
+        "rule_set_names": [
+          "quantifier",
+          "normalize",
+          "arithmetic"
+        ],
+        "rule_priorities": {},
+        "enabled_categories": [
+          "expand"
+        ],
+        "max_rewrite_depth": 5,
+        "max_rewrites_per_term": 127,
+        "bidirectional_probability": 0.1748493951353101
+      },
+      "prompts": {
+        "system_prompt_template": "You are a formal verification assistant. Generate mathematically sound transformations that preserve correctness.",
+        "candidate_prompt_template": "Given specification:\n{{.Spec}}\n\nCurrent candidate:\n{{.Candidate}}\n\nGenerate an improved transformation that satisfies the specification while optimizing for {{.Objective}}.",
+        "repair_prompt_template": "The following proof attempt failed:\n{{.Diagnostics}}\n\nOriginal candidate:\n{{.Candidate}}\n\nSuggest a repair that addresses the verification errors.",
+        "temperature": 0.8664837166085408,
+        "max_tokens": 2034,
+        "top_p": 0.8531144135696795,
+        "enable_chain_of_thought": false,
+        "num_candidates": 1
+      },
+      "strategy": {
+        "type": "novelty_search",
+        "exploration_rate": 0.128107979763491,
+        "novelty_weight": 0.13441833366048347,
+        "elitism_rate": 0.17767743525765517,
+        "diversity_pressure": 0.4088487403894718,
+        "stagnation_threshold": 6,
+        "restart_on_stagnation": false,
+        "adaptive_decay": 0.9598906091576306,
+        "min_exploration_rate": 0.007239684980331783
+      },
+      "fitness": {
+        "proof_success_rate": 1,
+        "success_proofs": [
+          {
+            "spec_hash": "2a09f066b1f1735d616b3193427b3b18d81521bc23dfc638990aa2cdefeaf037",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 45,
+            "success": true
+          },
+          {
+            "spec_hash": "f9747b1264a0d2dd06eec9c5290d98fa01768d46ce1b2719f9712bda688bbc1e",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 57,
+            "success": true
+          },
+          {
+            "spec_hash": "483fb08d716c97344af38fa6ce8f8c6ff6330c91529cab978a8439d14e200056",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 53,
+            "success": true
+          },
+          {
+            "spec_hash": "b0e43ec39b4dbdf05583ad37be5cfe344c0311ae4b8c25843589e52a9a7eb18d",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 41,
+            "success": true
+          },
+          {
+            "spec_hash": "f895dfefed1086871276c1631dd6ebfc051b615c16015146b1c8ddc2d6ce029f",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 45,
+            "success": true
+          }
+        ],
+        "capability_proofs": [
+          {
+            "name": "proof_Countdown",
+            "description": "Successfully proved Countdown",
+            "certificate": {
+              "spec_hash": "2a09f066b1f1735d616b3193427b3b18d81521bc23dfc638990aa2cdefeaf037",
+              "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "lean_version": "lean4",
+              "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+              "duration": 0,
+              "proof_steps": -1,
+              "complexity": 45,
+              "success": true
+            },
+            "difficulty_score": 45,
+            "novelty_score": 0
+          },
+          {
+            "name": "proof_Double",
+            "description": "Successfully proved Double",
+            "certificate": {
+              "spec_hash": "f9747b1264a0d2dd06eec9c5290d98fa01768d46ce1b2719f9712bda688bbc1e",
+              "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "lean_version": "lean4",
+              "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+              "duration": 0,
+              "proof_steps": -1,
+              "complexity": 57,
+              "success": true
+            },
+            "difficulty_score": 57,
+            "novelty_score": 0
+          },
+          {
+            "name": "proof_Halve",
+            "description": "Successfully proved Halve",
+            "certificate": {
+              "spec_hash": "483fb08d716c97344af38fa6ce8f8c6ff6330c91529cab978a8439d14e200056",
+              "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "lean_version": "lean4",
+              "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+              "duration": 0,
+              "proof_steps": -1,
+              "complexity": 53,
+              "success": true
+            },
+            "difficulty_score": 53,
+            "novelty_score": 0
+          },
+          {
+            "name": "proof_Identity",
+            "description": "Successfully proved Identity",
+            "certificate": {
+              "spec_hash": "b0e43ec39b4dbdf05583ad37be5cfe344c0311ae4b8c25843589e52a9a7eb18d",
+              "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "lean_version": "lean4",
+              "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+              "duration": 0,
+              "proof_steps": -1,
+              "complexity": 41,
+              "success": true
+            },
+            "difficulty_score": 41,
+            "novelty_score": 0
+          },
+          {
+            "name": "proof_Increment",
+            "description": "Successfully proved Increment",
+            "certificate": {
+              "spec_hash": "f895dfefed1086871276c1631dd6ebfc051b615c16015146b1c8ddc2d6ce029f",
+              "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "lean_version": "lean4",
+              "timestamp": "2026-01-27T15:01:52.6597781+01:00",
+              "duration": 0,
+              "proof_steps": -1,
+              "complexity": 45,
+              "success": true
+            },
+            "difficulty_score": 45,
+            "novelty_score": 0
+          }
+        ],
+        "empirical_score": 1,
+        "verified_utility": 1,
+        "novelty_score": 1,
+        "avg_proof_complexity": 48.2,
+        "avg_proof_time": 0,
+        "total_evaluation_time": 0,
+        "evaluated_at": "2026-01-27T15:01:52.6597781+01:00"
+      },
+      "created_at": "2026-01-27T15:01:52.6592594+01:00"
+    },
+    {
+      "id": "gen1_var5",
+      "generation": 1,
+      "parent_ids": [
+        "gen0_var0",
+        "gen0_var5"
+      ],
+      "mutation_log": [
+        {
+          "type": "crossover",
+          "target": "all",
+          "description": "crossover from gen0_var0 and gen0_var5",
+          "timestamp": "2026-01-27T15:01:52.6608241+01:00"
+        },
+        {
+          "type": "point",
+          "target": "all",
+          "description": "point mutation with rate 0.050",
+          "timestamp": "2026-01-27T15:01:52.6608241+01:00"
+        }
+      ],
+      "loop_config": {
+        "max_iterations": 126,
+        "max_candidates_per_iter": 7,
+        "improvement_threshold": 0.05130417839856756,
+        "enable_cegis": false,
+        "enable_knowledge_reuse": true,
+        "enable_llm": true,
+        "llm_priority": "llm_first",
+        "enable_convergence": true,
+        "stop_on_first_improvement": true,
+        "timeout_seconds": 519,
+        "iteration_timeout_seconds": 6
+      },
+      "rule_sets": {
+        "rule_set_names": [
+          "arithmetic",
+          "semantic",
+          "temporal",
+          "quantifier"
+        ],
+        "rule_priorities": {},
+        "enabled_categories": [
+          "semantic",
+          "optimize",
+          "normalize"
+        ],
+        "max_rewrite_depth": 2,
+        "max_rewrites_per_term": 163,
+        "bidirectional_probability": 0.05476488757049298
+      },
+      "prompts": {
+        "system_prompt_template": "You are a formal verification assistant. Generate mathematically sound transformations that preserve correctness.",
+        "candidate_prompt_template": "Given specification:\n{{.Spec}}\n\nCurrent candidate:\n{{.Candidate}}\n\nGenerate an improved transformation that satisfies the specification while optimizing for {{.Objective}}.",
+        "repair_prompt_template": "The following proof attempt failed:\n{{.Diagnostics}}\n\nOriginal candidate:\n{{.Candidate}}\n\nSuggest a repair that addresses the verification errors.",
+        "temperature": 0.8550012767865647,
+        "max_tokens": 2531,
+        "top_p": 0.8223751296844486,
+        "enable_chain_of_thought": true,
+        "num_candidates": 2
+      },
+      "strategy": {
+        "type": "balanced",
+        "exploration_rate": 0.41212284766786433,
+        "novelty_weight": 0.037167279137986356,
+        "elitism_rate": 0.2480371932193329,
+        "diversity_pressure": 0.36512553553665067,
+        "stagnation_threshold": 9,
+        "restart_on_stagnation": true,
+        "adaptive_decay": 0.9438340902575856,
+        "min_exploration_rate": 0.03698518993445163
+      },
+      "fitness": {
+        "proof_success_rate": 1,
+        "success_proofs": [
+          {
+            "spec_hash": "2a09f066b1f1735d616b3193427b3b18d81521bc23dfc638990aa2cdefeaf037",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6608241+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 45,
+            "success": true
+          },
+          {
+            "spec_hash": "f9747b1264a0d2dd06eec9c5290d98fa01768d46ce1b2719f9712bda688bbc1e",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6608241+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 57,
+            "success": true
+          },
+          {
+            "spec_hash": "483fb08d716c97344af38fa6ce8f8c6ff6330c91529cab978a8439d14e200056",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6608241+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 53,
+            "success": true
+          },
+          {
+            "spec_hash": "b0e43ec39b4dbdf05583ad37be5cfe344c0311ae4b8c25843589e52a9a7eb18d",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6608241+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 41,
+            "success": true
+          },
+          {
+            "spec_hash": "f895dfefed1086871276c1631dd6ebfc051b615c16015146b1c8ddc2d6ce029f",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6608241+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 45,
+            "success": true
+          }
+        ],
+        "capability_proofs": [],
+        "empirical_score": 1,
+        "verified_utility": 0.99518,
+        "novelty_score": 0,
+        "avg_proof_complexity": 48.2,
+        "avg_proof_time": 0,
+        "total_evaluation_time": 0,
+        "evaluated_at": "2026-01-27T15:01:52.6608241+01:00"
+      },
+      "created_at": "2026-01-27T15:01:52.6608241+01:00"
+    },
+    {
+      "id": "gen1_var7",
+      "generation": 1,
+      "parent_ids": [
+        "gen0_var6",
+        "gen0_var0"
+      ],
+      "mutation_log": [
+        {
+          "type": "crossover",
+          "target": "all",
+          "description": "crossover from gen0_var6 and gen0_var0",
+          "timestamp": "2026-01-27T15:01:52.6608241+01:00"
+        },
+        {
+          "type": "point",
+          "target": "all",
+          "description": "point mutation with rate 0.050",
+          "timestamp": "2026-01-27T15:01:52.6608241+01:00"
+        }
+      ],
+      "loop_config": {
+        "max_iterations": 80,
+        "max_candidates_per_iter": 7,
+        "improvement_threshold": 0.008360752586606955,
+        "enable_cegis": true,
+        "enable_knowledge_reuse": true,
+        "enable_llm": false,
+        "llm_priority": "llm_first",
+        "enable_convergence": true,
+        "stop_on_first_improvement": false,
+        "timeout_seconds": 253,
+        "iteration_timeout_seconds": 11
+      },
+      "rule_sets": {
+        "rule_set_names": [
+          "quantifier",
+          "normalize",
+          "arithmetic",
+          "semantic"
+        ],
+        "rule_priorities": {},
+        "enabled_categories": [
+          "expand",
+          "optimize"
+        ],
+        "max_rewrite_depth": 6,
+        "max_rewrites_per_term": 127,
+        "bidirectional_probability": 0.1748493951353101
+      },
+      "prompts": {
+        "system_prompt_template": "You are a formal verification assistant. Generate mathematically sound transformations that preserve correctness.",
+        "candidate_prompt_template": "Given specification:\n{{.Spec}}\n\nCurrent candidate:\n{{.Candidate}}\n\nGenerate an improved transformation that satisfies the specification while optimizing for {{.Objective}}.",
+        "repair_prompt_template": "The following proof attempt failed:\n{{.Diagnostics}}\n\nOriginal candidate:\n{{.Candidate}}\n\nSuggest a repair that addresses the verification errors.",
+        "temperature": 0.904735701435789,
+        "max_tokens": 2806,
+        "top_p": 0.8482645873166665,
+        "enable_chain_of_thought": true,
+        "num_candidates": 1
+      },
+      "strategy": {
+        "type": "novelty_search",
+        "exploration_rate": 0.15124187079916113,
+        "novelty_weight": 0.0803121570370826,
+        "elitism_rate": 0.18043824852726273,
+        "diversity_pressure": 0.2352173343752753,
+        "stagnation_threshold": 9,
+        "restart_on_stagnation": false,
+        "adaptive_decay": 0.9579515745508045,
+        "min_exploration_rate": 0.022376384346251395
+      },
+      "fitness": {
+        "proof_success_rate": 1,
+        "success_proofs": [
+          {
+            "spec_hash": "2a09f066b1f1735d616b3193427b3b18d81521bc23dfc638990aa2cdefeaf037",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6608241+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 45,
+            "success": true
+          },
+          {
+            "spec_hash": "f9747b1264a0d2dd06eec9c5290d98fa01768d46ce1b2719f9712bda688bbc1e",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6608241+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 57,
+            "success": true
+          },
+          {
+            "spec_hash": "483fb08d716c97344af38fa6ce8f8c6ff6330c91529cab978a8439d14e200056",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6608241+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 53,
+            "success": true
+          },
+          {
+            "spec_hash": "b0e43ec39b4dbdf05583ad37be5cfe344c0311ae4b8c25843589e52a9a7eb18d",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6608241+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 41,
+            "success": true
+          },
+          {
+            "spec_hash": "f895dfefed1086871276c1631dd6ebfc051b615c16015146b1c8ddc2d6ce029f",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6608241+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 45,
+            "success": true
+          }
+        ],
+        "capability_proofs": [],
+        "empirical_score": 1,
+        "verified_utility": 0.99518,
+        "novelty_score": 0,
+        "avg_proof_complexity": 48.2,
+        "avg_proof_time": 0,
+        "total_evaluation_time": 0,
+        "evaluated_at": "2026-01-27T15:01:52.6608241+01:00"
+      },
+      "created_at": "2026-01-27T15:01:52.6608241+01:00"
+    },
+    {
+      "id": "gen1_var9",
+      "generation": 1,
+      "parent_ids": [
+        "gen0_var2",
+        "gen0_var6"
+      ],
+      "mutation_log": [
+        {
+          "type": "crossover",
+          "target": "all",
+          "description": "crossover from gen0_var2 and gen0_var6",
+          "timestamp": "2026-01-27T15:01:52.6608241+01:00"
+        },
+        {
+          "type": "point",
+          "target": "all",
+          "description": "point mutation with rate 0.050",
+          "timestamp": "2026-01-27T15:01:52.6608241+01:00"
+        }
+      ],
+      "loop_config": {
+        "max_iterations": 79,
+        "max_candidates_per_iter": 16,
+        "improvement_threshold": 0.011396925199854049,
+        "enable_cegis": true,
+        "enable_knowledge_reuse": true,
+        "enable_llm": true,
+        "llm_priority": "llm_first",
+        "enable_convergence": true,
+        "stop_on_first_improvement": false,
+        "timeout_seconds": 222,
+        "iteration_timeout_seconds": 11
+      },
+      "rule_sets": {
+        "rule_set_names": [
+          "boolean",
+          "arithmetic",
+          "quantifier",
+          "normalize",
+          "semantic"
+        ],
+        "rule_priorities": {},
+        "enabled_categories": [
+          "expand",
+          "semantic"
+        ],
+        "max_rewrite_depth": 5,
+        "max_rewrites_per_term": 64,
+        "bidirectional_probability": 0.104050813953222
+      },
+      "prompts": {
+        "system_prompt_template": "You are a formal verification assistant. Generate mathematically sound transformations that preserve correctness.",
+        "candidate_prompt_template": "Given specification:\n{{.Spec}}\n\nCurrent candidate:\n{{.Candidate}}\n\nGenerate an improved transformation that satisfies the specification while optimizing for {{.Objective}}.",
+        "repair_prompt_template": "The following proof attempt failed:\n{{.Diagnostics}}\n\nOriginal candidate:\n{{.Candidate}}\n\nSuggest a repair that addresses the verification errors.",
+        "temperature": 0.6241572604318979,
+        "max_tokens": 2211,
+        "top_p": 0.844021309268689,
+        "enable_chain_of_thought": false,
+        "num_candidates": 1
+      },
+      "strategy": {
+        "type": "novelty_search",
+        "exploration_rate": 0.1663468003166997,
+        "novelty_weight": 0.08741736270002837,
+        "elitism_rate": 0.13145247932752235,
+        "diversity_pressure": 0.24385629379373658,
+        "stagnation_threshold": 6,
+        "restart_on_stagnation": true,
+        "adaptive_decay": 0.9008190680668436,
+        "min_exploration_rate": 0.05181815991634844
+      },
+      "fitness": {
+        "proof_success_rate": 1,
+        "success_proofs": [
+          {
+            "spec_hash": "2a09f066b1f1735d616b3193427b3b18d81521bc23dfc638990aa2cdefeaf037",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6608241+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 45,
+            "success": true
+          },
+          {
+            "spec_hash": "f9747b1264a0d2dd06eec9c5290d98fa01768d46ce1b2719f9712bda688bbc1e",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6608241+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 57,
+            "success": true
+          },
+          {
+            "spec_hash": "483fb08d716c97344af38fa6ce8f8c6ff6330c91529cab978a8439d14e200056",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6608241+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 53,
+            "success": true
+          },
+          {
+            "spec_hash": "b0e43ec39b4dbdf05583ad37be5cfe344c0311ae4b8c25843589e52a9a7eb18d",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6608241+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 41,
+            "success": true
+          },
+          {
+            "spec_hash": "f895dfefed1086871276c1631dd6ebfc051b615c16015146b1c8ddc2d6ce029f",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6608241+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 45,
+            "success": true
+          }
+        ],
+        "capability_proofs": [],
+        "empirical_score": 1,
+        "verified_utility": 0.99518,
+        "novelty_score": 0,
+        "avg_proof_complexity": 48.2,
+        "avg_proof_time": 0,
+        "total_evaluation_time": 0,
+        "evaluated_at": "2026-01-27T15:01:52.6608241+01:00"
+      },
+      "created_at": "2026-01-27T15:01:52.6608241+01:00"
+    },
+    {
+      "id": "gen1_var6",
+      "generation": 1,
+      "parent_ids": [
+        "gen0_var6"
+      ],
+      "mutation_log": [
+        {
+          "type": "random",
+          "target": "all",
+          "description": "created random variant",
+          "timestamp": "2026-01-27T15:01:52.6592594+01:00"
+        },
+        {
+          "type": "point",
+          "target": "all",
+          "description": "point mutation with rate 0.050",
+          "timestamp": "2026-01-27T15:01:52.6608241+01:00"
+        }
+      ],
+      "loop_config": {
+        "max_iterations": 79,
+        "max_candidates_per_iter": 16,
+        "improvement_threshold": 0.0021324159917203976,
+        "enable_cegis": true,
+        "enable_knowledge_reuse": true,
+        "enable_llm": false,
+        "llm_priority": "llm_first",
+        "enable_convergence": true,
+        "stop_on_first_improvement": false,
+        "timeout_seconds": 222,
+        "iteration_timeout_seconds": 11
+      },
+      "rule_sets": {
+        "rule_set_names": [
+          "quantifier",
+          "normalize",
+          "arithmetic"
+        ],
+        "rule_priorities": {},
+        "enabled_categories": [
+          "expand"
+        ],
+        "max_rewrite_depth": 5,
+        "max_rewrites_per_term": 127,
+        "bidirectional_probability": 0.1748493951353101
+      },
+      "prompts": {
+        "system_prompt_template": "You are a formal verification assistant. Generate mathematically sound transformations that preserve correctness.",
+        "candidate_prompt_template": "Given specification:\n{{.Spec}}\n\nCurrent candidate:\n{{.Candidate}}\n\nGenerate an improved transformation that satisfies the specification while optimizing for {{.Objective}}.",
+        "repair_prompt_template": "The following proof attempt failed:\n{{.Diagnostics}}\n\nOriginal candidate:\n{{.Candidate}}\n\nSuggest a repair that addresses the verification errors.",
+        "temperature": 0.8664837166085408,
+        "max_tokens": 2034,
+        "top_p": 0.8531144135696795,
+        "enable_chain_of_thought": false,
+        "num_candidates": 1
+      },
+      "strategy": {
+        "type": "novelty_search",
+        "exploration_rate": 0.128107979763491,
+        "novelty_weight": 0.13441833366048347,
+        "elitism_rate": 0.17767743525765517,
+        "diversity_pressure": 0.4088487403894718,
+        "stagnation_threshold": 6,
+        "restart_on_stagnation": false,
+        "adaptive_decay": 0.9598906091576306,
+        "min_exploration_rate": 0.007239684980331783
+      },
+      "fitness": {
+        "proof_success_rate": 1,
+        "success_proofs": [
+          {
+            "spec_hash": "2a09f066b1f1735d616b3193427b3b18d81521bc23dfc638990aa2cdefeaf037",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6608241+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 45,
+            "success": true
+          },
+          {
+            "spec_hash": "f9747b1264a0d2dd06eec9c5290d98fa01768d46ce1b2719f9712bda688bbc1e",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6608241+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 57,
+            "success": true
+          },
+          {
+            "spec_hash": "483fb08d716c97344af38fa6ce8f8c6ff6330c91529cab978a8439d14e200056",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6608241+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 53,
+            "success": true
+          },
+          {
+            "spec_hash": "b0e43ec39b4dbdf05583ad37be5cfe344c0311ae4b8c25843589e52a9a7eb18d",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6608241+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 41,
+            "success": true
+          },
+          {
+            "spec_hash": "f895dfefed1086871276c1631dd6ebfc051b615c16015146b1c8ddc2d6ce029f",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6608241+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 45,
+            "success": true
+          }
+        ],
+        "capability_proofs": [],
+        "empirical_score": 1,
+        "verified_utility": 0.99518,
+        "novelty_score": 0,
+        "avg_proof_complexity": 48.2,
+        "avg_proof_time": 0,
+        "total_evaluation_time": 0,
+        "evaluated_at": "2026-01-27T15:01:52.6608241+01:00"
+      },
+      "created_at": "2026-01-27T15:01:52.6592594+01:00"
+    },
+    {
+      "id": "gen1_var10",
+      "generation": 1,
+      "parent_ids": [
+        "gen0_var5",
+        "gen0_var6"
+      ],
+      "mutation_log": [
+        {
+          "type": "crossover",
+          "target": "all",
+          "description": "crossover from gen0_var5 and gen0_var6",
+          "timestamp": "2026-01-27T15:01:52.6608241+01:00"
+        },
+        {
+          "type": "point",
+          "target": "all",
+          "description": "point mutation with rate 0.050",
+          "timestamp": "2026-01-27T15:01:52.6608241+01:00"
+        }
+      ],
+      "loop_config": {
+        "max_iterations": 79,
+        "max_candidates_per_iter": 16,
+        "improvement_threshold": 0.05130417839856756,
+        "enable_cegis": true,
+        "enable_knowledge_reuse": true,
+        "enable_llm": false,
+        "llm_priority": "combined",
+        "enable_convergence": true,
+        "stop_on_first_improvement": false,
+        "timeout_seconds": 519,
+        "iteration_timeout_seconds": 6
+      },
+      "rule_sets": {
+        "rule_set_names": [
+          "temporal",
+          "arithmetic",
+          "quantifier"
+        ],
+        "rule_priorities": {},
+        "enabled_categories": [
+          "normalize",
+          "expand"
+        ],
+        "max_rewrite_depth": 5,
+        "max_rewrites_per_term": 163,
+        "bidirectional_probability": 0.1748493951353101
+      },
+      "prompts": {
+        "system_prompt_template": "You are a formal verification assistant. Generate mathematically sound transformations that preserve correctness.",
+        "candidate_prompt_template": "Given specification:\n{{.Spec}}\n\nCurrent candidate:\n{{.Candidate}}\n\nGenerate an improved transformation that satisfies the specification while optimizing for {{.Objective}}.",
+        "repair_prompt_template": "The following proof attempt failed:\n{{.Diagnostics}}\n\nOriginal candidate:\n{{.Candidate}}\n\nSuggest a repair that addresses the verification errors.",
+        "temperature": 0.6644495453551703,
+        "max_tokens": 1189,
+        "top_p": 0.8250651848451337,
+        "enable_chain_of_thought": true,
+        "num_candidates": 2
+      },
+      "strategy": {
+        "type": "balanced",
+        "exploration_rate": 0.1394286698402059,
+        "novelty_weight": 0.055962307001339945,
+        "elitism_rate": 0.24946406523912648,
+        "diversity_pressure": 0.39551501677058587,
+        "stagnation_threshold": 6,
+        "restart_on_stagnation": false,
+        "adaptive_decay": 0.9270131605644242,
+        "min_exploration_rate": 0.03587960848741119
+      },
+      "fitness": {
+        "proof_success_rate": 1,
+        "success_proofs": [
+          {
+            "spec_hash": "2a09f066b1f1735d616b3193427b3b18d81521bc23dfc638990aa2cdefeaf037",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6608241+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 45,
+            "success": true
+          },
+          {
+            "spec_hash": "f9747b1264a0d2dd06eec9c5290d98fa01768d46ce1b2719f9712bda688bbc1e",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6608241+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 57,
+            "success": true
+          },
+          {
+            "spec_hash": "483fb08d716c97344af38fa6ce8f8c6ff6330c91529cab978a8439d14e200056",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6608241+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 53,
+            "success": true
+          },
+          {
+            "spec_hash": "b0e43ec39b4dbdf05583ad37be5cfe344c0311ae4b8c25843589e52a9a7eb18d",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6608241+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 41,
+            "success": true
+          },
+          {
+            "spec_hash": "f895dfefed1086871276c1631dd6ebfc051b615c16015146b1c8ddc2d6ce029f",
+            "candidate_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "proof_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lean_version": "lean4",
+            "timestamp": "2026-01-27T15:01:52.6608241+01:00",
+            "duration": 0,
+            "proof_steps": -1,
+            "complexity": 45,
+            "success": true
+          }
+        ],
+        "capability_proofs": [],
+        "empirical_score": 1,
+        "verified_utility": 0.99518,
+        "novelty_score": 0,
+        "avg_proof_complexity": 48.2,
+        "avg_proof_time": 0,
+        "total_evaluation_time": 0,
+        "evaluated_at": "2026-01-27T15:01:52.6608241+01:00"
+      },
+      "created_at": "2026-01-27T15:01:52.6608241+01:00"
+    }
+  ],
+  "anti_hack": {
+    "TotalViolations": 30,
+    "BlockedCount": 0,
+    "ViolationsByType": {
+      "no_novelty": 30
+    }
+  }
+}

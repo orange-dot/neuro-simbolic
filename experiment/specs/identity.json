@@ -1,0 +1,18 @@
+{
+  "spec": {
+    "name": "Identity",
+    "state": "Nat",
+    "inv": { "true": true },
+    "goal": { "eq": [{ "var": "s" }, { "var": "s" }] },
+    "step": { "eq": [{ "var": "s'" }, { "var": "s" }] },
+    "metric": { "nat": 0 }
+  },
+  "candidate": {
+    "name": "IdentityStep",
+    "transform": { "var": "s" }
+  },
+  "proof": {
+    "name": "IdentityStepProof",
+    "auto": true
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "00c99e43ab6f02fc",
+  "spec_name": "Identity",
+  "candidate_name": "IdentityCandidate",
+  "proof_name": "IdentityProof",
+  "success": true,
+  "timestamp": "2026-01-27T15:01:33.062637+01:00",
+  "duration": 2538166700,
+  "metrics": {
+    "duration_ms": 0,
+    "proof_steps": -1,
+    "complexity": 41,
+    "reuse_ratio": 0,
+    "error_count": 0,
+    "warning_count": 0
+  },
+  "ir_hash": "19fb52107e6358c9cc8647c484628e5037355e7b52d0097157d1014d862d7126"
+}

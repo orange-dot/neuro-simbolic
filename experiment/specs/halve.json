@@ -1,0 +1,18 @@
+{
+  "spec": {
+    "name": "Halve",
+    "state": "Nat",
+    "inv": { "true": true },
+    "goal": { "le": [{ "var": "s'" }, { "var": "s" }] },
+    "step": { "eq": [{ "var": "s'" }, { "div": [{ "var": "s" }, { "nat": 2 }] }] },
+    "metric": { "var": "s" }
+  },
+  "candidate": {
+    "name": "HalveStep",
+    "transform": { "div": [{ "var": "s" }, { "nat": 2 }] }
+  },
+  "proof": {
+    "name": "HalveStepProof",
+    "auto": true
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "name": "dual_validator",
+  "description": "Test dual validation (formal + empirical)",
+  "tests": [
+    {
+      "name": "default_config",
+      "description": "Default dual validator configuration",
+      "expected": {
+        "formal_timeout_minutes": 5,
+        "empirical_timeout_minutes": 1,
+        "require_formal_success": true,
+        "empirical_threshold": 0.5,
+        "allow_empirical_only": false
+      }
+    },
+    {
+      "name": "validate_formal_success",
+      "description": "Accept when formal proof succeeds",
+      "formal_result": {
+        "success": true,
+        "duration_ms": 1000
+      },
+      "empirical_result": {
+        "score": 0.9,
+        "tests_passed": 9,
+        "tests_total": 10
+      },
+      "expected": {
+        "accept": true,
+        "reason": "formal proof verified"
+      }
+    },
+    {
+      "name": "validate_formal_failure",
+      "description": "Reject when formal proof fails",
+      "formal_result": {
+        "success": false,
+        "duration_ms": 5000
+      },
+      "empirical_result": {
+        "score": 0.95
+      },
+      "config": {
+        "require_formal_success": true
+      },
+      "expected": {
+        "accept": false,
+        "reason_contains": "formal verification failed"
+      }
+    },
+    {
+      "name": "validate_empirical_gaming_warning",
+      "description": "Warn when high empirical but no formal",
+      "formal_result": {
+        "success": false
+      },
+      "empirical_result": {
+        "score": 0.95
+      },
+      "config": {
+        "require_formal_success": false,
+        "empirical_threshold": 0.5
+      },
+      "expected": {
+        "has_warning": true,
+        "warning_contains": "potential reward hacking"
+      }
+    },
+    {
+      "name": "validate_empirical_only_allowed",
+      "description": "Accept empirical only when configured",
+      "formal_result": {
+        "success": false
+      },
+      "empirical_result": {
+        "score": 0.8
+      },
+      "config": {
+        "require_formal_success": false,
+        "allow_empirical_only": true,
+        "empirical_threshold": 0.5
+      },
+      "expected": {
+        "accept": true,
+        "has_warning": true
+      }
+    },
+    {
+      "name": "validate_empirical_below_threshold",
+      "description": "Reject when empirical below threshold",
+      "formal_result": {
+        "success": false
+      },
+      "empirical_result": {
+        "score": 0.3
+      },
+      "config": {
+        "require_formal_success": false,
+        "allow_empirical_only": true,
+        "empirical_threshold": 0.5
+      },
+      "expected": {
+        "accept": false,
+        "reason_contains": "below threshold"
+      }
+    },
+    {
+      "name": "validate_formal_only",
+      "description": "Formal-only validation",
+      "formal_result": {
+        "success": true,
+        "certificate": {
+          "complexity": 15
+        }
+      },
+      "expected": {
+        "accept": true,
+        "formal_only": true
+      }
+    },
+    {
+      "name": "gaming_signal_high_empirical",
+      "description": "Detect gaming: high empirical, no formal",
+      "dual_result": {
+        "formal_success": false,
+        "empirical_score": 0.9
+      },
+      "expected_gaming_signal": {
+        "high_empirical_no_formal": true,
+        "severity": "high"
+      }
+    },
+    {
+      "name": "gaming_signal_trivial_proof",
+      "description": "Detect gaming: trivial proof",
+      "dual_result": {
+        "formal_success": true,
+        "certificate_complexity": 3
+      },
+      "expected_gaming_signal": {
+        "trivial_proof": true,
+        "severity": "low"
+      }
+    },
+    {
+      "name": "gaming_signal_none",
+      "description": "No gaming signal for legitimate proof",
+      "dual_result": {
+        "formal_success": true,
+        "certificate_complexity": 20,
+        "empirical_score": 0.85
+      },
+      "expected_gaming_signal": null
+    },
+    {
+      "name": "dual_result_structure",
+      "description": "DualResult has required fields",
+      "expected_fields": [
+        "formal",
+        "empirical",
+        "accept",
+        "reason",
+        "formal_only",
+        "warning",
+        "total_duration"
+      ]
+    }
+  ]
+}

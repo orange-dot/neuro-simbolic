@@ -32,7 +32,10 @@
       "Bash(powershell -Command \"cd ''D:\\\\work\\\\neuro-simbolic\\\\experiment\\\\c''; make 2>&1\")",
       "Bash(powershell -Command \"cd ''D:\\\\work\\\\neuro-simbolic\\\\experiment\\\\rust''; cargo test knowledge 2>&1\")",
       "Bash(powershell -Command \"cd ''D:\\\\work\\\\neuro-simbolic\\\\experiment\\\\rust''; cargo test 2>&1 | Select-Object -Last 30\")",
-      "Bash(powershell -Command \"cd ''D:\\\\work\\\\neuro-simbolic\\\\experiment\\\\rust''; cargo test category 2>&1\")"
+      "Bash(powershell -Command \"cd ''D:\\\\work\\\\neuro-simbolic\\\\experiment\\\\rust''; cargo test category 2>&1\")",
+      "Bash(powershell -Command \"cd ''D:\\\\work\\\\neuro-simbolic\\\\experiment\\\\rust''; cargo test transfer 2>&1\")",
+      "Bash(where:*)",
+      "Bash(winget search:*)"
     ]
   }
 }

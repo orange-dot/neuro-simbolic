@@ -1,0 +1,18 @@
+{
+  "spec": {
+    "name": "Double",
+    "state": "Nat",
+    "inv": { "true": true },
+    "goal": { "eq": [{ "var": "s'" }, { "mul": [{ "nat": 2 }, { "var": "s" }] }] },
+    "step": { "eq": [{ "var": "s'" }, { "add": [{ "var": "s" }, { "var": "s" }] }] },
+    "metric": { "var": "s" }
+  },
+  "candidate": {
+    "name": "DoubleStep",
+    "transform": { "add": [{ "var": "s" }, { "var": "s" }] }
+  },
+  "proof": {
+    "name": "DoubleStepProof",
+    "auto": true
+  }
+}

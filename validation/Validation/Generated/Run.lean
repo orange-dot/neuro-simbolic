@@ -1,7 +1,7 @@
-import Validation.Generated.ConstZero
-import Validation.Generated.ConstZeroCandidate
-import Validation.Generated.ConstZeroProofProof
+import Validation.Generated.Increment
+import Validation.Generated.IncrementCandidate
+import Validation.Generated.IncrementProofProof
 
-#check Validation.Generated.ConstZeroProofProof.ConstZeroProof_preserves_inv
-#check Validation.Generated.ConstZeroProofProof.ConstZeroProof_respects_step
-#check Validation.Generated.ConstZeroProofProof.ConstZeroProof_metric_nonincreasing
+#check Validation.Generated.IncrementProofProof.IncrementProof_preserves_inv
+#check Validation.Generated.IncrementProofProof.IncrementProof_respects_step
+#check Validation.Generated.IncrementProofProof.IncrementProof_metric_nonincreasing

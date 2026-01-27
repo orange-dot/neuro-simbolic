@@ -1,0 +1,18 @@
+{
+  "spec": {
+    "name": "Increment",
+    "state": "Nat",
+    "inv": { "true": true },
+    "goal": { "gt": [{ "var": "s'" }, { "var": "s" }] },
+    "step": { "eq": [{ "var": "s'" }, { "succ": { "var": "s" } }] },
+    "metric": { "var": "s" }
+  },
+  "candidate": {
+    "name": "IncrementStep",
+    "transform": { "succ": { "var": "s" } }
+  },
+  "proof": {
+    "name": "IncrementStepProof",
+    "auto": true
+  }
+}

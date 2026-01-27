@@ -1,0 +1,18 @@
+{
+  "id": "0263b30b486b8db8",
+  "spec_name": "Increment",
+  "candidate_name": "IncrementCandidate",
+  "proof_name": "IncrementProof",
+  "success": true,
+  "timestamp": "2026-01-27T15:01:38.5893566+01:00",
+  "duration": 5513478200,
+  "metrics": {
+    "duration_ms": 0,
+    "proof_steps": -1,
+    "complexity": 45,
+    "reuse_ratio": 0,
+    "error_count": 0,
+    "warning_count": 0
+  },
+  "ir_hash": "f784eddfc7a7dfc77a83db18284ef173b60fe2935b78e71f44d597e96f6f7c0a"
+}

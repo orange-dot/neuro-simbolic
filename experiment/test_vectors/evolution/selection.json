@@ -1,0 +1,141 @@
+{
+  "name": "selection_strategies",
+  "description": "Test selection strategies for evolution",
+  "tests": [
+    {
+      "name": "tournament_selection_new",
+      "description": "Create tournament selection",
+      "tournament_size": 5,
+      "expected": {
+        "tournament_size": 5
+      }
+    },
+    {
+      "name": "tournament_selection_min_size",
+      "description": "Tournament size minimum is 2",
+      "tournament_size": 1,
+      "expected": {
+        "tournament_size": 2
+      }
+    },
+    {
+      "name": "tournament_selection_empty",
+      "description": "Empty population returns nil",
+      "population": [],
+      "count": 3,
+      "expected": null
+    },
+    {
+      "name": "tournament_selection_picks_best",
+      "description": "Tournament tends to pick higher fitness",
+      "population": [
+        {"id": "v1", "fitness": {"verified_utility": 0.9}},
+        {"id": "v2", "fitness": {"verified_utility": 0.3}},
+        {"id": "v3", "fitness": {"verified_utility": 0.1}}
+      ],
+      "tournament_size": 3,
+      "count": 1,
+      "expected": {
+        "selected_id": "v1"
+      }
+    },
+    {
+      "name": "novelty_selection_new",
+      "description": "Create novelty selection",
+      "k": 15,
+      "expected": {
+        "k": 15,
+        "archive_empty": true
+      }
+    },
+    {
+      "name": "novelty_selection_default_k",
+      "description": "Default k is 15",
+      "k": 0,
+      "expected": {
+        "k": 15
+      }
+    },
+    {
+      "name": "novelty_selection_diverse_population",
+      "description": "Novelty selection prefers diverse behaviors",
+      "population": [
+        {"id": "v1", "fitness": {"proof_success_rate": 0.5, "avg_proof_complexity": 10}},
+        {"id": "v2", "fitness": {"proof_success_rate": 0.5, "avg_proof_complexity": 10}},
+        {"id": "v3", "fitness": {"proof_success_rate": 0.9, "avg_proof_complexity": 50}}
+      ],
+      "count": 1,
+      "expected": {
+        "selected_is_diverse": true
+      }
+    },
+    {
+      "name": "elitist_selection_new",
+      "description": "Create elitist selection",
+      "ratio": 0.2,
+      "expected": {
+        "ratio": 0.2
+      }
+    },
+    {
+      "name": "elitist_selection_clamp_ratio",
+      "description": "Ratio is clamped to [0, 1]",
+      "tests": [
+        {"ratio": -0.5, "expected_ratio": 0.0},
+        {"ratio": 1.5, "expected_ratio": 1.0}
+      ]
+    },
+    {
+      "name": "elitist_selection_top_n",
+      "description": "Elitist selection returns top by fitness",
+      "population": [
+        {"id": "v1", "fitness": {"verified_utility": 0.3}},
+        {"id": "v2", "fitness": {"verified_utility": 0.9}},
+        {"id": "v3", "fitness": {"verified_utility": 0.6}}
+      ],
+      "count": 2,
+      "expected": {
+        "selected_ids": ["v2", "v3"]
+      }
+    },
+    {
+      "name": "combined_selection_new",
+      "description": "Create combined selection",
+      "strategies": ["tournament", "elitist"],
+      "weights": [0.7, 0.3],
+      "expected": {
+        "strategy_count": 2
+      }
+    },
+    {
+      "name": "combined_selection_equal_weights",
+      "description": "Equal weights if not specified",
+      "strategies": ["tournament", "novelty", "elitist"],
+      "expected": {
+        "weight_0": 0.333,
+        "weight_1": 0.333,
+        "weight_2": 0.333
+      }
+    },
+    {
+      "name": "euclidean_distance",
+      "description": "Euclidean distance computation",
+      "tests": [
+        {"a": [0, 0], "b": [3, 4], "expected": 5.0},
+        {"a": [1, 2, 3], "b": [1, 2, 3], "expected": 0.0},
+        {"a": [0], "b": [1, 2], "expected": "max_float"}
+      ]
+    },
+    {
+      "name": "map_elites_selection",
+      "description": "MAP-Elites selects from niches",
+      "niches": ["niche_a", "niche_b", "niche_c"],
+      "variants_per_niche": 2,
+      "count": 3,
+      "expected": {
+        "selected_count": 3,
+        "from_different_niches": true
+      }
+    }
+  ]
+}

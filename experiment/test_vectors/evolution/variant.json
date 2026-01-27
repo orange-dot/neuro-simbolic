@@ -1,0 +1,165 @@
+{
+  "name": "agent_variant",
+  "description": "Test agent variant operations",
+  "tests": [
+    {
+      "name": "new_variant",
+      "description": "Create a new variant",
+      "id": "variant_001",
+      "generation": 0,
+      "expected": {
+        "id": "variant_001",
+        "generation": 0,
+        "has_default_genome": true,
+        "is_evaluated": false
+      }
+    },
+    {
+      "name": "variant_structure",
+      "description": "Variant has required fields",
+      "expected_fields": [
+        "id",
+        "generation",
+        "parent_ids",
+        "mutation_log",
+        "loop_config",
+        "rule_sets",
+        "prompts",
+        "strategy",
+        "fitness",
+        "metadata",
+        "created_at"
+      ]
+    },
+    {
+      "name": "clone_variant",
+      "description": "Clone preserves fields but not fitness",
+      "original": {
+        "id": "v1",
+        "generation": 5,
+        "parent_ids": ["p1", "p2"],
+        "fitness": {"proof_success_rate": 0.8}
+      },
+      "expected": {
+        "id_same": true,
+        "generation_same": true,
+        "parent_ids_same": true,
+        "fitness_null": true
+      }
+    },
+    {
+      "name": "mutation_types",
+      "description": "All mutation types",
+      "expected_types": [
+        "point",
+        "structure",
+        "crossover",
+        "random"
+      ]
+    },
+    {
+      "name": "mutation_logged",
+      "description": "Mutations are logged",
+      "variant_id": "v1",
+      "mutation_rate": 0.1,
+      "expected": {
+        "mutation_log_count_min": 1,
+        "mutation_has_type": true,
+        "mutation_has_timestamp": true
+      }
+    },
+    {
+      "name": "crossover",
+      "description": "Crossover creates child with both parents",
+      "parent1_id": "p1",
+      "parent2_id": "p2",
+      "child_id": "c1",
+      "generation": 3,
+      "expected": {
+        "child_id": "c1",
+        "child_generation": 3,
+        "parent_ids": ["p1", "p2"],
+        "has_crossover_mutation_log": true
+      }
+    },
+    {
+      "name": "is_evaluated",
+      "description": "IsEvaluated checks fitness presence",
+      "tests": [
+        {"fitness": null, "expected": false},
+        {"fitness": {"proof_success_rate": 0.5}, "expected": true}
+      ]
+    },
+    {
+      "name": "verified_fitness_structure",
+      "description": "VerifiedFitness has required fields",
+      "expected_fields": [
+        "proof_success_rate",
+        "success_proofs",
+        "capability_proofs",
+        "empirical_score",
+        "verified_utility",
+        "novelty_score",
+        "avg_proof_complexity",
+        "avg_proof_time",
+        "total_evaluation_time",
+        "evaluated_at"
+      ]
+    },
+    {
+      "name": "verified_utility_basic",
+      "description": "Verified utility computation",
+      "fitness": {
+        "proof_success_rate": 0.8,
+        "capability_proofs": [],
+        "avg_proof_complexity": 0
+      },
+      "novelty_weight": 0.2,
+      "expected": {
+        "verified_utility": 0.8
+      }
+    },
+    {
+      "name": "verified_utility_with_novelty",
+      "description": "Verified utility with novelty bonus",
+      "fitness": {
+        "proof_success_rate": 0.7,
+        "capability_proofs": [
+          {"is_novel": true},
+          {"is_novel": true},
+          {"is_novel": false}
+        ]
+      },
+      "novelty_weight": 0.2,
+      "expected": {
+        "verified_utility_approx": 0.833
+      }
+    },
+    {
+      "name": "verified_utility_complexity_penalty",
+      "description": "High complexity reduces utility",
+      "fitness": {
+        "proof_success_rate": 0.9,
+        "avg_proof_complexity": 200
+      },
+      "novelty_weight": 0.0,
+      "expected": {
+        "verified_utility_less_than": 0.9
+      }
+    },
+    {
+      "name": "is_better_than_null",
+      "description": "Any fitness is better than null",
+      "fitness1": {"verified_utility": 0.5},
+      "fitness2": null,
+      "expected": true
+    },
+    {
+      "name": "is_better_than_comparison",
+      "description": "Compare by verified utility",
+      "fitness1": {"verified_utility": 0.7},
+      "fitness2": {"verified_utility": 0.6},
+      "expected": true
+    }
+  ]
+}
