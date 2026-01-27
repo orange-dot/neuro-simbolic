@@ -1,0 +1,161 @@
+{
+  "name": "category_transfer",
+  "description": "Test proof transfer engine",
+  "tests": [
+    {
+      "name": "transfer_config_defaults",
+      "description": "Default config values",
+      "expected": {
+        "max_path_length": 5,
+        "enable_caching": true,
+        "validate_results": true,
+        "timeout_seconds": 30
+      }
+    },
+    {
+      "name": "transfer_simple_spec",
+      "description": "Transfer a simple specification",
+      "setup": {
+        "functors": [
+          {
+            "name": "nat_to_int",
+            "source": "Nat",
+            "target": "Int",
+            "op_map": {"nat": "int", "pred": "sub", "succ": "add"}
+          }
+        ]
+      },
+      "spec": {
+        "name": "countdown",
+        "state": "Nat",
+        "inv": {"always": {"le": [{"var": "n"}, {"nat": 100}]}},
+        "goal": {"eventually": {"eq": [{"var": "n"}, {"nat": 0}]}},
+        "step": {"pred": {"var": "n"}}
+      },
+      "source": "Nat",
+      "target": "Int",
+      "expected": {
+        "success": true,
+        "functor_path": ["nat_to_int"],
+        "transformed_name_suffix": "_Int"
+      }
+    },
+    {
+      "name": "transfer_no_path",
+      "description": "Transfer with no functor path should fail",
+      "setup": {
+        "functors": [
+          {"name": "f1", "source": "A", "target": "B"}
+        ]
+      },
+      "source": "A",
+      "target": "C",
+      "expected": {
+        "success": false,
+        "error_contains": "no functor path"
+      }
+    },
+    {
+      "name": "transfer_path_too_long",
+      "description": "Transfer with path exceeding max length should fail",
+      "config": {
+        "max_path_length": 2
+      },
+      "setup": {
+        "functors": [
+          {"name": "f1", "source": "A", "target": "B"},
+          {"name": "f2", "source": "B", "target": "C"},
+          {"name": "f3", "source": "C", "target": "D"}
+        ]
+      },
+      "source": "A",
+      "target": "D",
+      "expected": {
+        "success": false,
+        "error_contains": "exceeds maximum"
+      }
+    },
+    {
+      "name": "transfer_caching",
+      "description": "Cached transfers should return same result",
+      "config": {
+        "enable_caching": true
+      },
+      "setup": {
+        "functors": [
+          {"name": "f1", "source": "A", "target": "B"}
+        ]
+      },
+      "spec": {"name": "test"},
+      "source": "A",
+      "target": "B",
+      "call_count": 2,
+      "expected": {
+        "cache_hits": 1
+      }
+    },
+    {
+      "name": "can_transfer_true",
+      "description": "CanTransfer returns true for valid path",
+      "setup": {
+        "functors": [
+          {"name": "f1", "source": "A", "target": "B"}
+        ]
+      },
+      "source": "A",
+      "target": "B",
+      "expected": true
+    },
+    {
+      "name": "can_transfer_false",
+      "description": "CanTransfer returns false for invalid path",
+      "setup": {
+        "functors": [
+          {"name": "f1", "source": "A", "target": "B"}
+        ]
+      },
+      "source": "A",
+      "target": "C",
+      "expected": false
+    },
+    {
+      "name": "transfer_stats",
+      "description": "Transfer statistics tracking",
+      "setup": {
+        "functors": [
+          {"name": "f1", "source": "A", "target": "B"},
+          {"name": "f2", "source": "B", "target": "C"}
+        ]
+      },
+      "transfers": [
+        {"source": "A", "target": "B"},
+        {"source": "A", "target": "C"},
+        {"source": "A", "target": "D"}
+      ],
+      "expected_stats": {
+        "total_transfers": 3,
+        "successful_transfers": 2,
+        "failed_transfers": 1
+      }
+    },
+    {
+      "name": "preserved_properties",
+      "description": "Transfer should track preserved properties",
+      "setup": {
+        "functors": [
+          {
+            "name": "f1",
+            "source": "A",
+            "target": "B",
+            "preserves": ["termination", "correctness"]
+          }
+        ]
+      },
+      "source": "A",
+      "target": "B",
+      "expected": {
+        "preserved_properties": ["termination", "correctness"]
+      }
+    }
+  ]
+}

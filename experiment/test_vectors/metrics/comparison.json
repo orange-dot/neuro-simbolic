@@ -1,0 +1,131 @@
+{
+  "name": "metric_comparison",
+  "description": "Test Pareto dominance comparison between MetricReports",
+  "comparison_results": {
+    "better_than": 1,
+    "worse_than": -1,
+    "incomparable": 0,
+    "equal": 2
+  },
+  "tests": [
+    {
+      "name": "a_dominates_b",
+      "description": "Report A dominates B (better on all metrics)",
+      "report_a": {
+        "proof_success": true,
+        "duration_ms": 100,
+        "proof_steps": 10,
+        "complexity": 5,
+        "reuse_ratio": 0.8,
+        "error_count": 0
+      },
+      "report_b": {
+        "proof_success": false,
+        "duration_ms": 200,
+        "proof_steps": 20,
+        "complexity": 10,
+        "reuse_ratio": 0.5,
+        "error_count": 2
+      },
+      "expected": "better_than"
+    },
+    {
+      "name": "b_dominates_a",
+      "description": "Report B dominates A",
+      "report_a": {
+        "proof_success": false,
+        "duration_ms": 500,
+        "proof_steps": 50,
+        "complexity": 20,
+        "reuse_ratio": 0.2,
+        "error_count": 5
+      },
+      "report_b": {
+        "proof_success": true,
+        "duration_ms": 100,
+        "proof_steps": 10,
+        "complexity": 5,
+        "reuse_ratio": 0.9,
+        "error_count": 0
+      },
+      "expected": "worse_than"
+    },
+    {
+      "name": "pareto_incomparable",
+      "description": "Neither dominates - A better on some, B better on others",
+      "report_a": {
+        "proof_success": true,
+        "duration_ms": 500,
+        "proof_steps": 10,
+        "complexity": 5,
+        "reuse_ratio": 0.5,
+        "error_count": 0
+      },
+      "report_b": {
+        "proof_success": true,
+        "duration_ms": 100,
+        "proof_steps": 50,
+        "complexity": 20,
+        "reuse_ratio": 0.9,
+        "error_count": 1
+      },
+      "expected": "incomparable"
+    },
+    {
+      "name": "equal_reports",
+      "description": "Both reports have identical metrics",
+      "report_a": {
+        "proof_success": true,
+        "duration_ms": 100,
+        "proof_steps": 10,
+        "complexity": 5,
+        "reuse_ratio": 0.5,
+        "error_count": 0
+      },
+      "report_b": {
+        "proof_success": true,
+        "duration_ms": 100,
+        "proof_steps": 10,
+        "complexity": 5,
+        "reuse_ratio": 0.5,
+        "error_count": 0
+      },
+      "expected": "equal"
+    },
+    {
+      "name": "null_a",
+      "description": "Null report A is worse than valid B",
+      "report_a": null,
+      "report_b": {
+        "proof_success": true,
+        "duration_ms": 100,
+        "proof_steps": 10,
+        "complexity": 5,
+        "reuse_ratio": 0.5,
+        "error_count": 0
+      },
+      "expected": "worse_than"
+    },
+    {
+      "name": "null_b",
+      "description": "Valid report A is better than null B",
+      "report_a": {
+        "proof_success": true,
+        "duration_ms": 100,
+        "proof_steps": 10,
+        "complexity": 5,
+        "reuse_ratio": 0.5,
+        "error_count": 0
+      },
+      "report_b": null,
+      "expected": "better_than"
+    },
+    {
+      "name": "both_null",
+      "description": "Both null reports are equal",
+      "report_a": null,
+      "report_b": null,
+      "expected": "equal"
+    }
+  ]
+}

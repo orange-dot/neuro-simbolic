@@ -1,0 +1,32 @@
+{
+  "name": "metric_weights",
+  "description": "Test MetricWeight and DefaultWeights",
+  "default_weights": [
+    {"name": "proof_success", "weight": 1.0, "higher": true},
+    {"name": "duration_ms", "weight": 0.3, "higher": false},
+    {"name": "proof_steps", "weight": 0.2, "higher": false},
+    {"name": "complexity", "weight": 0.1, "higher": false},
+    {"name": "reuse_ratio", "weight": 0.2, "higher": true},
+    {"name": "error_count", "weight": 0.5, "higher": false}
+  ],
+  "tests": [
+    {
+      "name": "default_weights_count",
+      "description": "DefaultWeights should return 6 weights",
+      "expected_count": 6
+    },
+    {
+      "name": "proof_success_weight",
+      "description": "proof_success should have weight 1.0 and higher=true",
+      "weight_name": "proof_success",
+      "expected_weight": 1.0,
+      "expected_higher": true
+    },
+    {
+      "name": "duration_weight",
+      "description": "duration_ms should have higher=false (lower is better)",
+      "weight_name": "duration_ms",
+      "expected_higher": false
+    }
+  ]
+}

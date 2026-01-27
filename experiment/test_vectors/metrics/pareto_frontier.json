@@ -1,0 +1,140 @@
+{
+  "name": "pareto_frontier",
+  "description": "Test Pareto frontier computation",
+  "tests": [
+    {
+      "name": "empty_set",
+      "description": "Empty set returns empty frontier",
+      "reports": [],
+      "expected_frontier_count": 0
+    },
+    {
+      "name": "single_report",
+      "description": "Single report is its own frontier",
+      "reports": [
+        {
+          "proof_success": true,
+          "duration_ms": 100,
+          "proof_steps": 10,
+          "complexity": 5,
+          "reuse_ratio": 0.5,
+          "error_count": 0
+        }
+      ],
+      "expected_frontier_count": 1
+    },
+    {
+      "name": "one_dominates_all",
+      "description": "One report dominates all others",
+      "reports": [
+        {
+          "id": "best",
+          "proof_success": true,
+          "duration_ms": 10,
+          "proof_steps": 5,
+          "complexity": 1,
+          "reuse_ratio": 0.99,
+          "error_count": 0
+        },
+        {
+          "id": "worse1",
+          "proof_success": true,
+          "duration_ms": 100,
+          "proof_steps": 50,
+          "complexity": 10,
+          "reuse_ratio": 0.5,
+          "error_count": 1
+        },
+        {
+          "id": "worse2",
+          "proof_success": false,
+          "duration_ms": 500,
+          "proof_steps": 100,
+          "complexity": 50,
+          "reuse_ratio": 0.1,
+          "error_count": 5
+        }
+      ],
+      "expected_frontier_count": 1,
+      "expected_frontier_ids": ["best"]
+    },
+    {
+      "name": "multiple_on_frontier",
+      "description": "Multiple Pareto-incomparable reports on frontier",
+      "reports": [
+        {
+          "id": "fast",
+          "proof_success": true,
+          "duration_ms": 10,
+          "proof_steps": 100,
+          "complexity": 50,
+          "reuse_ratio": 0.2,
+          "error_count": 0
+        },
+        {
+          "id": "simple",
+          "proof_success": true,
+          "duration_ms": 500,
+          "proof_steps": 5,
+          "complexity": 1,
+          "reuse_ratio": 0.1,
+          "error_count": 0
+        },
+        {
+          "id": "reusable",
+          "proof_success": true,
+          "duration_ms": 200,
+          "proof_steps": 50,
+          "complexity": 20,
+          "reuse_ratio": 0.95,
+          "error_count": 0
+        },
+        {
+          "id": "dominated",
+          "proof_success": true,
+          "duration_ms": 1000,
+          "proof_steps": 200,
+          "complexity": 80,
+          "reuse_ratio": 0.1,
+          "error_count": 3
+        }
+      ],
+      "expected_frontier_count": 3,
+      "expected_frontier_ids": ["fast", "simple", "reusable"]
+    },
+    {
+      "name": "all_equal",
+      "description": "All equal reports are on the frontier",
+      "reports": [
+        {
+          "id": "a",
+          "proof_success": true,
+          "duration_ms": 100,
+          "proof_steps": 10,
+          "complexity": 5,
+          "reuse_ratio": 0.5,
+          "error_count": 0
+        },
+        {
+          "id": "b",
+          "proof_success": true,
+          "duration_ms": 100,
+          "proof_steps": 10,
+          "complexity": 5,
+          "reuse_ratio": 0.5,
+          "error_count": 0
+        },
+        {
+          "id": "c",
+          "proof_success": true,
+          "duration_ms": 100,
+          "proof_steps": 10,
+          "complexity": 5,
+          "reuse_ratio": 0.5,
+          "error_count": 0
+        }
+      ],
+      "expected_frontier_count": 3
+    }
+  ]
+}

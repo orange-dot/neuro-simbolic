@@ -1,0 +1,110 @@
+{
+  "name": "artifact_queries",
+  "description": "Test artifact query operations",
+  "tests": [
+    {
+      "name": "find_by_spec",
+      "description": "Should find artifacts by spec name",
+      "artifacts": [
+        {"spec_name": "countdown", "candidate_name": "c1"},
+        {"spec_name": "countdown", "candidate_name": "c2"},
+        {"spec_name": "other", "candidate_name": "c3"}
+      ],
+      "query_spec": "countdown",
+      "expected_count": 2
+    },
+    {
+      "name": "find_by_spec_empty",
+      "description": "Should return empty for non-matching spec",
+      "artifacts": [
+        {"spec_name": "countdown", "candidate_name": "c1"}
+      ],
+      "query_spec": "nonexistent",
+      "expected_count": 0
+    },
+    {
+      "name": "find_by_ir_hash",
+      "description": "Should find artifacts by IR hash",
+      "artifacts": [
+        {"spec_name": "s1", "candidate_name": "c1", "ir_hash": "hash1"},
+        {"spec_name": "s2", "candidate_name": "c2", "ir_hash": "hash1"},
+        {"spec_name": "s3", "candidate_name": "c3", "ir_hash": "hash2"}
+      ],
+      "query_ir_hash": "hash1",
+      "expected_count": 2
+    },
+    {
+      "name": "get_latest_successful",
+      "description": "Should return most recent successful artifact",
+      "artifacts": [
+        {"spec_name": "test", "success": true, "timestamp": "2024-01-01T10:00:00Z"},
+        {"spec_name": "test", "success": false, "timestamp": "2024-01-01T14:00:00Z"},
+        {"spec_name": "test", "success": true, "timestamp": "2024-01-01T12:00:00Z"}
+      ],
+      "query_spec": "test",
+      "expected_timestamp": "2024-01-01T12:00:00Z"
+    },
+    {
+      "name": "get_latest_successful_none",
+      "description": "Should return null if no successful artifacts",
+      "artifacts": [
+        {"spec_name": "test", "success": false, "timestamp": "2024-01-01T10:00:00Z"},
+        {"spec_name": "test", "success": false, "timestamp": "2024-01-01T12:00:00Z"}
+      ],
+      "query_spec": "test",
+      "expected_result": null
+    },
+    {
+      "name": "get_best_by_metric_duration",
+      "description": "Should return artifact with lowest duration",
+      "artifacts": [
+        {"spec_name": "test", "metrics": {"duration_ms": 200}},
+        {"spec_name": "test", "metrics": {"duration_ms": 100}},
+        {"spec_name": "test", "metrics": {"duration_ms": 300}}
+      ],
+      "query_spec": "test",
+      "query_metric": "duration_ms",
+      "expected_metric_value": 100
+    },
+    {
+      "name": "get_best_by_metric_reuse",
+      "description": "Should return artifact with highest reuse_ratio",
+      "artifacts": [
+        {"spec_name": "test", "metrics": {"reuse_ratio": 0.5}},
+        {"spec_name": "test", "metrics": {"reuse_ratio": 0.9}},
+        {"spec_name": "test", "metrics": {"reuse_ratio": 0.3}}
+      ],
+      "query_spec": "test",
+      "query_metric": "reuse_ratio",
+      "expected_metric_value": 0.9
+    },
+    {
+      "name": "get_metric_history",
+      "description": "Should return metric values over time",
+      "artifacts": [
+        {"spec_name": "test", "timestamp": "2024-01-01T10:00:00Z", "success": true, "metrics": {"duration_ms": 300}},
+        {"spec_name": "test", "timestamp": "2024-01-01T12:00:00Z", "success": true, "metrics": {"duration_ms": 200}},
+        {"spec_name": "test", "timestamp": "2024-01-01T14:00:00Z", "success": false, "metrics": {"duration_ms": 150}}
+      ],
+      "query_spec": "test",
+      "query_metric": "duration_ms",
+      "expected_points": [
+        {"timestamp": "2024-01-01T10:00:00Z", "value": 300, "success": true},
+        {"timestamp": "2024-01-01T12:00:00Z", "value": 200, "success": true},
+        {"timestamp": "2024-01-01T14:00:00Z", "value": 150, "success": false}
+      ]
+    },
+    {
+      "name": "get_best_custom_metric",
+      "description": "Should work with additional metrics",
+      "artifacts": [
+        {"spec_name": "test", "metrics": {"additional": {"custom": 0.5}}},
+        {"spec_name": "test", "metrics": {"additional": {"custom": 0.9}}},
+        {"spec_name": "test", "metrics": {"additional": {"custom": 0.3}}}
+      ],
+      "query_spec": "test",
+      "query_metric": "custom",
+      "expected_metric_value": 0.9
+    }
+  ]
+}

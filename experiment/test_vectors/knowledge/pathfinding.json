@@ -1,0 +1,178 @@
+{
+  "name": "knowledge_pathfinding",
+  "description": "Test shortest path and subgraph extraction",
+  "tests": [
+    {
+      "name": "find_path_direct",
+      "description": "Find direct path between connected nodes",
+      "setup": {
+        "nodes": [
+          {"id": "a", "type": "spec"},
+          {"id": "b", "type": "proof"}
+        ],
+        "edges": [
+          {"from": "a", "to": "b", "type": "proves"}
+        ]
+      },
+      "query": {"from": "a", "to": "b"},
+      "expected": {
+        "found": true,
+        "node_count": 2,
+        "edge_count": 1
+      }
+    },
+    {
+      "name": "find_path_multi_hop",
+      "description": "Find path through multiple nodes",
+      "setup": {
+        "nodes": [
+          {"id": "a"}, {"id": "b"}, {"id": "c"}, {"id": "d"}
+        ],
+        "edges": [
+          {"from": "a", "to": "b"},
+          {"from": "b", "to": "c"},
+          {"from": "c", "to": "d"}
+        ]
+      },
+      "query": {"from": "a", "to": "d"},
+      "expected": {
+        "found": true,
+        "node_count": 4,
+        "edge_count": 3
+      }
+    },
+    {
+      "name": "find_path_shortest",
+      "description": "Should find shortest path when multiple exist",
+      "setup": {
+        "nodes": [
+          {"id": "a"}, {"id": "b"}, {"id": "c"}, {"id": "d"}
+        ],
+        "edges": [
+          {"from": "a", "to": "b"},
+          {"from": "b", "to": "d"},
+          {"from": "a", "to": "c"},
+          {"from": "c", "to": "b"},
+          {"from": "c", "to": "d"}
+        ]
+      },
+      "query": {"from": "a", "to": "d"},
+      "expected": {
+        "found": true,
+        "node_count": 3,
+        "comment": "a->b->d or a->c->d, both length 3"
+      }
+    },
+    {
+      "name": "find_path_no_path",
+      "description": "Should return null when no path exists",
+      "setup": {
+        "nodes": [
+          {"id": "a"}, {"id": "b"}, {"id": "c"}
+        ],
+        "edges": [
+          {"from": "a", "to": "b"}
+        ]
+      },
+      "query": {"from": "a", "to": "c"},
+      "expected": {
+        "found": false
+      }
+    },
+    {
+      "name": "find_path_invalid_from",
+      "description": "Should return null for non-existent from node",
+      "setup": {
+        "nodes": [{"id": "a"}],
+        "edges": []
+      },
+      "query": {"from": "nonexistent", "to": "a"},
+      "expected": {
+        "found": false
+      }
+    },
+    {
+      "name": "find_path_invalid_to",
+      "description": "Should return null for non-existent to node",
+      "setup": {
+        "nodes": [{"id": "a"}],
+        "edges": []
+      },
+      "query": {"from": "a", "to": "nonexistent"},
+      "expected": {
+        "found": false
+      }
+    },
+    {
+      "name": "find_path_self",
+      "description": "Path to self should return single node",
+      "setup": {
+        "nodes": [{"id": "a"}],
+        "edges": []
+      },
+      "query": {"from": "a", "to": "a"},
+      "expected": {
+        "found": true,
+        "node_count": 1,
+        "edge_count": 0
+      }
+    },
+    {
+      "name": "get_subgraph",
+      "description": "Extract subgraph with specified nodes",
+      "setup": {
+        "nodes": [
+          {"id": "a"}, {"id": "b"}, {"id": "c"}, {"id": "d"}
+        ],
+        "edges": [
+          {"from": "a", "to": "b"},
+          {"from": "b", "to": "c"},
+          {"from": "c", "to": "d"},
+          {"from": "a", "to": "c"}
+        ]
+      },
+      "query": {"node_ids": ["a", "b", "c"]},
+      "expected": {
+        "node_count": 3,
+        "edge_count": 3,
+        "comment": "a->b, b->c, a->c; excludes c->d"
+      }
+    },
+    {
+      "name": "get_subgraph_empty",
+      "description": "Empty node list returns empty subgraph",
+      "setup": {
+        "nodes": [{"id": "a"}, {"id": "b"}],
+        "edges": [{"from": "a", "to": "b"}]
+      },
+      "query": {"node_ids": []},
+      "expected": {
+        "node_count": 0,
+        "edge_count": 0
+      }
+    },
+    {
+      "name": "stats",
+      "description": "Graph statistics",
+      "setup": {
+        "nodes": [
+          {"id": "s1", "type": "spec"},
+          {"id": "s2", "type": "spec"},
+          {"id": "p1", "type": "proof"},
+          {"id": "l1", "type": "lemma"}
+        ],
+        "edges": [
+          {"from": "p1", "to": "s1", "type": "proves"},
+          {"from": "p1", "to": "l1", "type": "uses"},
+          {"from": "l1", "to": "s2", "type": "generalizes"}
+        ]
+      },
+      "expected_stats": {
+        "total_nodes": 4,
+        "total_edges": 3,
+        "node_types": {"spec": 2, "proof": 1, "lemma": 1},
+        "edge_types": {"proves": 1, "uses": 1, "generalizes": 1}
+      }
+    }
+  ]
+}

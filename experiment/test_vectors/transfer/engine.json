@@ -1,0 +1,145 @@
+{
+  "name": "transfer_engine",
+  "description": "Test proof transfer engine operations",
+  "tests": [
+    {
+      "name": "new_engine_defaults",
+      "description": "New engine with default configuration",
+      "threshold": 0,
+      "expected": {
+        "threshold": 0.7,
+        "max_candidates": 10
+      }
+    },
+    {
+      "name": "new_engine_custom_threshold",
+      "description": "New engine with custom threshold",
+      "threshold": 0.85,
+      "expected": {
+        "threshold": 0.85
+      }
+    },
+    {
+      "name": "engine_config",
+      "description": "Engine with full configuration",
+      "config": {
+        "threshold": 0.8,
+        "max_candidates": 5
+      },
+      "expected": {
+        "threshold": 0.8,
+        "max_candidates": 5
+      }
+    },
+    {
+      "name": "transfer_no_graph",
+      "description": "Transfer without knowledge graph should return error",
+      "has_graph": false,
+      "target_spec": {"name": "test"},
+      "expected_error": "no knowledge graph configured"
+    },
+    {
+      "name": "transfer_no_candidates",
+      "description": "Transfer with no matching candidates",
+      "has_graph": true,
+      "target_spec": {"name": "novel", "state": "NewType"},
+      "expected": {
+        "success": false,
+        "transfer_approach": "no_candidate_found"
+      }
+    },
+    {
+      "name": "adapt_trivial_transfer",
+      "description": "Adapt proof with trivial diff",
+      "candidate": {
+        "similarity": 0.95,
+        "tactics": ["simp", "ring"]
+      },
+      "diff": {
+        "magnitude": "trivial",
+        "changed_fields": []
+      },
+      "expected": {
+        "success": true,
+        "transfer_approach": "direct_transfer",
+        "confidence_min": 0.9,
+        "adapted_tactics": ["simp", "ring"]
+      }
+    },
+    {
+      "name": "adapt_minor_transfer",
+      "description": "Adapt proof with minor diff",
+      "candidate": {
+        "similarity": 0.8,
+        "tactics": ["intro h", "cases h", "simp"]
+      },
+      "diff": {
+        "magnitude": "minor",
+        "changed_fields": ["goal"],
+        "goal_changed": true
+      },
+      "expected": {
+        "success": true,
+        "transfer_approach": "adapt_tactics",
+        "confidence_min": 0.5,
+        "confidence_max": 0.9
+      }
+    },
+    {
+      "name": "adapt_major_transfer",
+      "description": "Adapt proof with major diff",
+      "candidate": {
+        "similarity": 0.6,
+        "tactics": ["induction n", "simp", "omega"]
+      },
+      "diff": {
+        "magnitude": "major",
+        "changed_fields": ["goal", "step"],
+        "goal_changed": true,
+        "step_changed": true
+      },
+      "expected": {
+        "success": true,
+        "transfer_approach": "tactics_as_hints",
+        "confidence_max": 0.5,
+        "has_warnings": true
+      }
+    },
+    {
+      "name": "adapt_structural_fails",
+      "description": "Structural diff should not transfer",
+      "candidate": {
+        "similarity": 0.4,
+        "tactics": ["simp"]
+      },
+      "diff": {
+        "magnitude": "structural",
+        "state_changed": true
+      },
+      "expected": {
+        "success": false,
+        "transfer_approach": "new_proof_required",
+        "has_warnings": true
+      }
+    },
+    {
+      "name": "set_threshold",
+      "description": "Setting threshold updates engine",
+      "initial_threshold": 0.7,
+      "operations": [
+        {"op": "set_threshold", "value": 0.9}
+      ],
+      "expected_threshold": 0.9
+    },
+    {
+      "name": "set_threshold_invalid",
+      "description": "Invalid threshold values are ignored",
+      "initial_threshold": 0.7,
+      "operations": [
+        {"op": "set_threshold", "value": -1.0},
+        {"op": "set_threshold", "value": 1.5}
+      ],
+      "expected_threshold": 0.7
+    }
+  ]
+}

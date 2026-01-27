@@ -1,0 +1,93 @@
+{
+  "name": "artifact_store",
+  "description": "Test artifact storage operations",
+  "tests": [
+    {
+      "name": "artifact_structure",
+      "description": "Artifact should have all required fields",
+      "artifact": {
+        "id": "",
+        "spec_name": "countdown",
+        "candidate_name": "decrement",
+        "proof_name": "auto",
+        "success": true,
+        "timestamp": "2024-01-01T12:00:00Z",
+        "duration": 150000000,
+        "error_message": "",
+        "metrics": {
+          "duration_ms": 150,
+          "proof_steps": 42,
+          "complexity": 10,
+          "reuse_ratio": 0.5,
+          "error_count": 0,
+          "warning_count": 1
+        },
+        "ir_hash": "abc123"
+      },
+      "required_fields": ["id", "spec_name", "candidate_name", "proof_name", "success", "timestamp", "duration"]
+    },
+    {
+      "name": "save_generates_id",
+      "description": "Saving artifact should generate content-based ID",
+      "artifact": {
+        "spec_name": "test_spec",
+        "candidate_name": "test_candidate",
+        "proof_name": "auto",
+        "success": true,
+        "timestamp": "2024-01-01T12:00:00Z",
+        "duration": 100000000
+      },
+      "expected_id_length": 16,
+      "expected_id_format": "hex"
+    },
+    {
+      "name": "save_load_roundtrip",
+      "description": "Save then load should return equivalent artifact",
+      "artifact": {
+        "spec_name": "countdown",
+        "candidate_name": "decrement",
+        "proof_name": "auto",
+        "success": true,
+        "timestamp": "2024-01-01T12:00:00Z",
+        "duration": 150000000,
+        "metrics": {
+          "duration_ms": 150,
+          "proof_steps": 42,
+          "complexity": 10,
+          "reuse_ratio": 0.5,
+          "error_count": 0,
+          "warning_count": 1
+        }
+      },
+      "expected_roundtrip": true
+    },
+    {
+      "name": "load_nonexistent",
+      "description": "Loading non-existent artifact should return error",
+      "artifact_id": "nonexistent",
+      "expected_error": true
+    },
+    {
+      "name": "list_empty_store",
+      "description": "Empty store should return empty list",
+      "expected_ids": []
+    },
+    {
+      "name": "list_multiple",
+      "description": "List should return all artifact IDs",
+      "artifacts": [
+        {"spec_name": "spec1", "candidate_name": "c1"},
+        {"spec_name": "spec2", "candidate_name": "c2"},
+        {"spec_name": "spec3", "candidate_name": "c3"}
+      ],
+      "expected_count": 3
+    },
+    {
+      "name": "delete_artifact",
+      "description": "Delete should remove artifact",
+      "artifact": {"spec_name": "test", "candidate_name": "test"},
+      "delete_after_save": true,
+      "expected_load_after_delete_error": true
+    }
+  ]
+}

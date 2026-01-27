@@ -6,6 +6,7 @@
 #define IR_H
 
 #include <stdbool.h>
+#include <stdint.h>
 #include "cJSON.h"
 
 #ifdef __cplusplus

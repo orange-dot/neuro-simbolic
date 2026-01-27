@@ -1,0 +1,102 @@
+{
+  "name": "transfer_candidate",
+  "description": "Test transfer candidate operations",
+  "tests": [
+    {
+      "name": "new_candidate",
+      "description": "Create new transfer candidate",
+      "proof_node": {
+        "id": "proof_1",
+        "type": "proof",
+        "name": "countdown_proof"
+      },
+      "spec_node": {
+        "id": "spec_1",
+        "type": "spec",
+        "name": "countdown"
+      },
+      "similarity": 0.85,
+      "expected": {
+        "similarity": 0.85,
+        "has_proof_node": true,
+        "has_spec_node": true
+      }
+    },
+    {
+      "name": "candidate_get_tactics",
+      "description": "Get tactics from candidate",
+      "proof_content": {
+        "tactics": ["intro h", "cases h", "simp", "ring"],
+        "success": true
+      },
+      "expected_tactics": ["intro h", "cases h", "simp", "ring"]
+    },
+    {
+      "name": "candidate_get_tactics_empty",
+      "description": "Get tactics when none available",
+      "proof_content": {
+        "success": false
+      },
+      "expected_tactics": []
+    },
+    {
+      "name": "candidate_get_lean_code",
+      "description": "Get Lean code from candidate",
+      "proof_content": {
+        "lean_code": "theorem countdown_terminates : ∀ n, n ≤ 100 → eventually (n = 0) := by\n  simp",
+        "success": true
+      },
+      "expected_lean_code_prefix": "theorem countdown_terminates"
+    },
+    {
+      "name": "ranker_default",
+      "description": "Default ranker configuration",
+      "expected": {
+        "similarity_weight": 0.4,
+        "tactics_weight": 0.3,
+        "success_weight": 0.3
+      }
+    },
+    {
+      "name": "rank_by_similarity",
+      "description": "Candidates ranked by similarity first",
+      "candidates": [
+        {"similarity": 0.7, "has_tactics": true, "success": true},
+        {"similarity": 0.9, "has_tactics": true, "success": true},
+        {"similarity": 0.8, "has_tactics": true, "success": true}
+      ],
+      "expected_order": [1, 2, 0]
+    },
+    {
+      "name": "rank_prefers_tactics",
+      "description": "Candidates with tactics ranked higher",
+      "candidates": [
+        {"similarity": 0.8, "has_tactics": false, "success": true},
+        {"similarity": 0.8, "has_tactics": true, "success": true}
+      ],
+      "expected_order": [1, 0]
+    },
+    {
+      "name": "rank_prefers_success",
+      "description": "Successful proofs ranked higher",
+      "candidates": [
+        {"similarity": 0.8, "has_tactics": true, "success": false},
+        {"similarity": 0.8, "has_tactics": true, "success": true}
+      ],
+      "expected_order": [1, 0]
+    },
+    {
+      "name": "filter_transferable",
+      "description": "Filter to transferable candidates",
+      "candidates": [
+        {"similarity": 0.9, "diff_magnitude": "trivial"},
+        {"similarity": 0.6, "diff_magnitude": "structural"},
+        {"similarity": 0.8, "diff_magnitude": "minor"},
+        {"similarity": 0.5, "diff_magnitude": "major"}
+      ],
+      "threshold": 0.7,
+      "expected_count": 2,
+      "expected_indices": [0, 2]
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "name": "audit_merkle_tree",
+  "description": "Test Merkle tree construction and proof verification",
+  "tests": [
+    {
+      "name": "empty_tree",
+      "description": "Empty tree should have empty root hash",
+      "entries": [],
+      "expected_root_hash": ""
+    },
+    {
+      "name": "single_entry",
+      "description": "Single entry tree root is the entry hash",
+      "entry_hashes": ["abc123"],
+      "expected_root_hash": "abc123"
+    },
+    {
+      "name": "two_entries",
+      "description": "Two entry tree root is hash of both",
+      "entry_hashes": ["hash1", "hash2"],
+      "expected_root_is_hash_of": ["hash1", "hash2"]
+    },
+    {
+      "name": "four_entries_balanced",
+      "description": "Four entries form balanced tree",
+      "entry_hashes": ["h1", "h2", "h3", "h4"],
+      "tree_structure": {
+        "root": {
+          "left": {"left": "h1", "right": "h2"},
+          "right": {"left": "h3", "right": "h4"}
+        }
+      }
+    },
+    {
+      "name": "three_entries_odd",
+      "description": "Odd number duplicates last entry",
+      "entry_hashes": ["h1", "h2", "h3"],
+      "tree_structure": {
+        "root": {
+          "left": {"left": "h1", "right": "h2"},
+          "right": {"left": "h3", "right": "h3"}
+        }
+      }
+    },
+    {
+      "name": "verify_entry_exists",
+      "description": "Verify should return true for existing entry",
+      "entry_hashes": ["hash1", "hash2", "hash3"],
+      "verify_hash": "hash2",
+      "expected_exists": true
+    },
+    {
+      "name": "verify_entry_not_exists",
+      "description": "Verify should return false for non-existing entry",
+      "entry_hashes": ["hash1", "hash2", "hash3"],
+      "verify_hash": "hash4",
+      "expected_exists": false
+    },
+    {
+      "name": "merkle_proof_valid",
+      "description": "Valid Merkle proof should verify correctly",
+      "entry_hashes": ["h1", "h2", "h3", "h4"],
+      "target_index": 1,
+      "expected_proof_length": 2,
+      "proof_should_verify": true
+    },
+    {
+      "name": "merkle_proof_invalid",
+      "description": "Invalid Merkle proof should fail verification",
+      "entry_hash": "h2",
+      "wrong_root_hash": "tampered_root",
+      "proof": [
+        {"hash": "h1", "position": "left"},
+        {"hash": "wrong", "position": "right"}
+      ],
+      "proof_should_verify": false
+    }
+  ]
+}

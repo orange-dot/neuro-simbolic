@@ -1,0 +1,104 @@
+{
+  "name": "cache_stats",
+  "description": "Test cache statistics tracking",
+  "tests": [
+    {
+      "name": "initial_stats",
+      "description": "New cache should have zero stats",
+      "expected_stats": {
+        "hits": 0,
+        "misses": 0,
+        "evictions": 0,
+        "total_saved_ms": 0
+      }
+    },
+    {
+      "name": "hit_tracking",
+      "description": "Successful get should increment hits",
+      "capacity": 10,
+      "operations": [
+        {"op": "put", "key": "key1", "duration": 100},
+        {"op": "get", "key": "key1"},
+        {"op": "get", "key": "key1"}
+      ],
+      "expected_stats": {
+        "hits": 2,
+        "misses": 0
+      }
+    },
+    {
+      "name": "miss_tracking",
+      "description": "Failed get should increment misses",
+      "capacity": 10,
+      "operations": [
+        {"op": "get", "key": "miss1"},
+        {"op": "get", "key": "miss2"}
+      ],
+      "expected_stats": {
+        "hits": 0,
+        "misses": 2
+      }
+    },
+    {
+      "name": "eviction_tracking",
+      "description": "Eviction should be tracked",
+      "capacity": 2,
+      "operations": [
+        {"op": "put", "key": "key1"},
+        {"op": "put", "key": "key2"},
+        {"op": "put", "key": "key3"},
+        {"op": "put", "key": "key4"}
+      ],
+      "expected_stats": {
+        "evictions": 2
+      }
+    },
+    {
+      "name": "time_saved_tracking",
+      "description": "Time saved should accumulate from hit durations",
+      "capacity": 10,
+      "operations": [
+        {"op": "put", "key": "key1", "duration": 100},
+        {"op": "put", "key": "key2", "duration": 200},
+        {"op": "get", "key": "key1"},
+        {"op": "get", "key": "key2"},
+        {"op": "get", "key": "key1"}
+      ],
+      "expected_stats": {
+        "total_saved_ms": 400
+      }
+    },
+    {
+      "name": "hit_count_per_entry",
+      "description": "Entry hit count should increment",
+      "capacity": 10,
+      "operations": [
+        {"op": "put", "key": "key1"},
+        {"op": "get", "key": "key1"},
+        {"op": "get", "key": "key1"},
+        {"op": "get", "key": "key1"}
+      ],
+      "expected_entry_hits": 3
+    },
+    {
+      "name": "hit_rate_calculation",
+      "description": "Hit rate should be hits / (hits + misses)",
+      "capacity": 10,
+      "operations": [
+        {"op": "put", "key": "key1"},
+        {"op": "get", "key": "key1"},
+        {"op": "get", "key": "key1"},
+        {"op": "get", "key": "miss1"},
+        {"op": "get", "key": "miss2"}
+      ],
+      "expected_hit_rate": 0.5
+    },
+    {
+      "name": "hit_rate_empty",
+      "description": "Hit rate with no gets should be 0",
+      "capacity": 10,
+      "operations": [],
+      "expected_hit_rate": 0.0
+    }
+  ]
+}

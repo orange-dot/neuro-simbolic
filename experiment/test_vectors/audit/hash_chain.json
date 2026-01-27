@@ -1,0 +1,111 @@
+{
+  "name": "audit_hash_chain",
+  "description": "Test hash computation and chain verification",
+  "tests": [
+    {
+      "name": "compute_entry_hash",
+      "description": "Hash should be computed from entry content excluding hash/signature",
+      "entry": {
+        "id": "20240101120000.000000000",
+        "type": "validation",
+        "timestamp": "2024-01-01T12:00:00.000000000Z",
+        "actor": "test_actor",
+        "action": "validation_succeeded",
+        "subject": "spec/candidate",
+        "details": {"success": true},
+        "previous_hash": ""
+      },
+      "hash_includes": ["id", "type", "timestamp", "actor", "action", "subject", "details", "previous_hash"],
+      "hash_excludes": ["hash", "signature"],
+      "expected_hash_length": 64
+    },
+    {
+      "name": "hash_pair",
+      "description": "Hash pair should concatenate and hash",
+      "left": "abc123",
+      "right": "def456",
+      "comment": "Result should be SHA256(left + right) in hex"
+    },
+    {
+      "name": "valid_chain",
+      "description": "Valid chain should pass verification",
+      "entries": [
+        {
+          "id": "entry1",
+          "type": "system_start",
+          "timestamp": "2024-01-01T12:00:00.000000000Z",
+          "actor": "system",
+          "action": "system_started",
+          "subject": "system",
+          "details": {},
+          "previous_hash": ""
+        },
+        {
+          "id": "entry2",
+          "type": "validation",
+          "timestamp": "2024-01-01T12:00:01.000000000Z",
+          "actor": "system",
+          "action": "validation_succeeded",
+          "subject": "test",
+          "details": {},
+          "previous_hash": "HASH_OF_ENTRY1"
+        }
+      ],
+      "expected_valid": true,
+      "expected_errors": []
+    },
+    {
+      "name": "broken_chain_previous_hash",
+      "description": "Chain with wrong previous_hash should fail",
+      "entries": [
+        {
+          "id": "entry1",
+          "type": "system_start",
+          "timestamp": "2024-01-01T12:00:00.000000000Z",
+          "actor": "system",
+          "action": "system_started",
+          "subject": "system",
+          "details": {},
+          "previous_hash": ""
+        },
+        {
+          "id": "entry2",
+          "type": "validation",
+          "timestamp": "2024-01-01T12:00:01.000000000Z",
+          "actor": "system",
+          "action": "validation_succeeded",
+          "subject": "test",
+          "details": {},
+          "previous_hash": "WRONG_HASH"
+        }
+      ],
+      "expected_valid": false,
+      "expected_error_type": "chain_break"
+    },
+    {
+      "name": "tampered_entry",
+      "description": "Entry with modified content but original hash should fail",
+      "entries": [
+        {
+          "id": "entry1",
+          "type": "system_start",
+          "timestamp": "2024-01-01T12:00:00.000000000Z",
+          "actor": "system",
+          "action": "TAMPERED_ACTION",
+          "subject": "system",
+          "details": {},
+          "previous_hash": "",
+          "hash": "ORIGINAL_HASH_BEFORE_TAMPERING"
+        }
+      ],
+      "expected_valid": false,
+      "expected_error_type": "hash_mismatch"
+    },
+    {
+      "name": "empty_chain",
+      "description": "Empty chain is valid",
+      "entries": [],
+      "expected_valid": true
+    }
+  ]
+}

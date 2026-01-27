@@ -22,7 +22,15 @@
       "WebFetch(domain:arxiv.org)",
       "Bash(cargo check:*)",
       "Bash(cargo test:*)",
-      "Bash(pdflatex:*)"
+      "Bash(pdflatex:*)",
+      "Bash(cargo build:*)",
+      "Bash(pushd:*)",
+      "Bash(popd)",
+      "Bash(cmd /c \"cd /d D:\\\\work\\\\neuro-simbolic\\\\experiment\\\\rust && cargo test 2>&1\")",
+      "Bash(D:)",
+      "Bash(powershell -Command \"cd ''D:\\\\work\\\\neuro-simbolic\\\\experiment\\\\rust''; cargo test 2>&1\")",
+      "Bash(powershell -Command \"cd ''D:\\\\work\\\\neuro-simbolic\\\\experiment\\\\c''; make 2>&1\")",
+      "Bash(powershell -Command \"cd ''D:\\\\work\\\\neuro-simbolic\\\\experiment\\\\rust''; cargo test knowledge 2>&1\")"
     ]
   }
 }

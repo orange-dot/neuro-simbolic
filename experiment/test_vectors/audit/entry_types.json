@@ -1,0 +1,74 @@
+{
+  "name": "audit_entry_types",
+  "description": "Test audit entry types and structure",
+  "entry_types": [
+    {"value": "validation", "description": "Records a validation attempt"},
+    {"value": "candidate", "description": "Records candidate generation/modification"},
+    {"value": "proof_accept", "description": "Records proof acceptance"},
+    {"value": "proof_reject", "description": "Records proof rejection"},
+    {"value": "config_change", "description": "Records configuration change"},
+    {"value": "rewrite", "description": "Records rewrite operation"},
+    {"value": "repair", "description": "Records repair attempt"},
+    {"value": "system_start", "description": "Records system startup"},
+    {"value": "system_stop", "description": "Records system shutdown"}
+  ],
+  "tests": [
+    {
+      "name": "entry_structure",
+      "description": "Entry should have all required fields",
+      "entry": {
+        "id": "20240101120000.000000000",
+        "type": "validation",
+        "timestamp": "2024-01-01T12:00:00.000000000Z",
+        "actor": "test_actor",
+        "action": "validation_succeeded",
+        "subject": "spec/candidate",
+        "details": {"success": true},
+        "previous_hash": "",
+        "hash": ""
+      },
+      "required_fields": ["id", "type", "timestamp", "actor", "action", "subject", "previous_hash", "hash"]
+    },
+    {
+      "name": "validation_entry",
+      "description": "Validation entry should capture spec and candidate names",
+      "input": {
+        "spec_name": "countdown",
+        "candidate_name": "decrement",
+        "success": true,
+        "duration_ms": 150
+      },
+      "expected_type": "validation",
+      "expected_details_keys": ["spec_name", "candidate_name", "success", "duration_ms"]
+    },
+    {
+      "name": "rewrite_entry",
+      "description": "Rewrite entry should capture rule, original, and rewritten",
+      "input": {
+        "rule_name": "add_zero",
+        "original": "{\"add\": [{\"var\": \"x\"}, {\"nat\": 0}]}",
+        "rewritten": "{\"var\": \"x\"}"
+      },
+      "expected_type": "rewrite",
+      "expected_details_keys": ["rule", "original", "rewritten"]
+    },
+    {
+      "name": "proof_decision_accept",
+      "description": "Proof accept entry should include reason",
+      "input": {
+        "accept": true,
+        "reason": "Pareto-dominates baseline"
+      },
+      "expected_type": "proof_accept"
+    },
+    {
+      "name": "proof_decision_reject",
+      "description": "Proof reject entry should include reason",
+      "input": {
+        "accept": false,
+        "reason": "dominated by baseline"
+      },
+      "expected_type": "proof_reject"
+    }
+  ]
+}

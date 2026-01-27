@@ -1,0 +1,166 @@
+{
+  "name": "category_functor",
+  "description": "Test functor operations for domain transfer",
+  "tests": [
+    {
+      "name": "new_functor",
+      "description": "Create new functor with required fields",
+      "input": {
+        "name": "nat_to_int",
+        "source": "Nat",
+        "target": "Int"
+      },
+      "expected": {
+        "name": "nat_to_int",
+        "source_domain": "Nat",
+        "target_domain": "Int",
+        "type_map_empty": true,
+        "op_map_empty": true
+      }
+    },
+    {
+      "name": "map_type",
+      "description": "Add type mapping",
+      "setup": {
+        "name": "test",
+        "source": "A",
+        "target": "B"
+      },
+      "operations": [
+        {"op": "map_type", "source": "TypeA", "target": "TypeB"}
+      ],
+      "expected_type_map": {"TypeA": "TypeB"}
+    },
+    {
+      "name": "map_op",
+      "description": "Add operation mapping",
+      "setup": {
+        "name": "test",
+        "source": "Nat",
+        "target": "Int"
+      },
+      "operations": [
+        {"op": "map_op", "source": "pred", "target": "sub"},
+        {"op": "map_op", "source": "succ", "target": "add"}
+      ],
+      "expected_op_map": {
+        "pred": "sub",
+        "succ": "add"
+      }
+    },
+    {
+      "name": "apply_type_transform",
+      "description": "Apply functor to transform types",
+      "functor": {
+        "name": "test",
+        "source": "A",
+        "target": "B",
+        "type_map": {"Nat": "Int"}
+      },
+      "input": "Nat",
+      "expected": "Int"
+    },
+    {
+      "name": "apply_op_transform",
+      "description": "Apply functor to transform operations",
+      "functor": {
+        "name": "nat_to_int",
+        "source": "Nat",
+        "target": "Int",
+        "op_map": {"pred": "sub", "nat": "int"}
+      },
+      "input": {"pred": {"nat": 5}},
+      "expected": {"sub": {"int": 5}}
+    },
+    {
+      "name": "apply_nested_expr",
+      "description": "Apply functor to nested expression",
+      "functor": {
+        "name": "nat_to_int",
+        "source": "Nat",
+        "target": "Int",
+        "op_map": {"add": "add", "nat": "int"}
+      },
+      "input": {"add": [{"nat": 1}, {"nat": 2}]},
+      "expected": {"add": [{"int": 1}, {"int": 2}]}
+    },
+    {
+      "name": "validate_missing_name",
+      "description": "Validation should fail without name",
+      "functor": {
+        "name": "",
+        "source": "A",
+        "target": "B"
+      },
+      "expected_valid": false
+    },
+    {
+      "name": "validate_missing_source",
+      "description": "Validation should fail without source domain",
+      "functor": {
+        "name": "test",
+        "source": "",
+        "target": "B"
+      },
+      "expected_valid": false
+    },
+    {
+      "name": "validate_missing_target",
+      "description": "Validation should fail without target domain",
+      "functor": {
+        "name": "test",
+        "source": "A",
+        "target": ""
+      },
+      "expected_valid": false
+    },
+    {
+      "name": "set_preserves",
+      "description": "Set preserved properties",
+      "operations": [
+        {"op": "set_preserves", "props": ["termination", "correctness"]}
+      ],
+      "expected_preserves": ["termination", "correctness"]
+    },
+    {
+      "name": "compose_functors",
+      "description": "Compose two functors f then g",
+      "functor_f": {
+        "name": "nat_to_int",
+        "source": "Nat",
+        "target": "Int",
+        "type_map": {"Nat": "Int"},
+        "op_map": {"nat": "int"}
+      },
+      "functor_g": {
+        "name": "int_to_rat",
+        "source": "Int",
+        "target": "Rat",
+        "type_map": {"Int": "Rat"},
+        "op_map": {"int": "rat"}
+      },
+      "expected_composed": {
+        "name": "nat_to_int_then_int_to_rat",
+        "source_domain": "Nat",
+        "target_domain": "Rat",
+        "type_map": {"Nat": "Rat"},
+        "op_map": {"nat": "rat"}
+      }
+    },
+    {
+      "name": "compose_incompatible",
+      "description": "Composing incompatible functors should fail",
+      "functor_f": {
+        "name": "f",
+        "source": "A",
+        "target": "B"
+      },
+      "functor_g": {
+        "name": "g",
+        "source": "C",
+        "target": "D"
+      },
+      "expected_error": true
+    }
+  ]
+}

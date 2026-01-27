@@ -1,0 +1,46 @@
+{
+  "name": "compute_cache_key",
+  "description": "Test cache key computation from IR documents",
+  "tests": [
+    {
+      "name": "simple_ir",
+      "description": "Simple IR should produce consistent hash",
+      "ir_json": "{\"var\": \"x\"}",
+      "expected_hash_length": 64,
+      "expected_hash_format": "hex"
+    },
+    {
+      "name": "complex_ir",
+      "description": "Complex IR should produce consistent hash",
+      "ir_json": "{\"spec\":{\"name\":\"countdown\",\"state\":\"n\",\"inv\":{\"always\":{\"le\":[{\"var\":\"n\"},{\"nat\":100}]}},\"goal\":{\"eventually\":{\"eq\":[{\"var\":\"n\"},{\"nat\":0}]}}}}",
+      "expected_hash_length": 64
+    },
+    {
+      "name": "same_content_same_hash",
+      "description": "Same content should produce same hash",
+      "ir_json_1": "{\"var\": \"x\"}",
+      "ir_json_2": "{\"var\": \"x\"}",
+      "expected_hashes_equal": true
+    },
+    {
+      "name": "different_content_different_hash",
+      "description": "Different content should produce different hash",
+      "ir_json_1": "{\"var\": \"x\"}",
+      "ir_json_2": "{\"var\": \"y\"}",
+      "expected_hashes_equal": false
+    },
+    {
+      "name": "empty_content",
+      "description": "Empty content should still produce hash",
+      "ir_json": "{}",
+      "expected_hash_length": 64
+    },
+    {
+      "name": "whitespace_matters",
+      "description": "Whitespace differences should produce different hashes",
+      "ir_json_1": "{\"var\":\"x\"}",
+      "ir_json_2": "{ \"var\": \"x\" }",
+      "expected_hashes_equal": false
+    }
+  ]
+}

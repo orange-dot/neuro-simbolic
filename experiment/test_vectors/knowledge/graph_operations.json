@@ -1,0 +1,193 @@
+{
+  "name": "knowledge_graph_operations",
+  "description": "Test knowledge graph CRUD and traversal operations",
+  "tests": [
+    {
+      "name": "new_graph_empty",
+      "description": "New graph should be empty",
+      "expected": {
+        "total_nodes": 0,
+        "total_edges": 0
+      }
+    },
+    {
+      "name": "add_node",
+      "description": "Adding node should increase count",
+      "operations": [
+        {"op": "add_node", "type": "spec", "name": "test_spec"}
+      ],
+      "expected": {
+        "total_nodes": 1
+      }
+    },
+    {
+      "name": "add_node_generates_id",
+      "description": "Adding node without ID should generate one",
+      "operations": [
+        {"op": "add_node", "type": "concept", "name": "test", "id": ""}
+      ],
+      "expected_id_not_empty": true
+    },
+    {
+      "name": "get_node",
+      "description": "Get node by ID should return correct node",
+      "operations": [
+        {"op": "add_node", "type": "spec", "name": "my_spec", "id": "node1"},
+        {"op": "get_node", "id": "node1"}
+      ],
+      "expected_node": {
+        "id": "node1",
+        "type": "spec",
+        "name": "my_spec"
+      }
+    },
+    {
+      "name": "get_node_nonexistent",
+      "description": "Get non-existent node should return null",
+      "operations": [
+        {"op": "get_node", "id": "nonexistent"}
+      ],
+      "expected_node": null
+    },
+    {
+      "name": "update_node",
+      "description": "Update should modify node and set updated_at",
+      "operations": [
+        {"op": "add_node", "type": "spec", "name": "original", "id": "n1"},
+        {"op": "update_node", "id": "n1", "name": "updated"}
+      ],
+      "expected_node": {
+        "id": "n1",
+        "name": "updated"
+      }
+    },
+    {
+      "name": "update_nonexistent_fails",
+      "description": "Update non-existent node should return error",
+      "operations": [
+        {"op": "update_node", "id": "nonexistent", "name": "test"}
+      ],
+      "expected_error": true
+    },
+    {
+      "name": "delete_node",
+      "description": "Delete should remove node",
+      "operations": [
+        {"op": "add_node", "type": "spec", "name": "test", "id": "n1"},
+        {"op": "delete_node", "id": "n1"},
+        {"op": "get_node", "id": "n1"}
+      ],
+      "expected_node": null
+    },
+    {
+      "name": "delete_node_removes_edges",
+      "description": "Deleting node should remove associated edges",
+      "operations": [
+        {"op": "add_node", "type": "spec", "name": "a", "id": "a"},
+        {"op": "add_node", "type": "proof", "name": "b", "id": "b"},
+        {"op": "add_edge", "type": "proves", "from": "b", "to": "a"},
+        {"op": "delete_node", "id": "a"}
+      ],
+      "expected": {
+        "total_edges": 0
+      }
+    },
+    {
+      "name": "add_edge",
+      "description": "Adding edge should connect nodes",
+      "operations": [
+        {"op": "add_node", "type": "spec", "name": "spec1", "id": "n1"},
+        {"op": "add_node", "type": "proof", "name": "proof1", "id": "n2"},
+        {"op": "add_edge", "type": "proves", "from": "n2", "to": "n1"}
+      ],
+      "expected": {
+        "total_edges": 1
+      }
+    },
+    {
+      "name": "add_edge_invalid_from",
+      "description": "Adding edge with non-existent from node should fail",
+      "operations": [
+        {"op": "add_node", "type": "spec", "name": "spec1", "id": "n1"},
+        {"op": "add_edge", "type": "proves", "from": "nonexistent", "to": "n1"}
+      ],
+      "expected_error": true
+    },
+    {
+      "name": "add_edge_invalid_to",
+      "description": "Adding edge with non-existent to node should fail",
+      "operations": [
+        {"op": "add_node", "type": "spec", "name": "spec1", "id": "n1"},
+        {"op": "add_edge", "type": "proves", "from": "n1", "to": "nonexistent"}
+      ],
+      "expected_error": true
+    },
+    {
+      "name": "get_outgoing_edges",
+      "description": "Get outgoing edges from node",
+      "operations": [
+        {"op": "add_node", "id": "a"},
+        {"op": "add_node", "id": "b"},
+        {"op": "add_node", "id": "c"},
+        {"op": "add_edge", "from": "a", "to": "b"},
+        {"op": "add_edge", "from": "a", "to": "c"},
+        {"op": "get_outgoing_edges", "node_id": "a"}
+      ],
+      "expected_edge_count": 2
+    },
+    {
+      "name": "get_incoming_edges",
+      "description": "Get incoming edges to node",
+      "operations": [
+        {"op": "add_node", "id": "a"},
+        {"op": "add_node", "id": "b"},
+        {"op": "add_node", "id": "c"},
+        {"op": "add_edge", "from": "a", "to": "c"},
+        {"op": "add_edge", "from": "b", "to": "c"},
+        {"op": "get_incoming_edges", "node_id": "c"}
+      ],
+      "expected_edge_count": 2
+    },
+    {
+      "name": "get_neighbors",
+      "description": "Get all connected nodes",
+      "operations": [
+        {"op": "add_node", "id": "center"},
+        {"op": "add_node", "id": "out1"},
+        {"op": "add_node", "id": "out2"},
+        {"op": "add_node", "id": "in1"},
+        {"op": "add_edge", "from": "center", "to": "out1"},
+        {"op": "add_edge", "from": "center", "to": "out2"},
+        {"op": "add_edge", "from": "in1", "to": "center"},
+        {"op": "get_neighbors", "node_id": "center"}
+      ],
+      "expected_neighbor_count": 3
+    },
+    {
+      "name": "find_nodes_by_type",
+      "description": "Find all nodes of specific type",
+      "operations": [
+        {"op": "add_node", "type": "spec", "id": "s1"},
+        {"op": "add_node", "type": "spec", "id": "s2"},
+        {"op": "add_node", "type": "proof", "id": "p1"},
+        {"op": "add_node", "type": "lemma", "id": "l1"},
+        {"op": "find_nodes_by_type", "type": "spec"}
+      ],
+      "expected_count": 2
+    },
+    {
+      "name": "find_edges_by_type",
+      "description": "Find all edges of specific type",
+      "operations": [
+        {"op": "add_node", "id": "a"},
+        {"op": "add_node", "id": "b"},
+        {"op": "add_node", "id": "c"},
+        {"op": "add_edge", "type": "proves", "from": "a", "to": "b"},
+        {"op": "add_edge", "type": "depends_on", "from": "b", "to": "c"},
+        {"op": "add_edge", "type": "proves", "from": "c", "to": "a"},
+        {"op": "find_edges_by_type", "type": "proves"}
+      ],
+      "expected_count": 2
+    }
+  ]
+}

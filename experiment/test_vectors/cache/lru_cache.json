@@ -1,0 +1,134 @@
+{
+  "name": "lru_cache",
+  "description": "Test LRU cache operations",
+  "tests": [
+    {
+      "name": "new_cache",
+      "description": "New cache should be empty",
+      "capacity": 10,
+      "expected_size": 0
+    },
+    {
+      "name": "default_capacity",
+      "description": "Capacity <= 0 should default to 100",
+      "capacity": 0,
+      "expected_capacity": 100
+    },
+    {
+      "name": "put_and_get",
+      "description": "Put entry then get should return it",
+      "capacity": 10,
+      "operations": [
+        {"op": "put", "key": "key1", "success": true, "duration": 100},
+        {"op": "get", "key": "key1"}
+      ],
+      "expected_entry": {
+        "key": "key1",
+        "success": true,
+        "duration": 100
+      }
+    },
+    {
+      "name": "get_miss",
+      "description": "Get non-existent key should return null",
+      "capacity": 10,
+      "operations": [
+        {"op": "get", "key": "nonexistent"}
+      ],
+      "expected_entry": null
+    },
+    {
+      "name": "lru_eviction",
+      "description": "Oldest entry evicted when at capacity",
+      "capacity": 3,
+      "operations": [
+        {"op": "put", "key": "key1"},
+        {"op": "put", "key": "key2"},
+        {"op": "put", "key": "key3"},
+        {"op": "put", "key": "key4"}
+      ],
+      "expected_evicted": "key1",
+      "expected_present": ["key2", "key3", "key4"],
+      "expected_absent": ["key1"]
+    },
+    {
+      "name": "lru_access_updates_order",
+      "description": "Accessing entry moves it to front",
+      "capacity": 3,
+      "operations": [
+        {"op": "put", "key": "key1"},
+        {"op": "put", "key": "key2"},
+        {"op": "put", "key": "key3"},
+        {"op": "get", "key": "key1"},
+        {"op": "put", "key": "key4"}
+      ],
+      "expected_present": ["key1", "key3", "key4"],
+      "expected_absent": ["key2"]
+    },
+    {
+      "name": "update_existing",
+      "description": "Put with existing key should update",
+      "capacity": 10,
+      "operations": [
+        {"op": "put", "key": "key1", "success": true},
+        {"op": "put", "key": "key1", "success": false}
+      ],
+      "expected_entry": {
+        "key": "key1",
+        "success": false
+      },
+      "expected_size": 1
+    },
+    {
+      "name": "remove",
+      "description": "Remove should delete entry",
+      "capacity": 10,
+      "operations": [
+        {"op": "put", "key": "key1"},
+        {"op": "put", "key": "key2"},
+        {"op": "remove", "key": "key1"}
+      ],
+      "expected_size": 1,
+      "expected_absent": ["key1"],
+      "expected_present": ["key2"]
+    },
+    {
+      "name": "remove_nonexistent",
+      "description": "Remove non-existent key returns false",
+      "capacity": 10,
+      "operations": [
+        {"op": "remove", "key": "nonexistent"}
+      ],
+      "expected_remove_result": false
+    },
+    {
+      "name": "clear",
+      "description": "Clear should empty cache",
+      "capacity": 10,
+      "operations": [
+        {"op": "put", "key": "key1"},
+        {"op": "put", "key": "key2"},
+        {"op": "clear"}
+      ],
+      "expected_size": 0
+    },
+    {
+      "name": "null_entry_ignored",
+      "description": "Put with null entry should be ignored",
+      "capacity": 10,
+      "operations": [
+        {"op": "put", "entry": null}
+      ],
+      "expected_size": 0
+    },
+    {
+      "name": "empty_key_ignored",
+      "description": "Put with empty key should be ignored",
+      "capacity": 10,
+      "operations": [
+        {"op": "put", "key": "", "success": true}
+      ],
+      "expected_size": 0
+    }
+  ]
+}

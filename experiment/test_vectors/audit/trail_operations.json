@@ -1,0 +1,106 @@
+{
+  "name": "audit_trail_operations",
+  "description": "Test audit trail operations and summary",
+  "tests": [
+    {
+      "name": "new_trail",
+      "description": "New trail should be empty",
+      "actor": "test_actor",
+      "expected_entry_count": 0
+    },
+    {
+      "name": "record_entry",
+      "description": "Recording entry should add to trail",
+      "actor": "test_actor",
+      "operations": [
+        {"type": "validation", "action": "test", "subject": "test1"},
+        {"type": "validation", "action": "test", "subject": "test2"}
+      ],
+      "expected_entry_count": 2
+    },
+    {
+      "name": "get_entries_by_type",
+      "description": "Should filter entries by type",
+      "entries": [
+        {"type": "validation"},
+        {"type": "rewrite"},
+        {"type": "validation"},
+        {"type": "proof_accept"}
+      ],
+      "filter_type": "validation",
+      "expected_count": 2
+    },
+    {
+      "name": "get_entries_since",
+      "description": "Should filter entries by timestamp",
+      "entries": [
+        {"timestamp": "2024-01-01T10:00:00Z"},
+        {"timestamp": "2024-01-01T12:00:00Z"},
+        {"timestamp": "2024-01-01T14:00:00Z"}
+      ],
+      "since": "2024-01-01T11:00:00Z",
+      "expected_count": 2
+    },
+    {
+      "name": "summary_empty",
+      "description": "Summary of empty trail",
+      "entries": [],
+      "expected_summary": {
+        "total_entries": 0,
+        "by_type": {},
+        "integrity_valid": true
+      }
+    },
+    {
+      "name": "summary_with_validations",
+      "description": "Summary should count validation success/fail",
+      "entries": [
+        {"type": "validation", "details": {"success": true}},
+        {"type": "validation", "details": {"success": true}},
+        {"type": "validation", "details": {"success": false}},
+        {"type": "rewrite", "details": {}}
+      ],
+      "expected_summary": {
+        "total_entries": 4,
+        "by_type": {
+          "validation": 3,
+          "rewrite": 1
+        },
+        "validation_stats": {
+          "total": 3,
+          "succeeded": 2,
+          "failed": 1,
+          "success_rate": 0.6666666666666666
+        }
+      }
+    },
+    {
+      "name": "verify_valid_trail",
+      "description": "Valid trail should pass verification",
+      "build_valid_trail": true,
+      "entry_count": 5,
+      "expected_valid": true,
+      "expected_error_count": 0
+    },
+    {
+      "name": "export_json",
+      "description": "Export to JSON format",
+      "entries": [
+        {"type": "system_start"},
+        {"type": "validation"}
+      ],
+      "export_format": "json",
+      "expected_valid_json": true
+    },
+    {
+      "name": "export_jsonl",
+      "description": "Export to JSON Lines format",
+      "entries": [
+        {"type": "system_start"},
+        {"type": "validation"}
+      ],
+      "export_format": "jsonl",
+      "expected_line_count": 2
+    }
+  ]
+}

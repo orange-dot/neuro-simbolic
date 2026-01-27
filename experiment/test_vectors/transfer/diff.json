@@ -1,0 +1,162 @@
+{
+  "name": "transfer_diff",
+  "description": "Test spec diff computation",
+  "tests": [
+    {
+      "name": "diff_null_specs",
+      "description": "Diff with null specs returns structural",
+      "old_spec": null,
+      "new_spec": null,
+      "expected": {
+        "magnitude": "structural"
+      }
+    },
+    {
+      "name": "diff_identical_specs",
+      "description": "Identical specs have trivial diff",
+      "old_spec": {
+        "state": "Nat",
+        "inv": {"le": [{"var": "n"}, {"nat": 100}]},
+        "goal": {"eventually": {"eq": [{"var": "n"}, {"nat": 0}]}},
+        "step": {"pred": {"var": "n"}}
+      },
+      "new_spec": {
+        "state": "Nat",
+        "inv": {"le": [{"var": "n"}, {"nat": 100}]},
+        "goal": {"eventually": {"eq": [{"var": "n"}, {"nat": 0}]}},
+        "step": {"pred": {"var": "n"}}
+      },
+      "expected": {
+        "magnitude": "trivial",
+        "state_changed": false,
+        "inv_changed": false,
+        "goal_changed": false,
+        "step_changed": false,
+        "changed_fields": []
+      }
+    },
+    {
+      "name": "diff_constant_change",
+      "description": "Only constant changes is trivial",
+      "old_spec": {
+        "state": "Nat",
+        "inv": {"le": [{"var": "n"}, {"nat": 100}]},
+        "goal": {"eventually": {"eq": [{"var": "n"}, {"nat": 0}]}}
+      },
+      "new_spec": {
+        "state": "Nat",
+        "inv": {"le": [{"var": "n"}, {"nat": 200}]},
+        "goal": {"eventually": {"eq": [{"var": "n"}, {"nat": 0}]}}
+      },
+      "expected": {
+        "magnitude": "trivial",
+        "inv_changed": true,
+        "changed_fields": ["inv"]
+      }
+    },
+    {
+      "name": "diff_state_change_structural",
+      "description": "State type change is always structural",
+      "old_spec": {
+        "state": "Nat",
+        "inv": {"le": [{"var": "n"}, {"nat": 100}]}
+      },
+      "new_spec": {
+        "state": "Int",
+        "inv": {"le": [{"var": "n"}, {"int": 100}]}
+      },
+      "expected": {
+        "magnitude": "structural",
+        "state_changed": true
+      }
+    },
+    {
+      "name": "diff_goal_change_minor",
+      "description": "Similar goal change is minor",
+      "old_spec": {
+        "state": "Nat",
+        "goal": {"eventually": {"eq": [{"var": "n"}, {"nat": 0}]}}
+      },
+      "new_spec": {
+        "state": "Nat",
+        "goal": {"eventually": {"le": [{"var": "n"}, {"nat": 1}]}}
+      },
+      "expected": {
+        "magnitude": "minor",
+        "goal_changed": true,
+        "changed_fields": ["goal"]
+      }
+    },
+    {
+      "name": "diff_multiple_fields_major",
+      "description": "Multiple significant changes is major",
+      "old_spec": {
+        "state": "Nat",
+        "inv": {"always": {"ge": [{"var": "n"}, {"nat": 0}]}},
+        "goal": {"eventually": {"eq": [{"var": "n"}, {"nat": 0}]}},
+        "step": {"pred": {"var": "n"}}
+      },
+      "new_spec": {
+        "state": "Nat",
+        "inv": {"always": {"and": [{"ge": [{"var": "n"}, {"nat": 0}]}, {"le": [{"var": "n"}, {"nat": 50}]}]}},
+        "goal": {"eventually": {"le": [{"var": "n"}, {"nat": 5}]}},
+        "step": {"sub": [{"var": "n"}, {"nat": 2}]}
+      },
+      "expected": {
+        "magnitude": "major",
+        "inv_changed": true,
+        "goal_changed": true,
+        "step_changed": true,
+        "changed_fields_count": 3
+      }
+    },
+    {
+      "name": "is_transferable_trivial",
+      "description": "Trivial diff is transferable",
+      "diff": {"magnitude": "trivial"},
+      "expected_transferable": true
+    },
+    {
+      "name": "is_transferable_minor",
+      "description": "Minor diff is transferable",
+      "diff": {"magnitude": "minor"},
+      "expected_transferable": true
+    },
+    {
+      "name": "is_transferable_major",
+      "description": "Major diff is not transferable",
+      "diff": {"magnitude": "major"},
+      "expected_transferable": false
+    },
+    {
+      "name": "is_transferable_structural",
+      "description": "Structural diff is not transferable",
+      "diff": {"magnitude": "structural"},
+      "expected_transferable": false
+    },
+    {
+      "name": "suggested_approach_trivial",
+      "description": "Trivial diff suggests direct transfer",
+      "diff": {"magnitude": "trivial"},
+      "expected_approach": "direct_transfer"
+    },
+    {
+      "name": "suggested_approach_minor",
+      "description": "Minor diff suggests adapt tactics",
+      "diff": {"magnitude": "minor"},
+      "expected_approach": "adapt_tactics"
+    },
+    {
+      "name": "suggested_approach_major",
+      "description": "Major diff suggests tactics as hints",
+      "diff": {"magnitude": "major"},
+      "expected_approach": "tactics_as_hints"
+    },
+    {
+      "name": "suggested_approach_structural",
+      "description": "Structural diff requires new proof",
+      "diff": {"magnitude": "structural"},
+      "expected_approach": "new_proof_required"
+    }
+  ]
+}

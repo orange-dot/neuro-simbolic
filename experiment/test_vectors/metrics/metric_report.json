@@ -1,0 +1,44 @@
+{
+  "name": "metric_report",
+  "description": "Test MetricReport structure and JSON serialization",
+  "tests": [
+    {
+      "name": "default_metric_report",
+      "description": "New MetricReport should have correct defaults",
+      "expected": {
+        "proof_success": false,
+        "duration_ms": 0,
+        "proof_steps": -1,
+        "complexity": 0,
+        "reuse_ratio": 0.0,
+        "error_count": 0,
+        "warning_count": 0,
+        "additional_metrics": {}
+      }
+    },
+    {
+      "name": "full_metric_report",
+      "description": "MetricReport with all fields populated",
+      "input": {
+        "proof_success": true,
+        "duration_ms": 1500,
+        "proof_steps": 42,
+        "complexity": 15,
+        "reuse_ratio": 0.75,
+        "error_count": 0,
+        "warning_count": 2,
+        "ir_hash": "abc123",
+        "additional_metrics": {
+          "custom_metric": 0.5
+        }
+      },
+      "expected_json_roundtrip": true
+    },
+    {
+      "name": "set_duration_from_milliseconds",
+      "description": "SetDuration should convert to milliseconds",
+      "input_duration_ms": 5000,
+      "expected_duration_ms": 5000
+    }
+  ]
+}

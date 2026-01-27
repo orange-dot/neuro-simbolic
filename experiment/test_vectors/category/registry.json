@@ -1,0 +1,129 @@
+{
+  "name": "category_registry",
+  "description": "Test functor registry operations",
+  "tests": [
+    {
+      "name": "new_registry",
+      "description": "New registry should be empty",
+      "expected": {
+        "functor_count": 0,
+        "domain_count": 0
+      }
+    },
+    {
+      "name": "register_functor",
+      "description": "Register a functor",
+      "functor": {
+        "name": "nat_to_int",
+        "source": "Nat",
+        "target": "Int"
+      },
+      "expected": {
+        "functor_count": 1,
+        "domains": ["Nat", "Int"]
+      }
+    },
+    {
+      "name": "register_invalid",
+      "description": "Registering invalid functor should fail",
+      "functor": {
+        "name": "",
+        "source": "A",
+        "target": "B"
+      },
+      "expected_error": true
+    },
+    {
+      "name": "get_functor",
+      "description": "Get functor by name",
+      "setup": [
+        {"name": "f1", "source": "A", "target": "B"},
+        {"name": "f2", "source": "B", "target": "C"}
+      ],
+      "query": "f1",
+      "expected": {
+        "name": "f1",
+        "source_domain": "A",
+        "target_domain": "B"
+      }
+    },
+    {
+      "name": "get_nonexistent",
+      "description": "Get non-existent functor returns null",
+      "query": "nonexistent",
+      "expected": null
+    },
+    {
+      "name": "find_route_direct",
+      "description": "Find direct route between domains",
+      "setup": [
+        {"name": "f1", "source": "A", "target": "B"}
+      ],
+      "query": {"source": "A", "target": "B"},
+      "expected": {
+        "found": true,
+        "functor_name": "f1"
+      }
+    },
+    {
+      "name": "find_route_none",
+      "description": "No route between unconnected domains",
+      "setup": [
+        {"name": "f1", "source": "A", "target": "B"}
+      ],
+      "query": {"source": "A", "target": "C"},
+      "expected": {
+        "found": false
+      }
+    },
+    {
+      "name": "find_path_multi_hop",
+      "description": "Find path through multiple domains",
+      "setup": [
+        {"name": "f1", "source": "A", "target": "B"},
+        {"name": "f2", "source": "B", "target": "C"},
+        {"name": "f3", "source": "C", "target": "D"}
+      ],
+      "query": {"source": "A", "target": "D"},
+      "expected": {
+        "found": true,
+        "path_length": 3,
+        "path": ["f1", "f2", "f3"]
+      }
+    },
+    {
+      "name": "find_path_shortest",
+      "description": "Find shortest path when multiple exist",
+      "setup": [
+        {"name": "direct", "source": "A", "target": "C"},
+        {"name": "f1", "source": "A", "target": "B"},
+        {"name": "f2", "source": "B", "target": "C"}
+      ],
+      "query": {"source": "A", "target": "C"},
+      "expected": {
+        "found": true,
+        "path_length": 1,
+        "path": ["direct"]
+      }
+    },
+    {
+      "name": "list_functors",
+      "description": "List all registered functor names",
+      "setup": [
+        {"name": "f1", "source": "A", "target": "B"},
+        {"name": "f2", "source": "B", "target": "C"},
+        {"name": "f3", "source": "C", "target": "D"}
+      ],
+      "expected_names": ["f1", "f2", "f3"]
+    },
+    {
+      "name": "list_domains",
+      "description": "List all domains",
+      "setup": [
+        {"name": "f1", "source": "Nat", "target": "Int"},
+        {"name": "f2", "source": "Int", "target": "Rat"}
+      ],
+      "expected_domains": ["Nat", "Int", "Rat"]
+    }
+  ]
+}

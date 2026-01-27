@@ -1,0 +1,146 @@
+{
+  "name": "accept_decision",
+  "description": "Test ShouldAccept decision logic",
+  "tests": [
+    {
+      "name": "no_baseline_success",
+      "description": "Accept if no baseline and proof succeeded",
+      "new_report": {
+        "proof_success": true,
+        "duration_ms": 100,
+        "proof_steps": 10,
+        "complexity": 5,
+        "reuse_ratio": 0.5,
+        "error_count": 0
+      },
+      "baseline_report": null,
+      "expected_accept": true,
+      "expected_reason_contains": "no baseline"
+    },
+    {
+      "name": "no_baseline_failure",
+      "description": "Reject if no baseline and proof failed",
+      "new_report": {
+        "proof_success": false,
+        "duration_ms": 100,
+        "proof_steps": 10,
+        "complexity": 5,
+        "reuse_ratio": 0.5,
+        "error_count": 1
+      },
+      "baseline_report": null,
+      "expected_accept": false,
+      "expected_reason_contains": "proof failed"
+    },
+    {
+      "name": "dominates_baseline",
+      "description": "Accept if new report Pareto-dominates baseline",
+      "new_report": {
+        "proof_success": true,
+        "duration_ms": 50,
+        "proof_steps": 5,
+        "complexity": 2,
+        "reuse_ratio": 0.9,
+        "error_count": 0
+      },
+      "baseline_report": {
+        "proof_success": true,
+        "duration_ms": 100,
+        "proof_steps": 10,
+        "complexity": 5,
+        "reuse_ratio": 0.5,
+        "error_count": 0
+      },
+      "expected_accept": true,
+      "expected_reason_contains": "dominates"
+    },
+    {
+      "name": "dominated_by_baseline",
+      "description": "Reject if new report is dominated by baseline",
+      "new_report": {
+        "proof_success": true,
+        "duration_ms": 200,
+        "proof_steps": 20,
+        "complexity": 10,
+        "reuse_ratio": 0.3,
+        "error_count": 2
+      },
+      "baseline_report": {
+        "proof_success": true,
+        "duration_ms": 100,
+        "proof_steps": 10,
+        "complexity": 5,
+        "reuse_ratio": 0.5,
+        "error_count": 0
+      },
+      "expected_accept": false,
+      "expected_reason_contains": "dominated"
+    },
+    {
+      "name": "equal_to_baseline",
+      "description": "Reject if equal to baseline (no improvement)",
+      "new_report": {
+        "proof_success": true,
+        "duration_ms": 100,
+        "proof_steps": 10,
+        "complexity": 5,
+        "reuse_ratio": 0.5,
+        "error_count": 0
+      },
+      "baseline_report": {
+        "proof_success": true,
+        "duration_ms": 100,
+        "proof_steps": 10,
+        "complexity": 5,
+        "reuse_ratio": 0.5,
+        "error_count": 0
+      },
+      "expected_accept": false,
+      "expected_reason_contains": "equal"
+    },
+    {
+      "name": "incomparable_better_weighted",
+      "description": "Accept if incomparable but better weighted score",
+      "new_report": {
+        "proof_success": true,
+        "duration_ms": 200,
+        "proof_steps": 5,
+        "complexity": 2,
+        "reuse_ratio": 0.9,
+        "error_count": 0
+      },
+      "baseline_report": {
+        "proof_success": true,
+        "duration_ms": 50,
+        "proof_steps": 20,
+        "complexity": 10,
+        "reuse_ratio": 0.3,
+        "error_count": 0
+      },
+      "expected_accept": true,
+      "expected_reason_contains": "weighted score"
+    },
+    {
+      "name": "incomparable_worse_weighted",
+      "description": "Reject if incomparable and worse weighted score",
+      "new_report": {
+        "proof_success": true,
+        "duration_ms": 50,
+        "proof_steps": 50,
+        "complexity": 30,
+        "reuse_ratio": 0.2,
+        "error_count": 0
+      },
+      "baseline_report": {
+        "proof_success": true,
+        "duration_ms": 200,
+        "proof_steps": 5,
+        "complexity": 2,
+        "reuse_ratio": 0.9,
+        "error_count": 0
+      },
+      "expected_accept": false,
+      "expected_reason_contains": "weighted score"
+    }
+  ]
+}
