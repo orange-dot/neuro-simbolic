@@ -1,0 +1,34 @@
+{
+  "name": "medium_digit_sum",
+  "description": "Sum of digits computation step",
+  "difficulty": "medium",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "digits"],
+  "ir": {
+    "spec": {
+      "name": "DigitSum",
+      "state": "Nat",
+      "inv": { "ge": [ { "var": "s" }, { "nat": 0 } ] },
+      "goal": { "lt": [ { "var": "s" }, { "nat": 10 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "if": [
+        { "ge": [ { "var": "s" }, { "nat": 10 } ] },
+        { "add": [ { "div": [ { "var": "s" }, { "nat": 10 } ] }, { "mod": [ { "var": "s" }, { "nat": 10 } ] } ] },
+        { "var": "s" }
+      ]}]},
+      "metric": { "var": "s" }
+    },
+    "candidate": {
+      "name": "DigitSumStep",
+      "transform": { "if": [
+        { "ge": [ { "var": "s" }, { "nat": 10 } ] },
+        { "add": [ { "div": [ { "var": "s" }, { "nat": 10 } ] }, { "mod": [ { "var": "s" }, { "nat": 10 } ] } ] },
+        { "var": "s" }
+      ]}
+    },
+    "proof": {
+      "name": "DigitSumStep",
+      "auto": true
+    }
+  }
+}

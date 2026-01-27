@@ -1,0 +1,29 @@
+{
+  "name": "medium_lcm_bounded",
+  "description": "LCM computation with bounded search",
+  "difficulty": "medium",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "number-theory"],
+  "ir": {
+    "spec": {
+      "name": "LCMBounded",
+      "state": "Nat",
+      "inv": { "and": [
+        { "gt": [ { "var": "s" }, { "nat": 0 } ] },
+        { "le": [ { "var": "s" }, { "nat": 100 } ] }
+      ]},
+      "goal": { "eq": [ { "mod": [ { "var": "s" }, { "nat": 6 } ] }, { "nat": 0 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "add": [ { "var": "s" }, { "nat": 1 } ] } ] },
+      "metric": { "sub": [ { "nat": 6 }, { "mod": [ { "var": "s" }, { "nat": 6 } ] } ] }
+    },
+    "candidate": {
+      "name": "LCMStep",
+      "transform": { "add": [ { "var": "s" }, { "nat": 1 } ] }
+    },
+    "proof": {
+      "name": "LCMStep",
+      "auto": true
+    }
+  }
+}

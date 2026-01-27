@@ -1,0 +1,26 @@
+{
+  "name": "easy_double",
+  "description": "Double value until it reaches threshold",
+  "difficulty": "easy",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "basic"],
+  "ir": {
+    "spec": {
+      "name": "Double",
+      "state": "Nat",
+      "inv": { "gt": [ { "var": "s" }, { "nat": 0 } ] },
+      "goal": { "ge": [ { "var": "s" }, { "nat": 10 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "mul": [ { "var": "s" }, { "nat": 2 } ] } ] },
+      "metric": { "sub": [ { "nat": 10 }, { "var": "s" } ] }
+    },
+    "candidate": {
+      "name": "DoubleStep",
+      "transform": { "mul": [ { "var": "s" }, { "nat": 2 } ] }
+    },
+    "proof": {
+      "name": "DoubleStep",
+      "auto": true
+    }
+  }
+}

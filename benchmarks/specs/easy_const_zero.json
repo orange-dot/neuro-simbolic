@@ -1,0 +1,26 @@
+{
+  "name": "easy_const_zero",
+  "description": "Always return zero",
+  "difficulty": "easy",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["basic", "trivial"],
+  "ir": {
+    "spec": {
+      "name": "ConstZero",
+      "state": "Nat",
+      "inv": { "true": true },
+      "goal": { "eq": [ { "var": "s" }, { "nat": 0 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "nat": 0 } ] },
+      "metric": { "var": "s" }
+    },
+    "candidate": {
+      "name": "ConstZeroStep",
+      "transform": { "nat": 0 }
+    },
+    "proof": {
+      "name": "ConstZeroStep",
+      "auto": true
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "hard_ackermann_bounded",
+  "description": "Bounded Ackermann function approximation",
+  "difficulty": "hard",
+  "domain": "nat",
+  "expected_success": false,
+  "tags": ["algorithm", "recursion", "advanced"],
+  "ir": {
+    "spec": {
+      "name": "AckermannBounded",
+      "state": "Nat",
+      "inv": { "and": [
+        { "ge": [ { "var": "s" }, { "nat": 0 } ] },
+        { "le": [ { "var": "s" }, { "nat": 100 } ] }
+      ]},
+      "goal": { "ge": [ { "var": "s" }, { "nat": 5 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "if": [
+        { "eq": [ { "var": "s" }, { "nat": 0 } ] },
+        { "succ": { "var": "s" } },
+        { "add": [ { "var": "s" }, { "var": "s" } ] }
+      ]}]},
+      "metric": { "sub": [ { "nat": 5 }, { "var": "s" } ] }
+    },
+    "candidate": {
+      "name": "AckermannStep",
+      "transform": { "if": [
+        { "eq": [ { "var": "s" }, { "nat": 0 } ] },
+        { "nat": 1 },
+        { "add": [ { "var": "s" }, { "var": "s" } ] }
+      ]}
+    },
+    "proof": {
+      "name": "AckermannStep",
+      "auto": true
+    }
+  }
+}

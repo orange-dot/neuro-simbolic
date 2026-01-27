@@ -1,0 +1,29 @@
+{
+  "name": "hard_sqrt_newton",
+  "description": "Newton's method for integer square root approximation",
+  "difficulty": "hard",
+  "domain": "nat",
+  "expected_success": false,
+  "tags": ["arithmetic", "numerical", "advanced"],
+  "ir": {
+    "spec": {
+      "name": "SqrtNewton",
+      "state": "Nat",
+      "inv": { "gt": [ { "var": "s" }, { "nat": 0 } ] },
+      "goal": { "and": [
+        { "le": [ { "mul": [ { "var": "s" }, { "var": "s" } ] }, { "nat": 16 } ] },
+        { "gt": [ { "mul": [ { "succ": { "var": "s" } }, { "succ": { "var": "s" } } ] }, { "nat": 16 } ] }
+      ]},
+      "step": { "eq": [ { "var": "s'" }, { "div": [ { "add": [ { "var": "s" }, { "div": [ { "nat": 16 }, { "var": "s" } ] } ] }, { "nat": 2 } ] } ] },
+      "metric": { "sub": [ { "mul": [ { "var": "s" }, { "var": "s" } ] }, { "nat": 16 } ] }
+    },
+    "candidate": {
+      "name": "NewtonStep",
+      "transform": { "div": [ { "add": [ { "var": "s" }, { "div": [ { "nat": 16 }, { "var": "s" } ] } ] }, { "nat": 2 } ] }
+    },
+    "proof": {
+      "name": "NewtonStep",
+      "auto": true
+    }
+  }
+}

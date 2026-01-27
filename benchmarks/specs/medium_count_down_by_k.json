@@ -1,0 +1,26 @@
+{
+  "name": "medium_count_down_by_k",
+  "description": "Count down by k steps",
+  "difficulty": "medium",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "loop"],
+  "ir": {
+    "spec": {
+      "name": "CountDownByK",
+      "state": "Nat",
+      "inv": { "ge": [ { "var": "s" }, { "nat": 0 } ] },
+      "goal": { "le": [ { "var": "s" }, { "nat": 2 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "sub": [ { "var": "s" }, { "nat": 3 } ] } ] },
+      "metric": { "var": "s" }
+    },
+    "candidate": {
+      "name": "CountDownStep",
+      "transform": { "sub": [ { "var": "s" }, { "nat": 3 } ] }
+    },
+    "proof": {
+      "name": "CountDownStep",
+      "auto": true
+    }
+  }
+}

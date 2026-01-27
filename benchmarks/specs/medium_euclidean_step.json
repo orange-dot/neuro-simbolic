@@ -1,0 +1,30 @@
+{
+  "name": "medium_euclidean_step",
+  "description": "Euclidean algorithm single step",
+  "difficulty": "medium",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "number-theory"],
+  "ir": {
+    "spec": {
+      "name": "EuclideanStep",
+      "state": "Nat",
+      "inv": { "gt": [ { "var": "s" }, { "nat": 0 } ] },
+      "goal": { "le": [ { "var": "s" }, { "nat": 1 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "mod": [ { "nat": 12 }, { "var": "s" } ] } ] },
+      "metric": { "var": "s" }
+    },
+    "candidate": {
+      "name": "EuclidStep",
+      "transform": { "if": [
+        { "eq": [ { "mod": [ { "nat": 12 }, { "var": "s" } ] }, { "nat": 0 } ] },
+        { "var": "s" },
+        { "mod": [ { "nat": 12 }, { "var": "s" } ] }
+      ]}
+    },
+    "proof": {
+      "name": "EuclidStep",
+      "auto": true
+    }
+  }
+}

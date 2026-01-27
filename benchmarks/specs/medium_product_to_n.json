@@ -1,0 +1,26 @@
+{
+  "name": "medium_product_to_n",
+  "description": "Product from 1 to n accumulation",
+  "difficulty": "medium",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "accumulator"],
+  "ir": {
+    "spec": {
+      "name": "ProductToN",
+      "state": "Nat",
+      "inv": { "gt": [ { "var": "s" }, { "nat": 0 } ] },
+      "goal": { "ge": [ { "var": "s" }, { "nat": 24 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "mul": [ { "var": "s" }, { "nat": 2 } ] } ] },
+      "metric": { "sub": [ { "nat": 24 }, { "var": "s" } ] }
+    },
+    "candidate": {
+      "name": "ProductStep",
+      "transform": { "mul": [ { "var": "s" }, { "nat": 2 } ] }
+    },
+    "proof": {
+      "name": "ProductStep",
+      "auto": true
+    }
+  }
+}

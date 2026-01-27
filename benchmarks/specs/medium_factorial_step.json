@@ -1,0 +1,26 @@
+{
+  "name": "medium_factorial_step",
+  "description": "Factorial computation step",
+  "difficulty": "medium",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "recurrence"],
+  "ir": {
+    "spec": {
+      "name": "FactorialStep",
+      "state": "Nat",
+      "inv": { "gt": [ { "var": "s" }, { "nat": 0 } ] },
+      "goal": { "ge": [ { "var": "s" }, { "nat": 24 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "mul": [ { "var": "s" }, { "succ": { "var": "s" } } ] } ] },
+      "metric": { "sub": [ { "nat": 24 }, { "var": "s" } ] }
+    },
+    "candidate": {
+      "name": "FactStep",
+      "transform": { "mul": [ { "var": "s" }, { "succ": { "var": "s" } } ] }
+    },
+    "proof": {
+      "name": "FactStep",
+      "auto": true
+    }
+  }
+}

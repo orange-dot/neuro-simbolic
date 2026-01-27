@@ -1,0 +1,29 @@
+{
+  "name": "medium_prime_check_step",
+  "description": "Primality check step - trial division",
+  "difficulty": "medium",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "number-theory"],
+  "ir": {
+    "spec": {
+      "name": "PrimeCheckStep",
+      "state": "Nat",
+      "inv": { "and": [
+        { "gt": [ { "var": "s" }, { "nat": 1 } ] },
+        { "le": [ { "var": "s" }, { "nat": 10 } ] }
+      ]},
+      "goal": { "le": [ { "var": "s" }, { "nat": 2 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "pred": { "var": "s" } } ] },
+      "metric": { "var": "s" }
+    },
+    "candidate": {
+      "name": "PrimeStep",
+      "transform": { "pred": { "var": "s" } }
+    },
+    "proof": {
+      "name": "PrimeStep",
+      "auto": true
+    }
+  }
+}

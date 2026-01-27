@@ -1,0 +1,33 @@
+{
+  "name": "hard_partition_step",
+  "description": "Integer partition counting step",
+  "difficulty": "hard",
+  "domain": "nat",
+  "expected_success": false,
+  "tags": ["arithmetic", "combinatorics", "advanced"],
+  "ir": {
+    "spec": {
+      "name": "PartitionStep",
+      "state": "Nat",
+      "inv": { "gt": [ { "var": "s" }, { "nat": 0 } ] },
+      "goal": { "eq": [ { "var": "s" }, { "nat": 1 } ] },
+      "step": { "or": [
+        { "eq": [ { "var": "s'" }, { "pred": { "var": "s" } } ] },
+        { "eq": [ { "var": "s'" }, { "div": [ { "var": "s" }, { "nat": 2 } ] } ] }
+      ]},
+      "metric": { "var": "s" }
+    },
+    "candidate": {
+      "name": "PartitionCandidate",
+      "transform": { "if": [
+        { "eq": [ { "mod": [ { "var": "s" }, { "nat": 2 } ] }, { "nat": 0 } ] },
+        { "div": [ { "var": "s" }, { "nat": 2 } ] },
+        { "pred": { "var": "s" } }
+      ]}
+    },
+    "proof": {
+      "name": "PartitionCandidate",
+      "auto": true
+    }
+  }
+}

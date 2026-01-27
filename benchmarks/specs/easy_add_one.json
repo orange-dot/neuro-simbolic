@@ -1,0 +1,26 @@
+{
+  "name": "easy_add_one",
+  "description": "Add one to state",
+  "difficulty": "easy",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "basic"],
+  "ir": {
+    "spec": {
+      "name": "AddOne",
+      "state": "Nat",
+      "inv": { "true": true },
+      "goal": { "ge": [ { "var": "s" }, { "nat": 10 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "add": [ { "var": "s" }, { "nat": 1 } ] } ] },
+      "metric": { "sub": [ { "nat": 10 }, { "var": "s" } ] }
+    },
+    "candidate": {
+      "name": "AddOneStep",
+      "transform": { "add": [ { "var": "s" }, { "nat": 1 } ] }
+    },
+    "proof": {
+      "name": "AddOneStep",
+      "auto": true
+    }
+  }
+}

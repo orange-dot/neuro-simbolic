@@ -145,6 +145,10 @@ evalLoop:
 	fitness.TotalEvaluationTime = time.Since(startTime)
 	fitness.EvaluatedAt = time.Now()
 
+	// Set EmpiricalScore as raw test pass rate for anti-hack rule 2
+	// (empirical >> formal detection)
+	fitness.EmpiricalScore = bundle.SuccessRate()
+
 	// Compute verified utility
 	fitness.ComputeVerifiedUtility(e.NoveltyWeight)
 

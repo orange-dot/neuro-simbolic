@@ -1,0 +1,26 @@
+{
+  "name": "medium_fibonacci_step",
+  "description": "Single Fibonacci step computation",
+  "difficulty": "medium",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "recurrence"],
+  "ir": {
+    "spec": {
+      "name": "FibonacciStep",
+      "state": "Nat",
+      "inv": { "ge": [ { "var": "s" }, { "nat": 1 } ] },
+      "goal": { "ge": [ { "var": "s" }, { "nat": 13 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "add": [ { "var": "s" }, { "pred": { "var": "s" } } ] } ] },
+      "metric": { "sub": [ { "nat": 13 }, { "var": "s" } ] }
+    },
+    "candidate": {
+      "name": "FibStep",
+      "transform": { "add": [ { "var": "s" }, { "pred": { "var": "s" } } ] }
+    },
+    "proof": {
+      "name": "FibStep",
+      "auto": true
+    }
+  }
+}

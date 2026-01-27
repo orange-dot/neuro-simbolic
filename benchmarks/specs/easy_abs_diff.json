@@ -1,0 +1,34 @@
+{
+  "name": "easy_abs_diff",
+  "description": "Compute absolute difference to target",
+  "difficulty": "easy",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "basic"],
+  "ir": {
+    "spec": {
+      "name": "AbsDiff",
+      "state": "Nat",
+      "inv": { "true": true },
+      "goal": { "eq": [ { "var": "s" }, { "nat": 0 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "if": [
+        { "gt": [ { "var": "s" }, { "nat": 5 } ] },
+        { "sub": [ { "var": "s" }, { "nat": 5 } ] },
+        { "sub": [ { "nat": 5 }, { "var": "s" } ] }
+      ]}]},
+      "metric": { "var": "s" }
+    },
+    "candidate": {
+      "name": "AbsDiffStep",
+      "transform": { "if": [
+        { "gt": [ { "var": "s" }, { "nat": 5 } ] },
+        { "sub": [ { "var": "s" }, { "nat": 5 } ] },
+        { "sub": [ { "nat": 5 }, { "var": "s" } ] }
+      ]}
+    },
+    "proof": {
+      "name": "AbsDiffStep",
+      "auto": true
+    }
+  }
+}

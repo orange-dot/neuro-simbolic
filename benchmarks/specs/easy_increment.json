@@ -1,0 +1,26 @@
+{
+  "name": "easy_increment",
+  "description": "Increment from 0 to target value n",
+  "difficulty": "easy",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "basic"],
+  "ir": {
+    "spec": {
+      "name": "Increment",
+      "state": "Nat",
+      "inv": { "true": true },
+      "goal": { "eq": [ { "var": "s" }, { "nat": 10 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "succ": { "var": "s" } } ] },
+      "metric": { "sub": [ { "nat": 10 }, { "var": "s" } ] }
+    },
+    "candidate": {
+      "name": "IncrementStep",
+      "transform": { "succ": { "var": "s" } }
+    },
+    "proof": {
+      "name": "IncrementStep",
+      "auto": true
+    }
+  }
+}

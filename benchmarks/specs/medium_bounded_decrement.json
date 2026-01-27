@@ -1,0 +1,29 @@
+{
+  "name": "medium_bounded_decrement",
+  "description": "Decrement with lower bound checking",
+  "difficulty": "medium",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "bounds"],
+  "ir": {
+    "spec": {
+      "name": "BoundedDecrement",
+      "state": "Nat",
+      "inv": { "ge": [ { "var": "s" }, { "nat": 0 } ] },
+      "goal": { "eq": [ { "var": "s" }, { "nat": 0 } ] },
+      "step": { "and": [
+        { "eq": [ { "var": "s'" }, { "pred": { "var": "s" } } ] },
+        { "ge": [ { "var": "s'" }, { "nat": 0 } ] }
+      ]},
+      "metric": { "var": "s" }
+    },
+    "candidate": {
+      "name": "BoundedDecStep",
+      "transform": { "pred": { "var": "s" } }
+    },
+    "proof": {
+      "name": "BoundedDecStep",
+      "auto": true
+    }
+  }
+}

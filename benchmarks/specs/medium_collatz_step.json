@@ -1,0 +1,34 @@
+{
+  "name": "medium_collatz_step",
+  "description": "Single Collatz sequence step",
+  "difficulty": "medium",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "number-theory"],
+  "ir": {
+    "spec": {
+      "name": "CollatzStep",
+      "state": "Nat",
+      "inv": { "gt": [ { "var": "s" }, { "nat": 0 } ] },
+      "goal": { "eq": [ { "var": "s" }, { "nat": 1 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "if": [
+        { "eq": [ { "mod": [ { "var": "s" }, { "nat": 2 } ] }, { "nat": 0 } ] },
+        { "div": [ { "var": "s" }, { "nat": 2 } ] },
+        { "add": [ { "mul": [ { "var": "s" }, { "nat": 3 } ] }, { "nat": 1 } ] }
+      ]}]},
+      "metric": { "var": "s" }
+    },
+    "candidate": {
+      "name": "CollatzCandidateStep",
+      "transform": { "if": [
+        { "eq": [ { "mod": [ { "var": "s" }, { "nat": 2 } ] }, { "nat": 0 } ] },
+        { "div": [ { "var": "s" }, { "nat": 2 } ] },
+        { "add": [ { "mul": [ { "var": "s" }, { "nat": 3 } ] }, { "nat": 1 } ] }
+      ]}
+    },
+    "proof": {
+      "name": "CollatzCandidateStep",
+      "auto": true
+    }
+  }
+}

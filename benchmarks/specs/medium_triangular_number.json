@@ -1,0 +1,26 @@
+{
+  "name": "medium_triangular_number",
+  "description": "Triangular number computation - sum of 1 to n",
+  "difficulty": "medium",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "series"],
+  "ir": {
+    "spec": {
+      "name": "TriangularNumber",
+      "state": "Nat",
+      "inv": { "true": true },
+      "goal": { "ge": [ { "var": "s" }, { "nat": 10 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "add": [ { "var": "s" }, { "succ": { "div": [ { "var": "s" }, { "nat": 2 } ] } } ] } ] },
+      "metric": { "sub": [ { "nat": 10 }, { "var": "s" } ] }
+    },
+    "candidate": {
+      "name": "TriangularStep",
+      "transform": { "add": [ { "var": "s" }, { "succ": { "div": [ { "var": "s" }, { "nat": 2 } ] } } ] }
+    },
+    "proof": {
+      "name": "TriangularStep",
+      "auto": true
+    }
+  }
+}

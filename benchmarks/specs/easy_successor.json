@@ -1,0 +1,26 @@
+{
+  "name": "easy_successor",
+  "description": "Apply successor function",
+  "difficulty": "easy",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "basic"],
+  "ir": {
+    "spec": {
+      "name": "Successor",
+      "state": "Nat",
+      "inv": { "true": true },
+      "goal": { "gt": [ { "var": "s" }, { "nat": 0 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "succ": { "var": "s" } } ] },
+      "metric": { "nat": 1 }
+    },
+    "candidate": {
+      "name": "SuccessorStep",
+      "transform": { "succ": { "var": "s" } }
+    },
+    "proof": {
+      "name": "SuccessorStep",
+      "auto": true
+    }
+  }
+}

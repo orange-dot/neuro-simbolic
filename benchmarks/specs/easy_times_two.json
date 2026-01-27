@@ -1,0 +1,26 @@
+{
+  "name": "easy_times_two",
+  "description": "Multiply state by two",
+  "difficulty": "easy",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "basic"],
+  "ir": {
+    "spec": {
+      "name": "TimesTwo",
+      "state": "Nat",
+      "inv": { "gt": [ { "var": "s" }, { "nat": 0 } ] },
+      "goal": { "ge": [ { "var": "s" }, { "nat": 16 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "mul": [ { "var": "s" }, { "nat": 2 } ] } ] },
+      "metric": { "sub": [ { "nat": 16 }, { "var": "s" } ] }
+    },
+    "candidate": {
+      "name": "TimesTwoStep",
+      "transform": { "mul": [ { "var": "s" }, { "nat": 2 } ] }
+    },
+    "proof": {
+      "name": "TimesTwoStep",
+      "auto": true
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "medium_gcd_step",
+  "description": "Single GCD step using Euclidean subtraction",
+  "difficulty": "medium",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "number-theory"],
+  "ir": {
+    "spec": {
+      "name": "GCDStep",
+      "state": "Nat",
+      "inv": { "gt": [ { "var": "s" }, { "nat": 0 } ] },
+      "goal": { "le": [ { "var": "s" }, { "nat": 1 } ] },
+      "step": { "and": [
+        { "eq": [ { "var": "s'" }, { "sub": [ { "var": "s" }, { "nat": 1 } ] } ] },
+        { "gt": [ { "var": "s" }, { "nat": 0 } ] }
+      ]},
+      "metric": { "var": "s" }
+    },
+    "candidate": {
+      "name": "GCDStepCandidate",
+      "transform": { "sub": [ { "var": "s" }, { "nat": 1 } ] }
+    },
+    "proof": {
+      "name": "GCDStepCandidate",
+      "auto": true
+    }
+  }
+}

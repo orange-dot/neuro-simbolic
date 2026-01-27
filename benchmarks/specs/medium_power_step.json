@@ -1,0 +1,26 @@
+{
+  "name": "medium_power_step",
+  "description": "Power computation step (exponentiation)",
+  "difficulty": "medium",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "exponentiation"],
+  "ir": {
+    "spec": {
+      "name": "PowerStep",
+      "state": "Nat",
+      "inv": { "gt": [ { "var": "s" }, { "nat": 0 } ] },
+      "goal": { "ge": [ { "var": "s" }, { "nat": 16 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "mul": [ { "var": "s" }, { "nat": 2 } ] } ] },
+      "metric": { "sub": [ { "nat": 16 }, { "var": "s" } ] }
+    },
+    "candidate": {
+      "name": "PowerStepCandidate",
+      "transform": { "mul": [ { "var": "s" }, { "nat": 2 } ] }
+    },
+    "proof": {
+      "name": "PowerStepCandidate",
+      "auto": true
+    }
+  }
+}

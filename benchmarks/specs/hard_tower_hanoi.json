@@ -1,0 +1,26 @@
+{
+  "name": "hard_tower_hanoi",
+  "description": "Tower of Hanoi step - tracks number of moves",
+  "difficulty": "hard",
+  "domain": "nat",
+  "expected_success": false,
+  "tags": ["algorithm", "recursion", "advanced"],
+  "ir": {
+    "spec": {
+      "name": "TowerHanoi",
+      "state": "Nat",
+      "inv": { "gt": [ { "var": "s" }, { "nat": 0 } ] },
+      "goal": { "eq": [ { "var": "s" }, { "sub": [ { "pow": [ { "nat": 2 }, { "nat": 3 } ] }, { "nat": 1 } ] } ] },
+      "step": { "eq": [ { "var": "s'" }, { "succ": { "mul": [ { "var": "s" }, { "nat": 2 } ] } } ] },
+      "metric": { "sub": [ { "nat": 7 }, { "var": "s" } ] }
+    },
+    "candidate": {
+      "name": "HanoiStep",
+      "transform": { "succ": { "mul": [ { "var": "s" }, { "nat": 2 } ] } }
+    },
+    "proof": {
+      "name": "HanoiStep",
+      "auto": true
+    }
+  }
+}

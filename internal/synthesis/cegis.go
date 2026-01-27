@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/neurosymbolic/validator/internal/ir"
 	"github.com/neurosymbolic/validator/internal/lean"
 	"github.com/neurosymbolic/validator/internal/rewrite"
 )
@@ -36,7 +37,7 @@ type CEGISLoop struct {
 type Verifier interface {
 	// Verify checks if a candidate satisfies the specification.
 	// Returns nil diagnostics if successful.
-	Verify(ctx context.Context, candidate json.RawMessage) (*VerifyResult, error)
+	Verify(ctx context.Context, spec *ir.Spec, candidate json.RawMessage) (*VerifyResult, error)
 }
 
 // VerifyResult contains the result of verification.
@@ -83,7 +84,7 @@ func NewCEGISLoop(verifier Verifier, repairEngine *RepairEngine, rewriteEngine *
 }
 
 // Run executes the CEGIS loop starting from an initial candidate.
-func (c *CEGISLoop) Run(ctx context.Context, initialCandidate json.RawMessage) (*CEGISResult, error) {
+func (c *CEGISLoop) Run(ctx context.Context, spec *ir.Spec, initialCandidate json.RawMessage) (*CEGISResult, error) {
 	start := time.Now()
 
 	// Apply timeout
@@ -121,7 +122,7 @@ func (c *CEGISLoop) Run(ctx context.Context, initialCandidate json.RawMessage) (
 		result.CandidatesExplored++
 
 		// Verify the candidate
-		verifyResult, err := c.Verifier.Verify(ctx, current.candidate)
+		verifyResult, err := c.Verifier.Verify(ctx, spec, current.candidate)
 		if err != nil {
 			continue // Skip verification errors
 		}

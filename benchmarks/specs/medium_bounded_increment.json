@@ -1,0 +1,29 @@
+{
+  "name": "medium_bounded_increment",
+  "description": "Increment with upper bound checking",
+  "difficulty": "medium",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "bounds"],
+  "ir": {
+    "spec": {
+      "name": "BoundedIncrement",
+      "state": "Nat",
+      "inv": { "le": [ { "var": "s" }, { "nat": 100 } ] },
+      "goal": { "eq": [ { "var": "s" }, { "nat": 10 } ] },
+      "step": { "and": [
+        { "eq": [ { "var": "s'" }, { "succ": { "var": "s" } } ] },
+        { "le": [ { "var": "s'" }, { "nat": 100 } ] }
+      ]},
+      "metric": { "sub": [ { "nat": 10 }, { "var": "s" } ] }
+    },
+    "candidate": {
+      "name": "BoundedIncStep",
+      "transform": { "succ": { "var": "s" } }
+    },
+    "proof": {
+      "name": "BoundedIncStep",
+      "auto": true
+    }
+  }
+}

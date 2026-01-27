@@ -1,0 +1,26 @@
+{
+  "name": "medium_wrap_around",
+  "description": "Modular arithmetic wrap-around",
+  "difficulty": "medium",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "modular"],
+  "ir": {
+    "spec": {
+      "name": "WrapAround",
+      "state": "Nat",
+      "inv": { "lt": [ { "var": "s" }, { "nat": 10 } ] },
+      "goal": { "eq": [ { "var": "s" }, { "nat": 0 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "mod": [ { "succ": { "var": "s" } }, { "nat": 10 } ] } ] },
+      "metric": { "sub": [ { "nat": 10 }, { "var": "s" } ] }
+    },
+    "candidate": {
+      "name": "WrapStep",
+      "transform": { "mod": [ { "succ": { "var": "s" } }, { "nat": 10 } ] }
+    },
+    "proof": {
+      "name": "WrapStep",
+      "auto": true
+    }
+  }
+}

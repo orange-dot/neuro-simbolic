@@ -1,0 +1,26 @@
+{
+  "name": "easy_is_positive",
+  "description": "Check if value is positive",
+  "difficulty": "easy",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["predicate", "basic"],
+  "ir": {
+    "spec": {
+      "name": "IsPositive",
+      "state": "Nat",
+      "inv": { "gt": [ { "var": "s" }, { "nat": 0 } ] },
+      "goal": { "gt": [ { "var": "s" }, { "nat": 0 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "var": "s" } ] },
+      "metric": { "nat": 0 }
+    },
+    "candidate": {
+      "name": "IsPositiveStep",
+      "transform": { "var": "s" }
+    },
+    "proof": {
+      "name": "IsPositiveStep",
+      "auto": true
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "hard_modular_inverse",
+  "description": "Modular multiplicative inverse computation",
+  "difficulty": "hard",
+  "domain": "nat",
+  "expected_success": false,
+  "tags": ["arithmetic", "number-theory", "cryptography"],
+  "ir": {
+    "spec": {
+      "name": "ModularInverse",
+      "state": "Nat",
+      "inv": { "and": [
+        { "gt": [ { "var": "s" }, { "nat": 0 } ] },
+        { "lt": [ { "var": "s" }, { "nat": 7 } ] }
+      ]},
+      "goal": { "eq": [ { "mod": [ { "mul": [ { "nat": 3 }, { "var": "s" } ] }, { "nat": 7 } ] }, { "nat": 1 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "mod": [ { "succ": { "var": "s" } }, { "nat": 7 } ] } ] },
+      "metric": { "sub": [ { "nat": 7 }, { "var": "s" } ] }
+    },
+    "candidate": {
+      "name": "ModInvStep",
+      "transform": { "mod": [ { "succ": { "var": "s" } }, { "nat": 7 } ] }
+    },
+    "proof": {
+      "name": "ModInvStep",
+      "auto": true
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "easy_div_two",
+  "description": "Divide state by two",
+  "difficulty": "easy",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "basic"],
+  "ir": {
+    "spec": {
+      "name": "DivTwo",
+      "state": "Nat",
+      "inv": { "gt": [ { "var": "s" }, { "nat": 0 } ] },
+      "goal": { "le": [ { "var": "s" }, { "nat": 1 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "div": [ { "var": "s" }, { "nat": 2 } ] } ] },
+      "metric": { "var": "s" }
+    },
+    "candidate": {
+      "name": "DivTwoStep",
+      "transform": { "div": [ { "var": "s" }, { "nat": 2 } ] }
+    },
+    "proof": {
+      "name": "DivTwoStep",
+      "auto": true
+    }
+  }
+}

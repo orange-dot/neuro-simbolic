@@ -1,0 +1,38 @@
+{
+  "name": "hard_prime_factorization",
+  "description": "Prime factorization step - find smallest prime factor",
+  "difficulty": "hard",
+  "domain": "nat",
+  "expected_success": false,
+  "tags": ["arithmetic", "number-theory", "advanced"],
+  "ir": {
+    "spec": {
+      "name": "PrimeFactorization",
+      "state": "Nat",
+      "inv": { "gt": [ { "var": "s" }, { "nat": 1 } ] },
+      "goal": { "le": [ { "var": "s" }, { "nat": 1 } ] },
+      "step": { "or": [
+        { "eq": [ { "var": "s'" }, { "div": [ { "var": "s" }, { "nat": 2 } ] } ] },
+        { "eq": [ { "var": "s'" }, { "div": [ { "var": "s" }, { "nat": 3 } ] } ] },
+        { "eq": [ { "var": "s'" }, { "pred": { "var": "s" } } ] }
+      ]},
+      "metric": { "var": "s" }
+    },
+    "candidate": {
+      "name": "PrimeFactorStep",
+      "transform": { "if": [
+        { "eq": [ { "mod": [ { "var": "s" }, { "nat": 2 } ] }, { "nat": 0 } ] },
+        { "div": [ { "var": "s" }, { "nat": 2 } ] },
+        { "if": [
+          { "eq": [ { "mod": [ { "var": "s" }, { "nat": 3 } ] }, { "nat": 0 } ] },
+          { "div": [ { "var": "s" }, { "nat": 3 } ] },
+          { "pred": { "var": "s" } }
+        ]}
+      ]}
+    },
+    "proof": {
+      "name": "PrimeFactorStep",
+      "auto": true
+    }
+  }
+}

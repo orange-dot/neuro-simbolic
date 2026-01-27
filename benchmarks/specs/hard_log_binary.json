@@ -1,0 +1,29 @@
+{
+  "name": "hard_log_binary",
+  "description": "Binary logarithm computation (floor log2)",
+  "difficulty": "hard",
+  "domain": "nat",
+  "expected_success": false,
+  "tags": ["arithmetic", "logarithm", "advanced"],
+  "ir": {
+    "spec": {
+      "name": "LogBinary",
+      "state": "Nat",
+      "inv": { "gt": [ { "var": "s" }, { "nat": 0 } ] },
+      "goal": { "and": [
+        { "le": [ { "var": "s" }, { "nat": 1 } ] },
+        { "ge": [ { "var": "s" }, { "nat": 1 } ] }
+      ]},
+      "step": { "eq": [ { "var": "s'" }, { "div": [ { "var": "s" }, { "nat": 2 } ] } ] },
+      "metric": { "var": "s" }
+    },
+    "candidate": {
+      "name": "LogStep",
+      "transform": { "div": [ { "var": "s" }, { "nat": 2 } ] }
+    },
+    "proof": {
+      "name": "LogStep",
+      "auto": true
+    }
+  }
+}

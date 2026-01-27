@@ -1,0 +1,34 @@
+{
+  "name": "easy_min_two",
+  "description": "Compute minimum of two values",
+  "difficulty": "easy",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "comparison"],
+  "ir": {
+    "spec": {
+      "name": "MinTwo",
+      "state": "Nat",
+      "inv": { "true": true },
+      "goal": { "le": [ { "var": "s" }, { "nat": 5 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "if": [
+        { "le": [ { "var": "s" }, { "nat": 5 } ] },
+        { "var": "s" },
+        { "nat": 5 }
+      ]}]},
+      "metric": { "nat": 1 }
+    },
+    "candidate": {
+      "name": "MinTwoStep",
+      "transform": { "if": [
+        { "le": [ { "var": "s" }, { "nat": 5 } ] },
+        { "var": "s" },
+        { "nat": 5 }
+      ]}
+    },
+    "proof": {
+      "name": "MinTwoStep",
+      "auto": true
+    }
+  }
+}

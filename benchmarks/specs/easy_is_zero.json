@@ -1,0 +1,26 @@
+{
+  "name": "easy_is_zero",
+  "description": "Check if value is zero",
+  "difficulty": "easy",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["predicate", "basic"],
+  "ir": {
+    "spec": {
+      "name": "IsZero",
+      "state": "Nat",
+      "inv": { "true": true },
+      "goal": { "eq": [ { "var": "s" }, { "nat": 0 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "nat": 0 } ] },
+      "metric": { "var": "s" }
+    },
+    "candidate": {
+      "name": "IsZeroStep",
+      "transform": { "nat": 0 }
+    },
+    "proof": {
+      "name": "IsZeroStep",
+      "auto": true
+    }
+  }
+}

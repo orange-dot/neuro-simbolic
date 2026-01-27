@@ -46,8 +46,8 @@ func TestGenerateCandidate(t *testing.T) {
 		t.Fatalf("failed to generate candidate: %v", err)
 	}
 
-	if !strings.Contains(candidate, "def StepTowardGoal : Candidate ArithmeticSpec") {
-		t.Error("candidate should define StepTowardGoal")
+	if !strings.Contains(candidate, "def StepTowardGoal : Candidate Validation.Generated.Arithmetic.ArithmeticSpec") {
+		t.Error("candidate should define StepTowardGoal with fully-qualified spec reference")
 	}
 	if !strings.Contains(candidate, "transform := fun s =>") {
 		t.Error("candidate should have transform definition")

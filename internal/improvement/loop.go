@@ -789,7 +789,11 @@ func (l *Loop) evaluateCandidate(ctx context.Context, candidate json.RawMessage,
 
 // validateCandidate runs verification on a candidate.
 func (l *Loop) validateCandidate(ctx context.Context, candidate json.RawMessage) (*metrics.MetricReport, []lean.EnhancedDiagnostic, error) {
-	verifyResult, err := l.Verifier.Verify(ctx, candidate)
+	l.mu.RLock()
+	spec := l.State.CurrentSpec
+	l.mu.RUnlock()
+
+	verifyResult, err := l.Verifier.Verify(ctx, spec, candidate)
 	if err != nil {
 		return nil, nil, err
 	}

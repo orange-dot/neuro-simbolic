@@ -1,0 +1,26 @@
+{
+  "name": "easy_square",
+  "description": "Square a number",
+  "difficulty": "easy",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "basic"],
+  "ir": {
+    "spec": {
+      "name": "Square",
+      "state": "Nat",
+      "inv": { "gt": [ { "var": "s" }, { "nat": 0 } ] },
+      "goal": { "ge": [ { "var": "s" }, { "nat": 4 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "mul": [ { "var": "s" }, { "var": "s" } ] } ] },
+      "metric": { "nat": 1 }
+    },
+    "candidate": {
+      "name": "SquareStep",
+      "transform": { "mul": [ { "var": "s" }, { "var": "s" } ] }
+    },
+    "proof": {
+      "name": "SquareStep",
+      "auto": true
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "easy_sub_one",
+  "description": "Subtract one from state",
+  "difficulty": "easy",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "basic"],
+  "ir": {
+    "spec": {
+      "name": "SubOne",
+      "state": "Nat",
+      "inv": { "gt": [ { "var": "s" }, { "nat": 0 } ] },
+      "goal": { "eq": [ { "var": "s" }, { "nat": 0 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "sub": [ { "var": "s" }, { "nat": 1 } ] } ] },
+      "metric": { "var": "s" }
+    },
+    "candidate": {
+      "name": "SubOneStep",
+      "transform": { "sub": [ { "var": "s" }, { "nat": 1 } ] }
+    },
+    "proof": {
+      "name": "SubOneStep",
+      "auto": true
+    }
+  }
+}

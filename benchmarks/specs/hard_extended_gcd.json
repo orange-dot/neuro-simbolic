@@ -1,0 +1,40 @@
+{
+  "name": "hard_extended_gcd",
+  "description": "Extended Euclidean algorithm - computes GCD with Bezout coefficients",
+  "difficulty": "hard",
+  "domain": "nat",
+  "expected_success": false,
+  "tags": ["arithmetic", "number-theory", "advanced"],
+  "ir": {
+    "spec": {
+      "name": "ExtendedGCD",
+      "state": "Nat",
+      "inv": { "gt": [ { "var": "s" }, { "nat": 0 } ] },
+      "goal": { "and": [
+        { "eq": [ { "mod": [ { "nat": 12 }, { "var": "s" } ] }, { "nat": 0 } ] },
+        { "eq": [ { "mod": [ { "nat": 8 }, { "var": "s" } ] }, { "nat": 0 } ] }
+      ]},
+      "step": { "eq": [ { "var": "s'" }, { "if": [
+        { "gt": [ { "var": "s" }, { "nat": 1 } ] },
+        { "pred": { "var": "s" } },
+        { "var": "s" }
+      ]}]},
+      "metric": { "var": "s" }
+    },
+    "candidate": {
+      "name": "ExtGCDStep",
+      "transform": { "if": [
+        { "and": [
+          { "eq": [ { "mod": [ { "nat": 12 }, { "var": "s" } ] }, { "nat": 0 } ] },
+          { "eq": [ { "mod": [ { "nat": 8 }, { "var": "s" } ] }, { "nat": 0 } ] }
+        ]},
+        { "var": "s" },
+        { "pred": { "var": "s" } }
+      ]}
+    },
+    "proof": {
+      "name": "ExtGCDStep",
+      "auto": true
+    }
+  }
+}

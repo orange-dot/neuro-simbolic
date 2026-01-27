@@ -1,0 +1,26 @@
+{
+  "name": "easy_identity",
+  "description": "Identity transformation - state remains unchanged",
+  "difficulty": "easy",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["basic", "trivial"],
+  "ir": {
+    "spec": {
+      "name": "Identity",
+      "state": "Nat",
+      "inv": { "true": true },
+      "goal": { "eq": [ { "var": "s" }, { "nat": 5 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "var": "s" } ] },
+      "metric": { "nat": 0 }
+    },
+    "candidate": {
+      "name": "IdentityStep",
+      "transform": { "var": "s" }
+    },
+    "proof": {
+      "name": "IdentityStep",
+      "auto": true
+    }
+  }
+}

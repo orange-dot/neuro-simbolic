@@ -1,0 +1,26 @@
+{
+  "name": "easy_predecessor",
+  "description": "Apply predecessor function to non-zero values",
+  "difficulty": "easy",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "basic"],
+  "ir": {
+    "spec": {
+      "name": "Predecessor",
+      "state": "Nat",
+      "inv": { "gt": [ { "var": "s" }, { "nat": 0 } ] },
+      "goal": { "eq": [ { "var": "s" }, { "nat": 0 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "pred": { "var": "s" } } ] },
+      "metric": { "var": "s" }
+    },
+    "candidate": {
+      "name": "PredecessorStep",
+      "transform": { "pred": { "var": "s" } }
+    },
+    "proof": {
+      "name": "PredecessorStep",
+      "auto": true
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "easy_mod_three",
+  "description": "Compute modulo 3 of a value",
+  "difficulty": "easy",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "modular"],
+  "ir": {
+    "spec": {
+      "name": "ModThree",
+      "state": "Nat",
+      "inv": { "true": true },
+      "goal": { "lt": [ { "var": "s" }, { "nat": 3 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "mod": [ { "var": "s" }, { "nat": 3 } ] } ] },
+      "metric": { "var": "s" }
+    },
+    "candidate": {
+      "name": "ModThreeStep",
+      "transform": { "mod": [ { "var": "s" }, { "nat": 3 } ] }
+    },
+    "proof": {
+      "name": "ModThreeStep",
+      "auto": true
+    }
+  }
+}

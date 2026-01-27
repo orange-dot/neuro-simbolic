@@ -1,0 +1,45 @@
+{
+  "name": "medium_clamp",
+  "description": "Clamp value to range [lo, hi]",
+  "difficulty": "medium",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "bounds"],
+  "ir": {
+    "spec": {
+      "name": "Clamp",
+      "state": "Nat",
+      "inv": { "true": true },
+      "goal": { "and": [
+        { "ge": [ { "var": "s" }, { "nat": 5 } ] },
+        { "le": [ { "var": "s" }, { "nat": 10 } ] }
+      ]},
+      "step": { "eq": [ { "var": "s'" }, { "if": [
+        { "lt": [ { "var": "s" }, { "nat": 5 } ] },
+        { "nat": 5 },
+        { "if": [
+          { "gt": [ { "var": "s" }, { "nat": 10 } ] },
+          { "nat": 10 },
+          { "var": "s" }
+        ]}
+      ]}]},
+      "metric": { "nat": 1 }
+    },
+    "candidate": {
+      "name": "ClampStep",
+      "transform": { "if": [
+        { "lt": [ { "var": "s" }, { "nat": 5 } ] },
+        { "nat": 5 },
+        { "if": [
+          { "gt": [ { "var": "s" }, { "nat": 10 } ] },
+          { "nat": 10 },
+          { "var": "s" }
+        ]}
+      ]}
+    },
+    "proof": {
+      "name": "ClampStep",
+      "auto": true
+    }
+  }
+}

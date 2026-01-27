@@ -1,0 +1,26 @@
+{
+  "name": "easy_halve",
+  "description": "Halve value until it reaches 1",
+  "difficulty": "easy",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "basic"],
+  "ir": {
+    "spec": {
+      "name": "Halve",
+      "state": "Nat",
+      "inv": { "gt": [ { "var": "s" }, { "nat": 0 } ] },
+      "goal": { "le": [ { "var": "s" }, { "nat": 1 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "div": [ { "var": "s" }, { "nat": 2 } ] } ] },
+      "metric": { "var": "s" }
+    },
+    "candidate": {
+      "name": "HalveStep",
+      "transform": { "div": [ { "var": "s" }, { "nat": 2 } ] }
+    },
+    "proof": {
+      "name": "HalveStep",
+      "auto": true
+    }
+  }
+}

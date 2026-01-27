@@ -1,0 +1,26 @@
+{
+  "name": "hard_catalan_step",
+  "description": "Catalan number computation step",
+  "difficulty": "hard",
+  "domain": "nat",
+  "expected_success": false,
+  "tags": ["arithmetic", "combinatorics", "advanced"],
+  "ir": {
+    "spec": {
+      "name": "CatalanStep",
+      "state": "Nat",
+      "inv": { "gt": [ { "var": "s" }, { "nat": 0 } ] },
+      "goal": { "ge": [ { "var": "s" }, { "nat": 14 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "div": [ { "mul": [ { "var": "s" }, { "nat": 4 } ] }, { "nat": 2 } ] } ] },
+      "metric": { "sub": [ { "nat": 14 }, { "var": "s" } ] }
+    },
+    "candidate": {
+      "name": "CatalanCandidate",
+      "transform": { "div": [ { "mul": [ { "var": "s" }, { "nat": 4 } ] }, { "nat": 2 } ] }
+    },
+    "proof": {
+      "name": "CatalanCandidate",
+      "auto": true
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "medium_sum_to_n",
+  "description": "Sum from 1 to n accumulation",
+  "difficulty": "medium",
+  "domain": "nat",
+  "expected_success": true,
+  "tags": ["arithmetic", "accumulator"],
+  "ir": {
+    "spec": {
+      "name": "SumToN",
+      "state": "Nat",
+      "inv": { "true": true },
+      "goal": { "ge": [ { "var": "s" }, { "nat": 10 } ] },
+      "step": { "eq": [ { "var": "s'" }, { "add": [ { "var": "s" }, { "nat": 1 } ] } ] },
+      "metric": { "sub": [ { "nat": 10 }, { "var": "s" } ] }
+    },
+    "candidate": {
+      "name": "SumStep",
+      "transform": { "add": [ { "var": "s" }, { "nat": 1 } ] }
+    },
+    "proof": {
+      "name": "SumStep",
+      "auto": true
+    }
+  }
+}

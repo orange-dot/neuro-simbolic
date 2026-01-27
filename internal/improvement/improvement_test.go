@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neurosymbolic/validator/internal/ir"
 	"github.com/neurosymbolic/validator/internal/metrics"
 	"github.com/neurosymbolic/validator/internal/synthesis"
 )
@@ -290,7 +291,7 @@ type mockVerifier struct {
 	success bool
 }
 
-func (m *mockVerifier) Verify(_ context.Context, _ json.RawMessage) (*synthesis.VerifyResult, error) {
+func (m *mockVerifier) Verify(_ context.Context, _ *ir.Spec, _ json.RawMessage) (*synthesis.VerifyResult, error) {
 	return &synthesis.VerifyResult{
 		Success:  m.success,
 		Duration: 100 * time.Millisecond,
