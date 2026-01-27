@@ -1,9 +1,13 @@
 package improvement
 
 import (
+	"context"
+	"encoding/json"
 	"testing"
+	"time"
 
 	"github.com/neurosymbolic/validator/internal/metrics"
+	"github.com/neurosymbolic/validator/internal/synthesis"
 )
 
 func TestUtilityFunction(t *testing.T) {
@@ -197,4 +201,98 @@ func TestObjectiveWeights(t *testing.T) {
 	if !uf.IsBetter(fast, slow) {
 		t.Error("with high speed weight, fast should be better")
 	}
+}
+
+func TestLoopConfig_DefaultConvergenceEnabled(t *testing.T) {
+	config := DefaultLoopConfig()
+
+	if !config.EnableConvergenceDetection {
+		t.Error("convergence detection should be enabled by default")
+	}
+
+	if config.ConvergenceConfig.WindowSize <= 0 {
+		t.Error("convergence config should have positive window size")
+	}
+
+	if config.ConvergenceConfig.MaxIterationsWithoutImprovement <= 0 {
+		t.Error("convergence config should have positive max iterations without improvement")
+	}
+}
+
+func TestLoop_ConvergenceDetectorInitialized(t *testing.T) {
+	config := DefaultLoopConfig()
+	config.EnableConvergenceDetection = true
+
+	// Mock verifier
+	verifier := &mockVerifier{success: true}
+
+	loop := NewLoop(verifier, config)
+
+	if loop.ConvergenceDetector == nil {
+		t.Error("convergence detector should be initialized when enabled")
+	}
+}
+
+func TestLoop_ConvergenceDetectorDisabled(t *testing.T) {
+	config := DefaultLoopConfig()
+	config.EnableConvergenceDetection = false
+
+	// Mock verifier
+	verifier := &mockVerifier{success: true}
+
+	loop := NewLoop(verifier, config)
+
+	if loop.ConvergenceDetector != nil {
+		t.Error("convergence detector should be nil when disabled")
+	}
+}
+
+func TestLoop_GetConvergenceStatus(t *testing.T) {
+	config := DefaultLoopConfig()
+	config.EnableConvergenceDetection = true
+
+	verifier := &mockVerifier{success: true}
+	loop := NewLoop(verifier, config)
+
+	status := loop.GetConvergenceStatus()
+
+	if status == nil {
+		t.Error("should return convergence status when detector is enabled")
+	}
+
+	if status.Converged {
+		t.Error("new loop should not be converged")
+	}
+}
+
+func TestLoop_SetConvergenceConfig(t *testing.T) {
+	config := DefaultLoopConfig()
+	config.EnableConvergenceDetection = true
+
+	verifier := &mockVerifier{success: true}
+	loop := NewLoop(verifier, config)
+
+	newConfig := ConvergenceConfig{
+		WindowSize:                      50,
+		MinImprovement:                  0.05,
+		MaxIterationsWithoutImprovement: 20,
+	}
+
+	loop.SetConvergenceConfig(newConfig)
+
+	if loop.Config.ConvergenceConfig.WindowSize != 50 {
+		t.Errorf("expected window size 50, got %d", loop.Config.ConvergenceConfig.WindowSize)
+	}
+}
+
+// mockVerifier implements synthesis.Verifier for testing
+type mockVerifier struct {
+	success bool
+}
+
+func (m *mockVerifier) Verify(_ context.Context, _ json.RawMessage) (*synthesis.VerifyResult, error) {
+	return &synthesis.VerifyResult{
+		Success:  m.success,
+		Duration: 100 * time.Millisecond,
+	}, nil
 }

@@ -55,6 +55,12 @@ type Loop struct {
 	// AuditTrail records all decisions.
 	AuditTrail *audit.Trail
 
+	// ConvergenceDetector tracks loop convergence.
+	ConvergenceDetector *ConvergenceDetector
+
+	// ProgressReporter emits progress events during the loop.
+	ProgressReporter *ProgressReporter
+
 	// State holds current loop state.
 	State *LoopState
 
@@ -97,6 +103,12 @@ type LoopConfig struct {
 	// StopOnFirstImprovement stops after finding any improvement.
 	StopOnFirstImprovement bool
 
+	// EnableConvergenceDetection enables intelligent convergence detection.
+	EnableConvergenceDetection bool
+
+	// ConvergenceConfig configures convergence detection behavior.
+	ConvergenceConfig ConvergenceConfig
+
 	// Verbose enables detailed logging.
 	Verbose bool
 }
@@ -104,17 +116,19 @@ type LoopConfig struct {
 // DefaultLoopConfig returns default configuration.
 func DefaultLoopConfig() LoopConfig {
 	return LoopConfig{
-		MaxIterations:             100,
-		MaxCandidatesPerIteration: 20,
-		ImprovementThreshold:      0.01,
-		Timeout:                   30 * time.Minute,
-		IterationTimeout:          5 * time.Minute,
-		EnableCEGIS:               true,
-		EnableKnowledgeReuse:      true,
-		EnableLLM:                 false, // Off by default, requires API key
-		LLMPriority:               "combined",
-		StopOnFirstImprovement:    false,
-		Verbose:                   false,
+		MaxIterations:              100,
+		MaxCandidatesPerIteration:  20,
+		ImprovementThreshold:       0.01,
+		Timeout:                    30 * time.Minute,
+		IterationTimeout:           5 * time.Minute,
+		EnableCEGIS:                true,
+		EnableKnowledgeReuse:       true,
+		EnableLLM:                  false, // Off by default, requires API key
+		LLMPriority:                "combined",
+		StopOnFirstImprovement:     false,
+		EnableConvergenceDetection: true,
+		ConvergenceConfig:          DefaultConvergenceConfig(),
+		Verbose:                    false,
 	}
 }
 
@@ -143,6 +157,9 @@ type LoopState struct {
 
 	// LastImprovement when the last improvement was found.
 	LastImprovement time.Time
+
+	// ConvergenceStatus holds the latest convergence check result.
+	ConvergenceStatus *ConvergenceStatus
 }
 
 // LoopStats tracks statistics about the improvement loop.
@@ -164,7 +181,7 @@ type LoopStats struct {
 
 // NewLoop creates a new improvement loop.
 func NewLoop(verifier synthesis.Verifier, config LoopConfig) *Loop {
-	return &Loop{
+	loop := &Loop{
 		Config:          config,
 		Verifier:        verifier,
 		RewriteEngine:   rewrite.NewEngine(),
@@ -174,6 +191,13 @@ func NewLoop(verifier synthesis.Verifier, config LoopConfig) *Loop {
 		Evaluator:       metrics.NewEvaluator(),
 		State:           &LoopState{},
 	}
+
+	// Initialize convergence detector if enabled
+	if config.EnableConvergenceDetection {
+		loop.ConvergenceDetector = NewConvergenceDetector(config.ConvergenceConfig)
+	}
+
+	return loop
 }
 
 // SetKnowledgeGraph sets the knowledge graph for proof reuse.
@@ -211,6 +235,13 @@ func (l *Loop) SetLLMGenerator(gen *llm.Generator) {
 	l.LLMGenerator = gen
 }
 
+// SetProgressReporter sets the progress reporter for emitting loop events.
+func (l *Loop) SetProgressReporter(reporter *ProgressReporter) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.ProgressReporter = reporter
+}
+
 // Run executes the improvement loop.
 func (l *Loop) Run(ctx context.Context, spec *ir.Spec, initialCandidate json.RawMessage) (*LoopResult, error) {
 	l.mu.Lock()
@@ -245,6 +276,11 @@ func (l *Loop) Run(ctx context.Context, spec *ir.Spec, initialCandidate json.Raw
 	// Record initial state
 	l.recordState("initial")
 
+	// Reset convergence detector if enabled
+	if l.ConvergenceDetector != nil {
+		l.ConvergenceDetector.Reset()
+	}
+
 	// Main improvement loop
 	for {
 		select {
@@ -268,6 +304,19 @@ func (l *Loop) Run(ctx context.Context, spec *ir.Spec, initialCandidate json.Raw
 
 		if improved && l.Config.StopOnFirstImprovement {
 			return l.buildResult("improvement_found"), nil
+		}
+
+		// Check for convergence
+		if l.Config.EnableConvergenceDetection && l.ConvergenceDetector != nil {
+			status := l.ConvergenceDetector.Check()
+			l.mu.Lock()
+			l.State.ConvergenceStatus = &status
+			l.mu.Unlock()
+
+			if status.Converged {
+				l.log("Convergence detected: %s (score: %.2f)", status.Reason, status.ConvergenceScore)
+				return l.buildResult("converged_" + status.Reason), nil
+			}
 		}
 
 		l.mu.Lock()
@@ -295,6 +344,11 @@ func (l *Loop) runIteration(ctx context.Context) (bool, error) {
 	l.mu.RUnlock()
 
 	l.log("Starting iteration %d", iteration)
+
+	// Emit iteration start event
+	if l.ProgressReporter != nil {
+		l.ProgressReporter.EmitIterationStart(iteration)
+	}
 
 	// Generate candidate variants
 	candidates := l.generateCandidatesWithContext(iterCtx, currentCandidate)
@@ -341,11 +395,21 @@ func (l *Loop) runIteration(ctx context.Context) (bool, error) {
 			}
 		}
 
+		// Emit candidate evaluated event
+		if l.ProgressReporter != nil {
+			l.ProgressReporter.EmitCandidateEvaluated(iteration, result.Success, result.Utility)
+		}
+
 		// Check if this is an improvement
 		if result.IsImprovement && result.SafetyCheck.Safe {
 			if bestImprovement == nil || l.UtilityFunction.IsBetter(result.Metrics, bestImprovement.Metrics) {
 				bestImprovement = result
 				improved = true
+
+				// Emit improvement found event
+				if l.ProgressReporter != nil {
+					l.ProgressReporter.EmitImprovementFound(iteration, result.Utility)
+				}
 			}
 		}
 	}
@@ -361,6 +425,40 @@ func (l *Loop) runIteration(ctx context.Context) (bool, error) {
 
 	if l.Stats.TotalIterations > 0 {
 		l.Stats.AverageIterationTime = l.Stats.TotalDuration / time.Duration(l.Stats.TotalIterations)
+	}
+
+	// Record iteration for convergence detection
+	if l.ConvergenceDetector != nil {
+		l.mu.RLock()
+		currentMetricsForCD := l.State.CurrentMetrics
+		l.mu.RUnlock()
+
+		// Collect candidate metrics for frontier tracking
+		var candidateMetrics []*metrics.MetricReport
+		if bestImprovement != nil && bestImprovement.Metrics != nil {
+			candidateMetrics = append(candidateMetrics, bestImprovement.Metrics)
+		}
+		if currentMetricsForCD != nil {
+			candidateMetrics = append(candidateMetrics, currentMetricsForCD)
+		}
+
+		utility := 0.0
+		if currentMetricsForCD != nil {
+			utility = l.UtilityFunction.Compute(currentMetricsForCD)
+		}
+
+		l.ConvergenceDetector.RecordIteration(currentMetricsForCD, candidateMetrics, utility)
+
+		// Emit convergence check event
+		if l.ProgressReporter != nil {
+			status := l.ConvergenceDetector.Check()
+			l.ProgressReporter.EmitConvergenceCheck(&status)
+		}
+	}
+
+	// Emit iteration end event
+	if l.ProgressReporter != nil {
+		l.ProgressReporter.EmitIterationEnd(iteration, improved, iterDuration)
 	}
 
 	return improved, nil
@@ -795,6 +893,9 @@ type LoopResult struct {
 
 	// Duration is the total time spent.
 	Duration time.Duration `json:"duration"`
+
+	// ConvergenceStatus contains convergence detection info (if enabled).
+	ConvergenceStatus *ConvergenceStatus `json:"convergence_status,omitempty"`
 }
 
 // buildResult constructs the final loop result.
@@ -803,11 +904,12 @@ func (l *Loop) buildResult(reason string) *LoopResult {
 	defer l.mu.RUnlock()
 
 	result := &LoopResult{
-		Reason:           reason,
-		FinalCandidate:   l.State.BestCandidate,
-		FinalMetrics:     l.State.BestMetrics,
-		Stats:            l.Stats,
-		Duration:         time.Since(l.State.StartTime),
+		Reason:            reason,
+		FinalCandidate:    l.State.BestCandidate,
+		FinalMetrics:      l.State.BestMetrics,
+		Stats:             l.Stats,
+		Duration:          time.Since(l.State.StartTime),
+		ConvergenceStatus: l.State.ConvergenceStatus,
 	}
 
 	result.Success = l.Stats.Improvements > 0
@@ -839,13 +941,33 @@ func (l *Loop) GetState() *LoopState {
 	defer l.mu.RUnlock()
 
 	return &LoopState{
-		CurrentSpec:      l.State.CurrentSpec,
-		CurrentCandidate: l.State.CurrentCandidate,
-		CurrentMetrics:   l.State.CurrentMetrics,
-		BestCandidate:    l.State.BestCandidate,
-		BestMetrics:      l.State.BestMetrics,
-		Iteration:        l.State.Iteration,
-		StartTime:        l.State.StartTime,
-		LastImprovement:  l.State.LastImprovement,
+		CurrentSpec:       l.State.CurrentSpec,
+		CurrentCandidate:  l.State.CurrentCandidate,
+		CurrentMetrics:    l.State.CurrentMetrics,
+		BestCandidate:     l.State.BestCandidate,
+		BestMetrics:       l.State.BestMetrics,
+		Iteration:         l.State.Iteration,
+		StartTime:         l.State.StartTime,
+		LastImprovement:   l.State.LastImprovement,
+		ConvergenceStatus: l.State.ConvergenceStatus,
+	}
+}
+
+// GetConvergenceStatus returns the current convergence status.
+func (l *Loop) GetConvergenceStatus() *ConvergenceStatus {
+	if l.ConvergenceDetector == nil {
+		return nil
+	}
+	status := l.ConvergenceDetector.Check()
+	return &status
+}
+
+// SetConvergenceConfig updates the convergence configuration.
+func (l *Loop) SetConvergenceConfig(config ConvergenceConfig) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.Config.ConvergenceConfig = config
+	if l.ConvergenceDetector != nil {
+		l.ConvergenceDetector.SetConfig(config)
 	}
 }

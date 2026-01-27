@@ -14,7 +14,10 @@
       "Bash(ls:*)",
       "WebFetch(domain:www.vibesparking.com)",
       "Bash(dir /b \"D:\\\\work\\\\neuro-simbolic\")",
-      "Bash(dir:*)"
+      "Bash(dir:*)",
+      "WebFetch(domain:job-boards.greenhouse.io)",
+      "Bash(git -C \"D:\\\\work\\\\neuro-simbolic\" log --oneline -10)",
+      "Bash(find:*)"
     ]
   }
 }
