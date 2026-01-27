@@ -1,0 +1,32 @@
+{
+  "name": "pair_components",
+  "description": "A pair can be reconstructed from its first and second components",
+  "difficulty": "easy",
+  "domain": "pair",
+  "expected_success": true,
+  "tags": ["pair", "identity"],
+  "ir": {
+    "spec": {
+      "name": "PairComponents",
+      "state": "Nat × Nat",
+      "inv": { "true": true },
+      "goal": { "eq": [
+        { "pair": [{ "fst": { "var": "s" } }, { "snd": { "var": "s" } }] },
+        { "var": "s" }
+      ]},
+      "step": { "eq": [
+        { "var": "s'" },
+        { "pair": [{ "fst": { "var": "s" } }, { "snd": { "var": "s" } }] }
+      ]},
+      "metric": { "add": [{ "fst": { "var": "s" } }, { "snd": { "var": "s" } }] }
+    },
+    "candidate": {
+      "name": "PairComponentsCandidate",
+      "transform": { "pair": [{ "fst": { "var": "s" } }, { "snd": { "var": "s" } }] }
+    },
+    "proof": {
+      "name": "PairComponentsProof",
+      "auto": true
+    }
+  }
+}

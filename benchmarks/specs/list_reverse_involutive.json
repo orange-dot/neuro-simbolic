@@ -1,0 +1,32 @@
+{
+  "name": "list_reverse_involutive",
+  "description": "Reversing a list twice yields the original list",
+  "difficulty": "easy",
+  "domain": "list",
+  "expected_success": true,
+  "tags": ["list", "inductive", "involutive"],
+  "ir": {
+    "spec": {
+      "name": "ReverseInvolutive",
+      "state": "List Nat",
+      "inv": { "true": true },
+      "goal": { "eq": [
+        { "reverse": { "reverse": { "var": "s" } } },
+        { "var": "s" }
+      ]},
+      "step": { "eq": [
+        { "var": "s'" },
+        { "reverse": { "reverse": { "var": "s" } } }
+      ]},
+      "metric": { "len": { "var": "s" } }
+    },
+    "candidate": {
+      "name": "ReverseInvolutiveCandidate",
+      "transform": { "reverse": { "reverse": { "var": "s" } } }
+    },
+    "proof": {
+      "name": "ReverseInvolutiveProof",
+      "auto": true
+    }
+  }
+}

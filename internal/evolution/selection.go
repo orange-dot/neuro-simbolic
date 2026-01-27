@@ -156,12 +156,14 @@ func (n *NoveltySelection) computeNovelty(v *AgentVariant, population []*AgentVa
 
 func (n *NoveltySelection) getBehavior(v *AgentVariant) []float64 {
 	// Behavior descriptor based on fitness and genome characteristics
+	// Note: We use EmpiricalScore instead of NoveltyScore to avoid circular dependency
+	// (NoveltyScore depends on behavioral comparison which depends on this function)
 	behavior := make([]float64, 5)
 
 	if v.Fitness != nil {
 		behavior[0] = v.Fitness.ProofSuccessRate
 		behavior[1] = v.Fitness.AvgProofComplexity / 100.0 // Normalize
-		behavior[2] = v.Fitness.NoveltyScore
+		behavior[2] = v.Fitness.EmpiricalScore             // Use EmpiricalScore (not NoveltyScore)
 	}
 
 	// Genome characteristics

@@ -83,8 +83,16 @@ type VerifiedFitness struct {
 	// VerifiedUtility is the selection criterion
 	VerifiedUtility float64 `json:"verified_utility"`
 
-	// NoveltyScore measures behavioral diversity
+	// NoveltyScore measures behavioral diversity (deprecated: use ProofNoveltyScore)
 	NoveltyScore float64 `json:"novelty_score"`
+
+	// ProofNoveltyScore measures novelty based on proof capabilities
+	// This is computed independently from behavioral novelty
+	ProofNoveltyScore float64 `json:"proof_novelty_score"`
+
+	// BehavioralNoveltyScore measures novelty based on behavior descriptors
+	// Computed by selection strategies without circular dependencies
+	BehavioralNoveltyScore float64 `json:"behavioral_novelty_score"`
 
 	// AvgProofComplexity is the average proof complexity
 	AvgProofComplexity float64 `json:"avg_proof_complexity"`

@@ -1,0 +1,32 @@
+{
+  "name": "list_append_length",
+  "description": "Appending an element increases list length by 1",
+  "difficulty": "easy",
+  "domain": "list",
+  "expected_success": true,
+  "tags": ["list", "inductive", "length"],
+  "ir": {
+    "spec": {
+      "name": "AppendLength",
+      "state": "List Nat",
+      "inv": { "true": true },
+      "goal": { "eq": [
+        { "len": { "concat": [{ "var": "s" }, { "list": [{ "nat": 1 }] }] } },
+        { "add": [{ "len": { "var": "s" } }, { "nat": 1 }] }
+      ]},
+      "step": { "eq": [
+        { "var": "s'" },
+        { "concat": [{ "var": "s" }, { "list": [{ "nat": 1 }] }] }
+      ]},
+      "metric": { "len": { "var": "s" } }
+    },
+    "candidate": {
+      "name": "AppendLengthCandidate",
+      "transform": { "concat": [{ "var": "s" }, { "list": [{ "nat": 1 }] }] }
+    },
+    "proof": {
+      "name": "AppendLengthProof",
+      "auto": true
+    }
+  }
+}

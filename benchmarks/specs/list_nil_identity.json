@@ -1,0 +1,32 @@
+{
+  "name": "list_nil_identity",
+  "description": "Appending nil to a list yields the same list",
+  "difficulty": "easy",
+  "domain": "list",
+  "expected_success": true,
+  "tags": ["list", "inductive", "identity"],
+  "ir": {
+    "spec": {
+      "name": "NilIdentity",
+      "state": "List Nat",
+      "inv": { "true": true },
+      "goal": { "eq": [
+        { "concat": [{ "var": "s" }, { "nil": true }] },
+        { "var": "s" }
+      ]},
+      "step": { "eq": [
+        { "var": "s'" },
+        { "concat": [{ "var": "s" }, { "nil": true }] }
+      ]},
+      "metric": { "len": { "var": "s" } }
+    },
+    "candidate": {
+      "name": "NilIdentityCandidate",
+      "transform": { "concat": [{ "var": "s" }, { "nil": true }] }
+    },
+    "proof": {
+      "name": "NilIdentityProof",
+      "auto": true
+    }
+  }
+}

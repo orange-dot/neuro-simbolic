@@ -1,0 +1,32 @@
+{
+  "name": "pair_sum_step",
+  "description": "Incrementing first component and decrementing second preserves sum (when snd > 0)",
+  "difficulty": "medium",
+  "domain": "pair",
+  "expected_success": true,
+  "tags": ["pair", "arithmetic", "invariant"],
+  "ir": {
+    "spec": {
+      "name": "PairSumStep",
+      "state": "Nat × Nat",
+      "inv": { "gt": [{ "snd": { "var": "s" } }, { "nat": 0 }] },
+      "goal": { "eq": [
+        { "add": [{ "fst": { "var": "s'" } }, { "snd": { "var": "s'" } }] },
+        { "add": [{ "fst": { "var": "s" } }, { "snd": { "var": "s" } }] }
+      ]},
+      "step": { "eq": [
+        { "var": "s'" },
+        { "pair": [{ "succ": { "fst": { "var": "s" } } }, { "pred": { "snd": { "var": "s" } } }] }
+      ]},
+      "metric": { "snd": { "var": "s" } }
+    },
+    "candidate": {
+      "name": "PairSumStepCandidate",
+      "transform": { "pair": [{ "succ": { "fst": { "var": "s" } } }, { "pred": { "snd": { "var": "s" } } }] }
+    },
+    "proof": {
+      "name": "PairSumStepProof",
+      "auto": true
+    }
+  }
+}

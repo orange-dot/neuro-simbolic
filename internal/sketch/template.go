@@ -116,6 +116,14 @@ func (r *Registry) loadDefaultTemplates() {
 		Sketch:       "exists {{witness}}\n{{proof}}",
 		Placeholders: []string{"witness", "proof"},
 	}
+
+	// Pair/Product type template
+	r.templates["induction_pair"] = &Template{
+		Name:         "induction_pair",
+		Pattern:      "induction_pair",
+		Sketch:       "match p with\n| (a, b) => {{case}}",
+		Placeholders: []string{"case"},
+	}
 }
 
 // Register adds a new template to the registry.
@@ -224,6 +232,11 @@ func (r *Registry) matchTemplate(t *Template, goalStr, stateStr string, spec *kn
 			placeholders["witness"] = "_"
 			placeholders["proof"] = "sorry"
 			return 0.65, placeholders
+		}
+
+	case "induction_pair":
+		if containsPairPattern(goalStr) || containsPairPattern(stateStr) {
+			return 0.8, placeholders
 		}
 	}
 
@@ -334,6 +347,17 @@ func containsReflexivePattern(s string) bool {
 func containsExistsPattern(s string) bool {
 	s = strings.ToLower(s)
 	return strings.Contains(s, "exists") || strings.Contains(s, "\u2203")
+}
+
+func containsPairPattern(s string) bool {
+	s = strings.ToLower(s)
+	pairPatterns := []string{"×", "prod", "pair", "fst", "snd", "swap", "(a, b)", "nat × nat"}
+	for _, p := range pairPatterns {
+		if strings.Contains(s, p) {
+			return true
+		}
+	}
+	return false
 }
 
 func extractLemmaHints(spec *knowledge.SpecContent) string {

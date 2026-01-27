@@ -1,0 +1,32 @@
+{
+  "name": "pair_swap_involutive",
+  "description": "Swapping a pair twice yields the original pair",
+  "difficulty": "easy",
+  "domain": "pair",
+  "expected_success": true,
+  "tags": ["pair", "involutive"],
+  "ir": {
+    "spec": {
+      "name": "SwapInvolutive",
+      "state": "Nat × Nat",
+      "inv": { "true": true },
+      "goal": { "eq": [
+        { "swap": { "swap": { "var": "s" } } },
+        { "var": "s" }
+      ]},
+      "step": { "eq": [
+        { "var": "s'" },
+        { "swap": { "swap": { "var": "s" } } }
+      ]},
+      "metric": { "add": [{ "fst": { "var": "s" } }, { "snd": { "var": "s" } }] }
+    },
+    "candidate": {
+      "name": "SwapInvolutiveCandidate",
+      "transform": { "swap": { "swap": { "var": "s" } } }
+    },
+    "proof": {
+      "name": "SwapInvolutiveProof",
+      "auto": true
+    }
+  }
+}

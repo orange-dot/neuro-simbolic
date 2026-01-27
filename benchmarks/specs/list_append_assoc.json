@@ -1,0 +1,32 @@
+{
+  "name": "list_append_assoc",
+  "description": "List append is associative: (xs ++ ys) ++ zs = xs ++ (ys ++ zs)",
+  "difficulty": "medium",
+  "domain": "list",
+  "expected_success": true,
+  "tags": ["list", "inductive", "associativity"],
+  "ir": {
+    "spec": {
+      "name": "AppendAssoc",
+      "state": "List Nat",
+      "inv": { "true": true },
+      "goal": { "eq": [
+        { "concat": [{ "concat": [{ "var": "xs" }, { "var": "ys" }] }, { "var": "zs" }] },
+        { "concat": [{ "var": "xs" }, { "concat": [{ "var": "ys" }, { "var": "zs" }] }] }
+      ]},
+      "step": { "eq": [
+        { "var": "s'" },
+        { "concat": [{ "var": "xs" }, { "concat": [{ "var": "ys" }, { "var": "zs" }] }] }
+      ]},
+      "metric": { "add": [{ "len": { "var": "xs" } }, { "add": [{ "len": { "var": "ys" } }, { "len": { "var": "zs" } }] }] }
+    },
+    "candidate": {
+      "name": "AppendAssocCandidate",
+      "transform": { "concat": [{ "var": "xs" }, { "concat": [{ "var": "ys" }, { "var": "zs" }] }] }
+    },
+    "proof": {
+      "name": "AppendAssocProof",
+      "auto": true
+    }
+  }
+}

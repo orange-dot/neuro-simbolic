@@ -1,0 +1,32 @@
+{
+  "name": "list_tail_length",
+  "description": "Tail of a non-empty list has length one less than original",
+  "difficulty": "medium",
+  "domain": "list",
+  "expected_success": true,
+  "tags": ["list", "inductive", "length"],
+  "ir": {
+    "spec": {
+      "name": "TailLength",
+      "state": "List Nat",
+      "inv": { "gt": [{ "len": { "var": "s" } }, { "nat": 0 }] },
+      "goal": { "eq": [
+        { "len": { "tail": { "var": "s" } } },
+        { "sub": [{ "len": { "var": "s" } }, { "nat": 1 }] }
+      ]},
+      "step": { "eq": [
+        { "var": "s'" },
+        { "tail": { "var": "s" } }
+      ]},
+      "metric": { "len": { "var": "s" } }
+    },
+    "candidate": {
+      "name": "TailLengthCandidate",
+      "transform": { "tail": { "var": "s" } }
+    },
+    "proof": {
+      "name": "TailLengthProof",
+      "auto": true
+    }
+  }
+}

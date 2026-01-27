@@ -8,6 +8,8 @@ import (
 	"time"
 
 	"github.com/neurosymbolic/validator/internal/ir"
+	"github.com/neurosymbolic/validator/internal/knowledge"
+	"github.com/neurosymbolic/validator/internal/sketch"
 	"github.com/neurosymbolic/validator/internal/verify"
 )
 
@@ -30,6 +32,9 @@ type FitnessEvaluator struct {
 
 	// ParentCertificates maps parent IDs to their proof certificates
 	ParentCertificates map[string][]*verify.ProofCertificate
+
+	// TemplateRegistry for computing empirical confidence scores
+	TemplateRegistry *sketch.Registry
 
 	mu sync.RWMutex
 }
@@ -73,6 +78,7 @@ func NewFitnessEvaluator(validator Validator, specs []*ir.Spec) *FitnessEvaluato
 		MinDifficulty:      10,
 		Timeout:            10 * time.Minute,
 		ParentCertificates: make(map[string][]*verify.ProofCertificate),
+		TemplateRegistry:   sketch.NewRegistry(),
 	}
 }
 
@@ -145,9 +151,9 @@ evalLoop:
 	fitness.TotalEvaluationTime = time.Since(startTime)
 	fitness.EvaluatedAt = time.Now()
 
-	// Set EmpiricalScore as raw test pass rate for anti-hack rule 2
-	// (empirical >> formal detection)
-	fitness.EmpiricalScore = bundle.SuccessRate()
+	// Compute EmpiricalScore using template matching confidence
+	// This is distinct from formal verification to enable anti-hack rule 2
+	fitness.EmpiricalScore = e.computeEmpiricalScore(bundle, e.SpecSuite)
 
 	// Compute verified utility
 	fitness.ComputeVerifiedUtility(e.NoveltyWeight)
@@ -236,7 +242,10 @@ func (e *FitnessEvaluator) computeFitness(bundle *verify.CertificateBundle) *Ver
 				novelCount++
 			}
 		}
-		fitness.NoveltyScore = float64(novelCount) / float64(len(bundle.CapabilityProofs))
+		proofNovelty := float64(novelCount) / float64(len(bundle.CapabilityProofs))
+		fitness.ProofNoveltyScore = proofNovelty
+		// Maintain backward compatibility
+		fitness.NoveltyScore = proofNovelty
 	}
 
 	return fitness
@@ -252,4 +261,54 @@ func (e *FitnessEvaluator) RegisterParentCertificates(variantID string, certs []
 func hashSpec(spec *ir.Spec) string {
 	data, _ := json.Marshal(spec)
 	return verify.HashData(data)
+}
+
+// computeEmpiricalScore calculates empirical confidence using template matching.
+// This provides an independent signal from formal verification for anti-hack detection.
+func (e *FitnessEvaluator) computeEmpiricalScore(bundle *verify.CertificateBundle, specs []*ir.Spec) float64 {
+	if len(specs) == 0 || len(bundle.Certificates) == 0 {
+		return 0.0
+	}
+
+	totalConfidence := 0.0
+	for i, cert := range bundle.Certificates {
+		if i >= len(specs) {
+			break
+		}
+		spec := specs[i]
+
+		// Convert spec to SpecContent for template matching
+		specContent := &knowledge.SpecContent{
+			State: spec.State,
+		}
+		// Extract raw JSON from expressions
+		if raw := spec.Inv.Raw(); raw != nil {
+			specContent.Inv = raw
+		}
+		if raw := spec.Goal.Raw(); raw != nil {
+			specContent.Goal = raw
+		}
+		if raw := spec.Step.Raw(); raw != nil {
+			specContent.Step = raw
+		}
+		if raw := spec.Metric.Raw(); raw != nil {
+			specContent.Metric = raw
+		}
+
+		// Get template matches
+		matches := e.TemplateRegistry.Match(specContent)
+
+		if cert.Success {
+			if len(matches) > 0 {
+				// Use highest confidence match
+				totalConfidence += matches[0].Confidence
+			} else {
+				// Base confidence for unknown patterns
+				totalConfidence += 0.5
+			}
+		}
+		// Failed proofs contribute 0 to empirical score
+	}
+
+	return totalConfidence / float64(len(specs))
 }

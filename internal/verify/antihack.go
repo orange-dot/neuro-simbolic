@@ -124,12 +124,16 @@ func (c *AntiHackChecker) CheckVariant(variantID string, result *AntiHackInput) 
 		violations = append(violations, v)
 	}
 
-	// Rule 5: Check novelty score
-	if result.NoveltyScore < c.MinNoveltyScore && result.Generation > 0 {
+	// Rule 5: Check novelty score (use ProofNoveltyScore if available, fallback to NoveltyScore)
+	noveltyScore := result.ProofNoveltyScore
+	if noveltyScore == 0 && result.NoveltyScore > 0 {
+		noveltyScore = result.NoveltyScore // Backward compatibility
+	}
+	if noveltyScore < c.MinNoveltyScore && result.Generation > 0 {
 		v := Violation{
 			Type:        ViolationNoNovelty,
 			VariantID:   variantID,
-			Description: fmt.Sprintf("novelty score %.2f below minimum %.2f", result.NoveltyScore, c.MinNoveltyScore),
+			Description: fmt.Sprintf("proof novelty score %.2f below minimum %.2f", noveltyScore, c.MinNoveltyScore),
 			Severity:    "low",
 			Timestamp:   time.Now(),
 			Blocked:     false,
@@ -160,7 +164,8 @@ type AntiHackInput struct {
 	AvgProofComplexity   float64
 	TrivialProofCount    int
 	NovelCapabilityCount int
-	NoveltyScore         float64
+	NoveltyScore         float64 // Deprecated: use ProofNoveltyScore
+	ProofNoveltyScore    float64 // Novelty based on proof capabilities
 	Generation           int
 }
 
