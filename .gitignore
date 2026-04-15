@@ -82,6 +82,8 @@ Desktop.ini
 # ===================
 # Claude Code local settings (personal, not shared)
 .claude/settings.local.json
+.codex/
+.playwright-mcp/
 
 # Build artifacts
 /bin/
@@ -99,3 +101,9 @@ artifacts/
 
 # Personal application materials
 applications/
+
+# Generated docs
+docs/generated/paper/*.aux
+docs/generated/paper/*.bbl
+docs/generated/paper/*.blg
+docs/generated/paper/*.log

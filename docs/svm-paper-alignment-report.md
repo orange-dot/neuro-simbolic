@@ -1,7 +1,7 @@
 # SVM Paper ↔ Code Alignment Report (2026-01-27)
 
 ## Scope
-- Paper: `docs/svm-paper.tex`
+- Paper: `docs/paper/svm-paper.tex`
 - Code: repository as of this run (no code or paper edits; report-only update).
 - Focus: architecture, operators, anti-hack mechanisms, genome representation, verification pipeline, benchmarks/evaluation claims.
 

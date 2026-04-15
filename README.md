@@ -2,6 +2,13 @@
 
 A proof-driven approach to machine intelligence where **every self-improvement must be formally verified**.
 
+## Current Status
+
+- the core Go engine is real and has broad package-level test coverage
+- the Lean validation layer exists and remains an explicit second track
+- some packages are environment-heavy and are not part of the default smoke path
+- the repo is still research-first, but it now has a clearer public proof path
+
 ## What This Is
 
 An AI framework that combines:
@@ -40,14 +47,25 @@ internal/
 validation/      # Lean 4 proofs (lake project)
 ```
 
+## Canonical Smoke Path
+
+```bash
+bash scripts/smoke.sh
+```
+
+This smoke path covers the core Go engine and intentionally excludes packages
+that currently depend on extra network, socket, or Lean environment setup.
+
+## Optional Proof Path
+
+```bash
+cd validation && lake build
+```
+
 ## Quick Start
 
 ```bash
-# Run all tests
-go test ./...
-
-# Validate Lean proofs
-cd validation && lake build
+bash scripts/smoke.sh
 ```
 
 ## Technical Highlights
@@ -62,11 +80,14 @@ cd validation && lake build
 
 ## Project Status
 
-Active research implementation. Core components are functional with tests. The Lean 4 validation layer successfully verifies generated proofs for arithmetic operations.
+Active research implementation. Core components are functional, but the repo is
+not "all environments green by default" yet. The Lean 4 validation layer
+verifies a real slice, while the default public smoke path stays on the
+environment-light core packages.
 
 ### Alignment Status (Paper ↔ Code)
 
-See [`docs/svm-paper-alignment-report-3.md`](docs/svm-paper-alignment-report-3.md) for detailed alignment analysis.
+See [`docs/svm-paper-alignment-report-2.md`](docs/svm-paper-alignment-report-2.md) for the current paper-to-code alignment snapshot.
 
 **Current State (63 benchmark specs):**
 - Domains: nat (50), list (5), pair (3), bool (5)
@@ -85,10 +106,21 @@ See [`docs/svm-paper-alignment-report-3.md`](docs/svm-paper-alignment-report-3.m
 
 ## Documentation
 
-- `docs/init/mathematical-machine-intelligence-framework.md` - foundational concepts
+- `docs/README.md` - documentation entrypoint
 - `docs/architecture-brief.md` - system design
-- `docs/implementation/` - implementation details
-- `docs/svm-paper-alignment-report-3.md` - paper ↔ code alignment status
+- `docs/implementation/README.md` - implementation details
+- `docs/paper/README.md` - source paper materials
+- `docs/generated/README.md` - generated outputs
+
+## Known Limits
+
+- `cmd/evolver` and `cmd/visualize` pull in extra terminal/dashboard dependencies
+- the Lean/integration story still needs a fully reproducible default environment
+- some integration tests need capabilities that are intentionally outside the default smoke path
+
+## Development
+
+See [`DEVELOPMENT.md`](DEVELOPMENT.md) for the smoke path and artifact policy.
 
 ## License
 
